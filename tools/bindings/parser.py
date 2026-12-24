@@ -42,14 +42,24 @@ def brief_comment(children):
                       for text in para.get("inner", []) if text["kind"] == "TextComment"), "")
 
 
+def enum_value(node, default):
+    """Find an explicit value, which may be wrapped in implicit casts."""
+    for child in node.get("inner", []):
+        if child["kind"] == "ConstantExpr" and "value" in child:
+            return int(child["value"])
+        value = enum_value(child, None)
+        if value is not None:
+            return value
+    return default
+
+
 def read_enum(node, enums):
     if node["kind"] == "EnumDecl" and node.get("name") and node["name"].startswith("of"):
         values = {}
         value = -1
         for item in node.get("inner", []):
             if item["kind"] == "EnumConstantDecl":
-                value = next((int(c["value"]) for c in item.get("inner", [])
-                              if c["kind"] == "ConstantExpr"), value + 1)
+                value = enum_value(item, value + 1)
                 values[item["name"]] = value
         if values:
             enums[node["name"]] = values

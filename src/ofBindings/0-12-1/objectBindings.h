@@ -14,6 +14,9 @@
 #include "generatedPolyline.h"
 #include "generatedMesh.h"
 #include "generatedPath.h"
+#include "generatedPixels.h"
+#include "pixelAccess.h"
+#include "ownership.h"
 
 // ── Registry ─────────────────────────────────────────────────────────────────
 // Holds all C++ objects created from JavaScript.
@@ -35,12 +38,22 @@ struct Registry {
     ObjectStore<ofSerial>           serials;
     ObjectStore<ofPolyline>         polylines;
     ObjectStore<ofPath>             paths;
+    ObjectStore<ofPixels>           pixels;
 
     // Objects whose wrappers hold an ownership token, see ownership.h.
     void release(const std::string& kind, int id) {
         if (kind == "polyline") polylines.remove(id);
         else if (kind == "path") paths.remove(id);
         else if (kind == "mesh") meshes.remove(id);
+        else if (kind == "pixels") pixels.remove(id);
+    }
+
+    // Memory that scripts may copy through typed arrays, see ownership.h.
+    ofxChocOwnership::Bytes access(const std::string& kind, int id) {
+        if (kind != "pixels") throw std::runtime_error("No typed array access to this object");
+        auto* object = pixels.get(id);
+        if (!object) throw std::runtime_error("Pixels was destroyed");
+        return { object->getData(), object->size() };
     }
 
     void clear() {
@@ -58,6 +71,7 @@ struct Registry {
         serials.clear();
         polylines.clear();
         paths.clear();
+        pixels.clear();
     }
 };
 
@@ -81,6 +95,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::polyline::bind(ctx, reg.polylines);
     ofxChocGenerated::mesh::bind(ctx, reg.meshes);
     ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
+    ofxChocGenerated::pixels::bind(ctx, reg.pixels);
+    ofxChocPixels::bind(ctx, reg.pixels, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()
     try {
@@ -103,6 +119,7 @@ of.Color        = Color;
 of.Rect         = Rect;
 of.Polyline     = Polyline;
 of.Path         = Path;
+of.Pixels       = Pixels;
 of.insidePoly   = (...a) => new Polyline(a.pop()).inside(...a);
 )");
     } catch (choc::javascript::Error& e) {

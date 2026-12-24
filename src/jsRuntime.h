@@ -36,6 +36,8 @@ namespace ofxChoc
         {
             return ofxChocOwnership::createContext([this](const std::string& kind, int id) {
                 _registry.release(kind, id);
+            }, [this](const std::string& kind, int id) {
+                return _registry.access(kind, id);
             });
         }
 

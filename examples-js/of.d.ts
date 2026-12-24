@@ -22,6 +22,8 @@ interface OfFbo {
   getWidth(): number;
   getHeight(): number;
   isAllocated(): boolean;
+  /** Copy the content to the given or new pixels, which are returned. */
+  readToPixels(pixels?: OfPixels): OfPixels;
   destroy(): void;
 }
 
@@ -38,6 +40,10 @@ interface OfImage {
   getWidth(): number;
   getHeight(): number;
   getColor(x: number, y: number): OfPixelColorAlpha;
+  /** Get a copy of the pixels. */
+  getPixels(): OfPixels;
+  /** Copy pixels to the image and upload its texture. */
+  setFromPixels(pixels: OfPixels): this;
   setColor(x: number, y: number, r: number, g: number, b: number, a?: number): this;
   isAllocated(): boolean;
   mirror(vertical: boolean, horizontal: boolean): this;
@@ -58,6 +64,7 @@ interface OfShader {
   destroy(): void;
 }
 
+type OfPixelFormat = 'gray' | 'gray_alpha' | 'rgb' | 'bgr' | 'rgba' | 'bgra';
 type OfPrimitiveMode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 type OfMeshMode = OfPrimitiveMode | 'triangles' | 'triangle_strip' | 'triangle_fan' | 'lines' | 'line_strip' | 'line_loop' | 'points';
 
@@ -88,6 +95,8 @@ interface OfVideoPlayer {
   firstFrame(): this;
   setFrame(n: number): this;
   getPixelColor(x: number, y: number): OfPixelColor;
+  /** Get a copy of the current frame. */
+  getPixels(): OfPixels;
   close(): this;
   destroy(): void;
 }
@@ -104,6 +113,8 @@ interface OfVideoGrabber {
   videoSettings(): this;
   setVerbose(v?: boolean): this;
   getPixelColor(x: number, y: number): OfPixelColor;
+  /** Get a copy of the current frame. */
+  getPixels(): OfPixels;
   listDevices(): OfVideoDevice[];
   close(): this;
   destroy(): void;
@@ -764,6 +775,89 @@ interface OfMeshConstructor {
   axis(size?: number): OfMesh;
 }
   // END generated ofMesh
+
+  // BEGIN generated ofPixels
+interface OfPixels {
+  /** Allocates space for pixel data */
+  allocate(w: number, h: number, channels: number): this;
+  /** Allocates space for pixel data */
+  allocate(w: number, h: number, pixelFormat: OfPixelFormat): this;
+  /** Get whether memory has been allocated for an ofPixels object or not */
+  isAllocated(): boolean;
+  /** Clear all the data from the ofPixels objects. */
+  clear(): this;
+  set(val: number): this;
+  set(channel: number, val: number): this;
+  swap(pix: OfPixels): this;
+  /** Crop the pixels to a new width and height. */
+  crop(x: number, y: number, width: number, height: number): this;
+  /** Crop the pixels into the ofPixels reference passed in by `toPix. */
+  cropTo(toPix: OfPixels, x: number, y: number, width: number, height: number): this;
+  rotate90(clockwiseTurns: number): this;
+  rotate90To(dst: OfPixels, clockwiseTurns: number): this;
+  mirrorTo(dst: OfPixels, vertically: boolean, horizontal: boolean): this;
+  /** Mirror the pixels across the vertical and/or horizontal axis. */
+  mirror(vertically: boolean, horizontal: boolean): this;
+  /** Resize the ofPixels instance to the dstHeight and dstWidth. */
+  resize(dstWidth: number, dstHeight: number, interpMethod?: 1 | 2 | 3): boolean;
+  /** Resize the ofPixels instance to the size of the ofPixels object passed in dst. */
+  resizeTo(dst: OfPixels, interpMethod?: 1 | 2 | 3): boolean;
+  /** Paste the ofPixels object into another ofPixels object at the */
+  pasteInto(dst: OfPixels, x: number, y: number): boolean;
+  blendInto(dst: OfPixels, x: number, y: number): boolean;
+  /** Swaps the R and B channels of an */
+  swapRgb(): this;
+  /** Get the pixel index at a x,y position */
+  getPixelIndex(x: number, y: number): number;
+  /** Get the color at a x,y position */
+  getColor(x: number, y: number): OfColor;
+  /** Get the color at a specific index */
+  getColor(index: number): OfColor;
+  /** Set the color of the pixel at the x,y location */
+  setColor(x: number, y: number, color: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the color of the pixel at a specific index */
+  setColor(index: number, color: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the color of all pixels */
+  setColor(color: { r: number; g: number; b: number; a?: number }): this;
+  /** Get the width of the pixel array. */
+  getWidth(): number;
+  /** Get the height of the pixel array. */
+  getHeight(): number;
+  /** Get the number of bytes per pixel */
+  getBytesPerPixel(): number;
+  /** Get number of bits per pixel */
+  getBitsPerPixel(): number;
+  /** Get how large each channel of a pixel is */
+  getBytesPerChannel(): number;
+  /** Get how large each channel of a pixels is. */
+  getBitsPerChannel(): number;
+  getBytesStride(): number;
+  /** Get the number of channels that the ofPixels object contains. */
+  getNumChannels(): number;
+  getTotalBytes(): number;
+  /** Get all values of one channel */
+  getChannel(channel: number): OfPixels;
+  getPixelFormat(): OfPixelFormat | null;
+  /** Get the number of values that the ofPixels object */
+  size(): number;
+  /** Set all the pixel data for a single channel, for instance, the */
+  setChannel(channel: number, channelPixels: OfPixels): this;
+  setNumChannels(numChannels: number): this;
+  clone(): OfPixels;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** Copy all channels. Write changes back with setData(). */
+  getData(): Uint8ClampedArray;
+  /** Replace all channels. The size must match size(). */
+  setData(data: Uint8Array | Uint8ClampedArray | readonly number[]): this;
+  setFromPixels(data: Uint8Array | Uint8ClampedArray | readonly number[], w: number, h: number, channelsOrFormat: number | OfPixelFormat): this;
+}
+interface OfPixelsConstructor {
+  new(): OfPixels;
+  pixelBitsFromPixelFormat(format: OfPixelFormat): number;
+  bytesFromPixelFormat(w: number, h: number, format: OfPixelFormat): number;
+}
+  // END generated ofPixels
 
   // BEGIN generated ofPath
 interface OfPath {
@@ -1629,6 +1723,16 @@ interface OfNamespace {
   Rect: OfRectConstructor;
   Polyline: OfPolylineConstructor;
   Path: OfPathConstructor;
+  Pixels: OfPixelsConstructor;
+  readonly PIXELS_GRAY: 'gray';
+  readonly PIXELS_GRAY_ALPHA: 'gray_alpha';
+  readonly PIXELS_RGB: 'rgb';
+  readonly PIXELS_BGR: 'bgr';
+  readonly PIXELS_RGBA: 'rgba';
+  readonly PIXELS_BGRA: 'bgra';
+  readonly INTERPOLATE_NEAREST_NEIGHBOR: 1;
+  readonly INTERPOLATE_BILINEAR: 2;
+  readonly INTERPOLATE_BICUBIC: 3;
   /** Test whether a point lies within the polygon through the given points. */
   insidePoly(x: number, y: number, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
   insidePoly(p: { x: number; y: number; z?: number }, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;

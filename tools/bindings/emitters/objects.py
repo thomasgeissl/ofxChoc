@@ -120,9 +120,10 @@ def method(module, f, ordinal, native, js, types, enums):
             if hasattr(module, "expression"):
                 expr = module.expression(f, values) or expr
             body = ["auto& o = object(store, v[0]);", *module.before(f), *native_return(module, result, expr, custom)]
-            if body[-3:-2] == ["return {};"]:
-                body = body[:-2]  # replaced by the module
-            if module.after(f):
+            replacement = module.replace(f, values) if hasattr(module, "replace") else None
+            if replacement:
+                body[1:] = replacement
+            elif module.after(f):
                 body[-1:-1] = module.after(f)
         native.extend(register(target, len(inputs), body))
         call = f"{target}({', '.join(inputs)})"

@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh` or `--module path`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path` or `--module pixels`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -263,6 +263,38 @@ commands, so `setMode()` and native command references are not exposed.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/path.js` and look for `PATH PASS`.
 
+## Pixels
+
+The `pixels` module reads the `ofPixels_` class template and generates
+`of.Pixels` for 8-bit channels.
+
+```js
+const pixels = image.getPixels();
+const data = pixels.getData(); // Uint8ClampedArray
+for (let i = 0; i < data.length; i++) data[i] = 255 - data[i];
+image.setFromPixels(pixels.setData(data));
+```
+
+`getData()` returns a copy, so write changes back with `setData()`. Use these for
+whole images, because each `getColor()` or `setColor()` is a native call.
+`Image`, `VideoPlayer` and `VideoGrabber` have `getPixels()`, which also returns
+a copy. `Fbo.readToPixels(pixels)` fills the given or new pixels and returns
+them. These methods are written by hand in `pixelAccess.h`.
+
+A number passed to `allocate()` is a channel count. Formats are the strings
+`gray`, `gray_alpha`, `rgb`, `bgr`, `rgba` and `bgra`, also available as constants
+such as `of.PIXELS_BGR`. Planar video formats, image types and native iterators
+are not exposed. Indices passed to `getColor()` and `setColor()` count channels,
+like the result of `getPixelIndex()`.
+
+Some native functions read out of bounds or give wrong results, so the module
+replaces them: `resize()`, `resizeTo()`, `rotate90()`, `rotate90To()`,
+`mirrorTo()` and `setNumChannels()`. Nearest neighbor sampling uses pixel centers
+and can differ from C++ by one source pixel. New memory is set to zero. As in
+C++, reducing to one channel keeps only red.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/pixels.js` and look for `PIXELS PASS`.
+
 ## Object ownership
 
 `emitters/objects.py` emits classes whose native objects live in an
@@ -271,3 +303,6 @@ Run `ofJsRuntime -f ofJsRuntime/tests/path.js` and look for `PATH PASS`.
 removes the native object. Temporaries are released at once, and `destroy()`
 releases an object early. To add a class, define its policy, add its store to
 `Registry` and handle its kind in `Registry::release()`.
+
+For bulk data, `Registry::access()` exposes native memory by kind.
+`_ofxChoc_read()` and `_ofxChoc_write()` copy it to and from an `ArrayBuffer`.

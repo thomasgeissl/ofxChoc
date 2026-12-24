@@ -249,11 +249,15 @@ def before(f):
         return lines
     if name == "save":
         return ["checkAttributes(o);", "if (o.hasIndices()) requireTriangles(o);"]
-    if name == "removeTexCoords":
+    return []
+
+
+def replace(f, values):
+    if f["name"] == "removeTexCoords":
         # The native function refuses a range that includes the last coordinate.
         return ["auto& t = o.getTexCoords();",
                 "t.erase(t.begin() + toIndex(numVal(v[1])), t.begin() + toIndex(numVal(v[2])));", "return {};"]
-    return []
+    return None
 
 
 def after(f):
