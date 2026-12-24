@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils` or `--module appRunner`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner` or `--module color`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -148,3 +148,29 @@ modules already register random positions and frame numbers.
 Run `ofJsRuntime -f ofJsRuntime/tests/appRunner.js` on a graphical desktop.
 The test resizes its window, checks timing and geometry, then prints
 `APP RUNNER PASS` and exits.
+
+## Color
+
+The `color` module reads the `ofColor_` class template and generates `of.Color`
+for 8-bit channels. Colors are plain JavaScript values, so they need no native
+handle or cleanup. Each native operation copies the channels to an `ofColor`
+and returns the result.
+
+```js
+const c = new of.Color(255, 120, 40);
+c.setHueAngle(200).setBrightness(180);
+const faded = c.getLerped(of.Color.cornflowerBlue, 0.5);
+of.setColor(faded);
+```
+
+Setters modify the color and return it. Named colors return a fresh copy on
+each access. One numeric constructor argument is a gray level, two are gray
+and alpha, as in C++. Native operations use whole channels from 0 to 255 and
+saturate values outside that range. Hue arguments outside their range throw.
+
+The runtime's earlier `lerp()` and `clamp()` still return new colors. Their
+native, modifying versions are `lerpInPlace()` and `clampInPlace()`. Likewise
+`fromHSB()` takes degrees and 0 to 1 fractions, while the native `fromHsb()`
+takes 0 to 255 for every component. C++ operators and float colors are omitted.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/color.js` and look for `COLOR PASS`.

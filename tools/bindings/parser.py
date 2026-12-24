@@ -34,6 +34,14 @@ def nodes(database, clang, header):
         yield node
 
 
+def brief_comment(children):
+    return next((text["text"].strip()
+                      for comment in children if comment["kind"] == "FullComment"
+                      for block in comment.get("inner", []) if block.get("name") == "brief"
+                      for para in block.get("inner", [])
+                      for text in para.get("inner", []) if text["kind"] == "TextComment"), "")
+
+
 def declarations(database, clang, header, enums):
     seen = set()
     for node in nodes(database, clang, header):
@@ -61,11 +69,40 @@ def declarations(database, clang, header, enums):
         children = node.get("inner", [])
         params = [dict(name=p.get("name", "arg"), type=p["type"]["qualType"], optional="init" in p)
                   for p in children if p["kind"] == "ParmVarDecl"]
-        brief = next((text["text"].strip()
-                      for comment in children if comment["kind"] == "FullComment"
-                      for block in comment.get("inner", []) if block.get("name") == "brief"
-                      for para in block.get("inner", [])
-                      for text in para.get("inner", []) if text["kind"] == "TextComment"), "")
+        brief = brief_comment(children)
         yield dict(brief=brief, name=name, js=name[2].lower()+name[3:], signature=signature,
                    result=signature.split(" (")[0], params=params,
                    deprecated=any(p["kind"] == "DeprecatedAttr" for p in children))
+
+
+def class_members(database, clang, header, template):
+    """Read public constructors, methods and static constants of a class template."""
+    for node in nodes(database, clang, header):
+        if (node.get("loc", {}).get("file") != str(header)
+                or node["kind"] != "ClassTemplateDecl" or node.get("name") != template):
+            continue
+        for record in node["inner"]:
+            if record["kind"] != "CXXRecordDecl" or not record.get("completeDefinition"):
+                continue
+            public = record.get("tagUsed") == "struct"
+            for member in record["inner"]:
+                if member["kind"] == "AccessSpecDecl":
+                    public = member["access"] == "public"
+                    continue
+                if not public or member.get("isImplicit"):
+                    continue
+                if member["kind"] == "FunctionTemplateDecl":
+                    member = next((child for child in member["inner"]
+                                   if child["kind"] in ("CXXConstructorDecl", "CXXMethodDecl")), {})
+                kind = member.get("kind")
+                static = member.get("storageClass") == "static"
+                if kind not in ("CXXConstructorDecl", "CXXMethodDecl") and not (kind == "VarDecl" and static):
+                    continue
+                sig = member["type"]["qualType"]
+                name = member["name"]
+                params = [dict(name=p.get("name", "arg"), type=p["type"]["qualType"],
+                               optional="init" in p) for p in member.get("inner", [])
+                          if p["kind"] == "ParmVarDecl"]
+                yield dict(brief=brief_comment(member.get("inner", [])), name=name, js="constructor" if kind == "CXXConstructorDecl" else name,
+                           signature=sig, result=sig.partition("(")[0].strip(), params=params,
+                           static=static, constant=kind == "VarDecl", kind=kind)

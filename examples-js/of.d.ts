@@ -256,8 +256,61 @@ interface OfVec3 {
   toString(): string;
 }
 
+  // BEGIN generated ofColor
 interface OfColor {
   r: number; g: number; b: number; a: number;
+  /** Set an ofColor_ by using RGB values. */
+  set(red: number, green: number, blue: number, alpha?: number): this;
+  /** Set a grayscale ofColor_ by specifying a single number. */
+  set(gray: number, alpha?: number): this;
+  /** Set an ofColor_ from an existing ofColor_. */
+  set(color: { r: number; g: number; b: number; a?: number }): this;
+  /** Set an ofColor_ from a hexadecimal representation. */
+  setHex(hexColor: number, alpha?: number): this;
+  /** Set the hue of this color. */
+  setHue(hue: number): this;
+  /** Set the hue angle of this color. */
+  setHueAngle(angle: number): this;
+  /** Set the saturation of this color. */
+  setSaturation(saturation: number): this;
+  /** Set the brightness of this color. */
+  setBrightness(brightness: number): this;
+  /** Set the color using HSB components. */
+  setHsb(hue: number, saturation: number, brightness: number, alpha?: number): this;
+  setHsb(hsb: { x: number; y: number; z: number }): this;
+  setNormalizedHsb(hsb: { x: number; y: number; z: number }): this;
+  /** Clamp values between 0 and the limit(). */
+  clampInPlace(): this;
+  /** Invert the R, G and B components. */
+  invert(): this;
+  /** Normalize the R, G and B components. */
+  normalize(): this;
+  /** A linear interpolation between all components of two colors. */
+  lerpInPlace(target: { r: number; g: number; b: number; a?: number }, amount: number): this;
+  /** A non-destructive version of clamp(). */
+  getClamped(): OfColor;
+  /** A non-destructive version of invert(). */
+  getInverted(): OfColor;
+  /** A non-destructive version of normalize(). */
+  getNormalized(): OfColor;
+  /** A non-destructive version of lerp(). */
+  getLerped(target: { r: number; g: number; b: number; a?: number }, amount: number): OfColor;
+  /** Get a 24-bit hexadecimal representation of the RGB color. */
+  getHex(): number;
+  /** Get the Hue of this color. */
+  getHue(): number;
+  /** Get the Hue angle of this color. */
+  getHueAngle(): number;
+  /** Get the Saturation of this color. */
+  getSaturation(): number;
+  /** Calculate the brightness of of the R, G and B components. */
+  getBrightness(): number;
+  /** Calculate the lightness of the R, G and B components. */
+  getLightness(): number;
+  /** Extract the hue, saturation and brightness (HSB) from this color. */
+  getHsb(): OfVec3;
+  /** Extract the hue, saturation and brightness (HSB) from this color. */
+  getNormalizedHsb(): OfVec3;
   lerp(c: OfColor, t: number): OfColor;
   clamp(): OfColor;
   toHex(): number;
@@ -266,6 +319,171 @@ interface OfColor {
   clone(): OfColor;
   toString(): string;
 }
+interface OfColorConstructor {
+  new(): OfColor;
+  new(red: number, green: number, blue: number, alpha?: number): OfColor;
+  new(list: readonly number[]): OfColor;
+  new(gray: number, alpha?: number): OfColor;
+  new(color: OfColor): OfColor;
+  new(color: OfColor, alpha: number): OfColor;
+  /** Create an ofColor_ from an HSB representation. */
+  fromHsb(hue: number, saturation: number, brightness: number, alpha?: number): OfColor;
+  /** Create an ofColor_ from a hexadecimal value. */
+  fromHex(hexColor: number, alpha?: number): OfColor;
+  /** Get the maximum value of a color component. */
+  limit(): number;
+  readonly white: OfColor;
+  readonly gray: OfColor;
+  readonly black: OfColor;
+  readonly red: OfColor;
+  readonly green: OfColor;
+  readonly blue: OfColor;
+  readonly cyan: OfColor;
+  readonly magenta: OfColor;
+  readonly yellow: OfColor;
+  readonly aliceBlue: OfColor;
+  readonly antiqueWhite: OfColor;
+  readonly aqua: OfColor;
+  readonly aquamarine: OfColor;
+  readonly azure: OfColor;
+  readonly beige: OfColor;
+  readonly bisque: OfColor;
+  readonly blanchedAlmond: OfColor;
+  readonly blueViolet: OfColor;
+  readonly brown: OfColor;
+  readonly burlyWood: OfColor;
+  readonly cadetBlue: OfColor;
+  readonly chartreuse: OfColor;
+  readonly chocolate: OfColor;
+  readonly coral: OfColor;
+  readonly cornflowerBlue: OfColor;
+  readonly cornsilk: OfColor;
+  readonly crimson: OfColor;
+  readonly darkBlue: OfColor;
+  readonly darkCyan: OfColor;
+  readonly darkGoldenRod: OfColor;
+  readonly darkGray: OfColor;
+  readonly darkGrey: OfColor;
+  readonly darkGreen: OfColor;
+  readonly darkKhaki: OfColor;
+  readonly darkMagenta: OfColor;
+  readonly darkOliveGreen: OfColor;
+  readonly darkOrange: OfColor;
+  readonly darkOrchid: OfColor;
+  readonly darkRed: OfColor;
+  readonly darkSalmon: OfColor;
+  readonly darkSeaGreen: OfColor;
+  readonly darkSlateBlue: OfColor;
+  readonly darkSlateGray: OfColor;
+  readonly darkSlateGrey: OfColor;
+  readonly darkTurquoise: OfColor;
+  readonly darkViolet: OfColor;
+  readonly deepPink: OfColor;
+  readonly deepSkyBlue: OfColor;
+  readonly dimGray: OfColor;
+  readonly dimGrey: OfColor;
+  readonly dodgerBlue: OfColor;
+  readonly fireBrick: OfColor;
+  readonly floralWhite: OfColor;
+  readonly forestGreen: OfColor;
+  readonly fuchsia: OfColor;
+  readonly gainsboro: OfColor;
+  readonly ghostWhite: OfColor;
+  readonly gold: OfColor;
+  readonly goldenRod: OfColor;
+  readonly grey: OfColor;
+  readonly greenYellow: OfColor;
+  readonly honeyDew: OfColor;
+  readonly hotPink: OfColor;
+  readonly indianRed: OfColor;
+  readonly indigo: OfColor;
+  readonly ivory: OfColor;
+  readonly khaki: OfColor;
+  readonly lavender: OfColor;
+  readonly lavenderBlush: OfColor;
+  readonly lawnGreen: OfColor;
+  readonly lemonChiffon: OfColor;
+  readonly lightBlue: OfColor;
+  readonly lightCoral: OfColor;
+  readonly lightCyan: OfColor;
+  readonly lightGoldenRodYellow: OfColor;
+  readonly lightGray: OfColor;
+  readonly lightGrey: OfColor;
+  readonly lightGreen: OfColor;
+  readonly lightPink: OfColor;
+  readonly lightSalmon: OfColor;
+  readonly lightSeaGreen: OfColor;
+  readonly lightSkyBlue: OfColor;
+  readonly lightSlateGray: OfColor;
+  readonly lightSlateGrey: OfColor;
+  readonly lightSteelBlue: OfColor;
+  readonly lightYellow: OfColor;
+  readonly lime: OfColor;
+  readonly limeGreen: OfColor;
+  readonly linen: OfColor;
+  readonly maroon: OfColor;
+  readonly mediumAquaMarine: OfColor;
+  readonly mediumBlue: OfColor;
+  readonly mediumOrchid: OfColor;
+  readonly mediumPurple: OfColor;
+  readonly mediumSeaGreen: OfColor;
+  readonly mediumSlateBlue: OfColor;
+  readonly mediumSpringGreen: OfColor;
+  readonly mediumTurquoise: OfColor;
+  readonly mediumVioletRed: OfColor;
+  readonly midnightBlue: OfColor;
+  readonly mintCream: OfColor;
+  readonly mistyRose: OfColor;
+  readonly moccasin: OfColor;
+  readonly navajoWhite: OfColor;
+  readonly navy: OfColor;
+  readonly oldLace: OfColor;
+  readonly olive: OfColor;
+  readonly oliveDrab: OfColor;
+  readonly orange: OfColor;
+  readonly orangeRed: OfColor;
+  readonly orchid: OfColor;
+  readonly paleGoldenRod: OfColor;
+  readonly paleGreen: OfColor;
+  readonly paleTurquoise: OfColor;
+  readonly paleVioletRed: OfColor;
+  readonly papayaWhip: OfColor;
+  readonly peachPuff: OfColor;
+  readonly peru: OfColor;
+  readonly pink: OfColor;
+  readonly plum: OfColor;
+  readonly powderBlue: OfColor;
+  readonly purple: OfColor;
+  readonly rosyBrown: OfColor;
+  readonly royalBlue: OfColor;
+  readonly saddleBrown: OfColor;
+  readonly salmon: OfColor;
+  readonly sandyBrown: OfColor;
+  readonly seaGreen: OfColor;
+  readonly seaShell: OfColor;
+  readonly sienna: OfColor;
+  readonly silver: OfColor;
+  readonly skyBlue: OfColor;
+  readonly slateBlue: OfColor;
+  readonly slateGray: OfColor;
+  readonly slateGrey: OfColor;
+  readonly snow: OfColor;
+  readonly springGreen: OfColor;
+  readonly steelBlue: OfColor;
+  readonly blueSteel: OfColor;
+  readonly tan: OfColor;
+  readonly teal: OfColor;
+  readonly thistle: OfColor;
+  readonly tomato: OfColor;
+  readonly turquoise: OfColor;
+  readonly violet: OfColor;
+  readonly wheat: OfColor;
+  readonly whiteSmoke: OfColor;
+  readonly yellowGreen: OfColor;
+  fromHexString(s: string): OfColor;
+  fromHSB(h: number, s: number, b: number, a?: number): OfColor;
+}
+  // END generated ofColor
 
 interface OfRect {
   x: number; y: number; width: number; height: number;
@@ -291,13 +509,6 @@ interface OfVec2Constructor {
 
 interface OfVec3Constructor {
   new(x?: number, y?: number, z?: number): OfVec3;
-}
-
-interface OfColorConstructor {
-  new(r?: number, g?: number, b?: number, a?: number): OfColor;
-  fromHex(hex: number): OfColor;
-  fromHexString(s: string): OfColor;
-  fromHSB(h: number, s: number, b: number, a?: number): OfColor;
 }
 
 interface OfRectConstructor {

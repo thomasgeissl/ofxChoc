@@ -4,15 +4,15 @@ import json
 from pathlib import Path
 import sys
 
-from parser import declarations
-from modules import math, graphics, graphics3d, utils, app_runner
+from parser import declarations, class_members
+from modules import math, graphics, graphics3d, utils, app_runner, color
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES = ROOT / "examples-js/of.d.ts"
 MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d, "utils": utils,
-           "appRunner": app_runner}
+           "appRunner": app_runner, "color": color}
 
 
 def main():
@@ -34,7 +34,11 @@ def main():
         model = []
         for relative in (module.HEADER, *getattr(module, "EXTRA_HEADERS", ())):
             header = ROOT.parents[1] / "libs/openFrameworks" / relative
-            functions = list(declarations(opts.build / "compile_commands.json", opts.clang, header, enums))
+            args = (opts.build / "compile_commands.json", opts.clang, header)
+            if hasattr(module, "TEMPLATE"):
+                functions = list(class_members(*args, module.TEMPLATE))
+            else:
+                functions = list(declarations(*args, enums))
             if not functions:
                 sys.exit(f"No declarations found in {header}")
             for f in functions:
@@ -50,7 +54,7 @@ def main():
             for f in model:
                 print(f["name"], f["signature"], "-", f["policy"])
             continue
-        cpp, lines = render(module, model, enums)
+        cpp, lines = getattr(module, "render", render)(module, model, enums)
         outputs[ROOT / f"src/ofBindings/0-12-1/generated{module.NAME}.h"] = cpp
         types = replace_block(types, module.NAME, lines)
     if opts.json:

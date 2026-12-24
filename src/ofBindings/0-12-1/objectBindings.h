@@ -11,6 +11,7 @@
 #include "camera.h"
 #include "serial.h"
 #include "mathBindings.h"
+#include "generatedColor.h"
 
 // ── Registry ─────────────────────────────────────────────────────────────────
 // Holds all C++ objects created from JavaScript.
@@ -64,6 +65,7 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     registerOfCameraBindings (ctx, reg.cameras, reg.easyCams);
     registerOfSerialBindings (ctx, reg.serials);
     registerOfMathBindings   (ctx);
+    ofxChocGenerated::registerColor(ctx);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()
     try {

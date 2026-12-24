@@ -60,40 +60,6 @@ var Vec3 = class {
     toString()                  { return 'Vec3('+this.x+', '+this.y+', '+this.z+')'; }
 };
 
-var Color = class {
-    constructor(r=255, g=255, b=255, a=255) { this.r=r; this.g=g; this.b=b; this.a=a; }
-    lerp(c, t)     {
-        return new Color(this.r+(c.r-this.r)*t, this.g+(c.g-this.g)*t,
-                         this.b+(c.b-this.b)*t, this.a+(c.a-this.a)*t);
-    }
-    clamp()        {
-        return new Color(Math.max(0,Math.min(255,this.r)), Math.max(0,Math.min(255,this.g)),
-                         Math.max(0,Math.min(255,this.b)), Math.max(0,Math.min(255,this.a)));
-    }
-    toHex()        { return ((this.r&255)<<16)|((this.g&255)<<8)|(this.b&255); }
-    toHexString()  { return '#'+this.toHex().toString(16).padStart(6,'0'); }
-    withAlpha(a)   { return new Color(this.r, this.g, this.b, a); }
-    clone()        { return new Color(this.r, this.g, this.b, this.a); }
-    toString()     { return 'Color('+this.r+','+this.g+','+this.b+','+this.a+')'; }
-    static fromHex(hex) { return new Color((hex>>16)&255,(hex>>8)&255,hex&255,255); }
-    static fromHexString(s) {
-        s = s.replace('#','');
-        return Color.fromHex(parseInt(s,16));
-    }
-    static fromHSB(h, s, b, a=255) {
-        // h: 0-360, s: 0-1, b: 0-1
-        const i=Math.floor(h/60)%6, f=h/60-Math.floor(h/60);
-        const p=b*(1-s), q=b*(1-f*s), t=b*(1-(1-f)*s);
-        let r,g,bv;
-        switch(i){
-            case 0: r=b;g=t;bv=p;break; case 1: r=q;g=b;bv=p;break;
-            case 2: r=p;g=b;bv=t;break; case 3: r=p;g=q;bv=b;break;
-            case 4: r=t;g=p;bv=b;break; default: r=b;g=p;bv=q;
-        }
-        return new Color(Math.round(r*255),Math.round(g*255),Math.round(bv*255),a);
-    }
-};
-
 var Rect = class {
     constructor(x=0, y=0, w=0, h=0) { this.x=x; this.y=y; this.width=w; this.height=h; }
     get right()    { return this.x + this.width; }
