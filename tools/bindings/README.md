@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color` or `--module polyline`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline` or `--module path`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -202,7 +202,32 @@ Resampling is limited to a million points. `of.insidePoly()` is written by hand.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/polyline.js` and look for `POLYLINE PASS`.
 
-### Object ownership
+## Path
+
+The `path` module generates `of.Path`, a wrapper around a native `ofPath` with
+fills, strokes, curves, holes and several subpaths.
+
+```js
+const path = new of.Path();
+path.rectangle(0, 0, 200, 200).circle(100, 100, 60); // the circle is a hole
+path.setFillColor(of.Color.orange).setStrokeColor(of.Color.white).setStrokeWidth(2);
+
+function draw() {
+    path.draw(100, 100);
+}
+```
+
+Colors use 0 to 255 components. Choose a fill rule with, for example,
+`setPolyWindingMode(of.POLY_WINDING_NONZERO)`. `getOutline()` returns copies as
+`of.Polyline` objects and `getTessellation()` returns a copy as an `of.Mesh`.
+
+Unlike `of.Polyline`, seven numbers passed to `arc()` include a z coordinate.
+Set the resolution with `setCircleResolution()` instead. Paths always record
+commands, so `setMode()` and native command references are not exposed.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/path.js` and look for `PATH PASS`.
+
+## Object ownership
 
 `emitters/objects.py` emits classes whose native objects live in an
 `ObjectStore`. Each wrapper holds a token from `_ofxChoc_own()`, defined in

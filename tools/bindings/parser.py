@@ -42,19 +42,23 @@ def brief_comment(children):
                       for text in para.get("inner", []) if text["kind"] == "TextComment"), "")
 
 
+def read_enum(node, enums):
+    if node["kind"] == "EnumDecl" and node.get("name") and node["name"].startswith("of"):
+        values = {}
+        value = -1
+        for item in node.get("inner", []):
+            if item["kind"] == "EnumConstantDecl":
+                value = next((int(c["value"]) for c in item.get("inner", [])
+                              if c["kind"] == "ConstantExpr"), value + 1)
+                values[item["name"]] = value
+        if values:
+            enums[node["name"]] = values
+
+
 def declarations(database, clang, header, enums):
     seen = set()
     for node in nodes(database, clang, header):
-        if node["kind"] == "EnumDecl" and node.get("name") and node["name"].startswith("of"):
-            values = {}
-            value = -1
-            for item in node.get("inner", []):
-                if item["kind"] == "EnumConstantDecl":
-                    value = next((int(c["value"]) for c in item.get("inner", [])
-                                  if c["kind"] == "ConstantExpr"), value + 1)
-                    values[item["name"]] = value
-            if values:
-                enums[node["name"]] = values
+        read_enum(node, enums)
         if node.get("loc", {}).get("file") != str(header):
             continue
         if node["kind"] == "FunctionTemplateDecl":
@@ -75,13 +79,14 @@ def declarations(database, clang, header, enums):
                    deprecated=any(p["kind"] == "DeprecatedAttr" for p in children))
 
 
-def class_members(database, clang, header, template):
-    """Read public constructors, methods and static constants of a class template."""
+def class_members(database, clang, header, enums, class_name):
+    """Read public constructors, methods and static constants of a class or class template."""
     for node in nodes(database, clang, header):
-        if (node.get("loc", {}).get("file") != str(header)
-                or node["kind"] != "ClassTemplateDecl" or node.get("name") != template):
+        read_enum(node, enums)
+        if node.get("loc", {}).get("file") != str(header) or node.get("name") != class_name:
             continue
-        for record in node["inner"]:
+        records = [node] if node["kind"] == "CXXRecordDecl" else node.get("inner", [])
+        for record in records:
             if record["kind"] != "CXXRecordDecl" or not record.get("completeDefinition"):
                 continue
             public = record.get("tagUsed") == "struct"

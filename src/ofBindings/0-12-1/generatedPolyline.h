@@ -575,6 +575,8 @@ const asPoints = p => {
     for (let i = 0; i < p.length; i += 3) result.push(new of.Vec3(p[i], p[i+1], p[i+2]));
     return result;
 };
+const asColor = c => new of.Color(c.r, c.g, c.b, c.a);
+const color = c => c && [c.r, c.g, c.b, c.a ?? 255].every(Number.isFinite);
 const wrap = id => new Polyline(key, id);
 const create = a => {
     while (a.length && a[a.length-1] === undefined) a.pop();
@@ -676,11 +678,11 @@ class Polyline {
         if (a.length === 6 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5])) { _ofPolyline_bezierTo_1_6(this.#id, a[0], a[1], a[2], a[3], a[4], a[5]); return this; }
         if (a.length === 7 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isInteger(a[6]) && Math.abs(a[6]) <= 2147483647 && a[6] > 0) { _ofPolyline_bezierTo_1_7(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return this; }
         if (a.length === 9 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8])) { _ofPolyline_bezierTo_2_9(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]); return this; }
+)polyline" R"polyline(
         if (a.length === 10 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8]) && Number.isInteger(a[9]) && Math.abs(a[9]) <= 2147483647 && a[9] > 0) { _ofPolyline_bezierTo_2_10(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]); return this; }
         throw new TypeError("Invalid arguments for Polyline.bezierTo");
     }
     quadBezierTo(...a) {
-)polyline" R"polyline(
         while (a.length && a[a.length-1] === undefined) a.pop();
         if (a.length === 9 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8])) { _ofPolyline_quadBezierTo_0_9(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]); return this; }
         if (a.length === 10 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8]) && Number.isInteger(a[9]) && Math.abs(a[9]) <= 2147483647 && a[9] > 0) { _ofPolyline_quadBezierTo_0_10(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]); return this; }
@@ -838,6 +840,7 @@ class Polyline {
     }
     getNormalAtIndexInterpolated(...a) {
         if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return asVec3(_ofPolyline_getNormalAtIndexInterpolated_0_1(this.#id, a[0]));
+)polyline" R"polyline(
         throw new TypeError("Invalid arguments for Polyline.getNormalAtIndexInterpolated");
     }
     getWrappedIndex(...a) {
@@ -847,7 +850,6 @@ class Polyline {
     setRightVector(...a) {
         while (a.length && a[a.length-1] === undefined) a.pop();
         if (a.length === 0) { _ofPolyline_setRightVector_0_0(this.#id); return this; }
-)polyline" R"polyline(
         if (a.length === 1 && point(a[0])) { _ofPolyline_setRightVector_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
         throw new TypeError("Invalid arguments for Polyline.setRightVector");
     }
@@ -869,6 +871,7 @@ class Polyline {
     }
     *[Symbol.iterator]() { yield* this.getVertices(); }
 }
+globalThis._ofPolyline_wrap = wrap;
 return Polyline;
 })())polyline");
 }

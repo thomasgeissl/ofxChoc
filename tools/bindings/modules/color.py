@@ -5,7 +5,7 @@ from model import grouped
 
 NAME = "Color"
 HEADER = "types/ofColor.h"
-TEMPLATE = "ofColor_"
+CLASS = "ofColor_"
 
 
 def policy(f):

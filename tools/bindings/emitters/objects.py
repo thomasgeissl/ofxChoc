@@ -10,20 +10,29 @@ from model import Argument, grouped
 
 RESULTS = {"void": "this", "bool": "boolean", "T": "OfVec3", "const T &": "OfVec3",
            "const std::vector<T> &": "OfVec3[]", "ofRectangle": "OfRect",
-           "float": "number", "int": "number", "size_t": "number"}
+           "float": "number", "int": "number", "size_t": "number", "ofPolyWindingMode": "number",
+           "ofFloatColor": "OfColor", "const std::vector<ofPolyline> &": "OfPolyline[]",
+           "const ofMesh &": "OfMesh"}
 POINT = "{ x: number; y: number; z?: number }"
 
 
-def argument(module, f, param, index, offset):
+def argument(module, param, index, offset, enums):
     var = f"a[{index}]"
     base = param["type"].removeprefix("const ").removesuffix(" &")
     if base in ("T", "glm::vec3"):
-        cpp = "glm::vec3" if base == "glm::vec3" else f"{module.CPP}::VertexType"
+        cpp = "glm::vec3" if base == "glm::vec3" else module.VERTEX
         return Argument(POINT, f"point({var})", [f"{var}.x", f"{var}.y", f"{var}.z ?? 0"],
                         f"{cpp}({', '.join(f'fromJS<float>(v[{offset+i}])' for i in range(3))})")
     if base == "std::vector<T>":
         return Argument(f"ReadonlyArray<{POINT}>", f"points({var})", [f"flat({var})"], f"points(v[{offset}])")
-    arg = convert(param["type"], index, offset, {}, module.NAME)
+    if base == module.CPP:
+        # Copy, because methods such as append() may not alias their receiver.
+        return Argument(module.TS, f"{var} instanceof {module.NAME}", [f"{var}.#id"],
+                        f"{module.CPP}(object(store, v[{offset}]))")
+    arg = convert(param["type"], index, offset, enums, module.NAME)
+    if base in ("ofColor", "ofFloatColor"):
+        # Converting an out-of-range double to unsigned char is undefined in C++.
+        arg.inputs = [f"Math.max(0, Math.min(255, {x}))" for x in arg.inputs]
     if base == "int":
         arg.check = f"Number.isInteger({var}) && Math.abs({var}) <= 2147483647"
     return arg
@@ -43,28 +52,41 @@ def native_return(module, result, expr):
     if result == "OfRect":
         return [f"const auto r = {expr};",
                 'return choc::value::createObject("", "x", r.x, "y", r.y, "width", r.width, "height", r.height);']
+    if result == "OfColor":
+        return [f"const ofColor c = {expr};",
+                'return choc::value::createObject("", "r", int(c.r), "g", int(c.g), "b", int(c.b), "a", int(c.a));']
+    if result == "OfPolyline[]":
+        return [f"const auto& outlines = {expr};",
+                "return choc::value::createArray(uint32_t(outlines.size()), [&](uint32_t i) {",
+                "    auto copy = std::make_shared<ofPolyline>(outlines[i]);",
+                "    copy->flagHasChanged();", "    return polylines.add(std::move(copy));", "});"]
+    if result == "OfMesh":
+        return [f"return toJS(meshes.add(std::make_shared<ofMesh>({expr})));"]
     return [f"return toJS({expr});"]
 
 
 def register(target, count, body):
-    return [f'    ctx.registerFunction("{target}", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {{',
+    code = "\n".join(body)
+    capture = ", ".join("&" + name for name in ("store", "polylines", "meshes")
+                        if name + "." in code or name + "," in code)
+    return [f'    ctx.registerFunction("{target}", [{capture}](choc::javascript::ArgumentList v) -> choc::value::Value {{',
             f"        if (v.size() != {count}) return {{}};", *("        " + line for line in body), "    });"]
 
 
-def method(module, f, ordinal, native, js, types):
+def method(module, f, ordinal, native, js, types, enums):
     constructor = f["js"] == "constructor"
     params = [p for p in f["params"] if not p["type"].endswith("*")]
     f = {**f, "params": params}
     args = []
     offset = 0 if f["static"] or constructor else 1
     for i, p in enumerate(params):
-        arg = argument(module, f, p, i, offset)
+        arg = argument(module, p, i, offset, enums)
         extra = module.check(f, p, f"a[{i}]")
         if extra:
             arg.check += f" && {extra}"
         args.append(arg)
         offset += len(arg.inputs)
-    result = module.TS if constructor or f["result"].startswith(module.TEMPLATE) else RESULTS[f["result"]]
+    result = module.TS if constructor or f["result"].startswith(module.CLASS) else RESULTS[f["result"]]
     if constructor:
         types.append(f"  new({', '.join(p['name'] + ': ' + a.ts for p, a in zip(params, args))}): {result};")
     else:
@@ -95,34 +117,37 @@ def method(module, f, ordinal, native, js, types):
         elif result == "this":
             js.append(f"        if ({condition}) {{ {call}; return this; }}")
         else:
-            wrap = {module.TS: "wrap", "OfVec3": "asVec3", "OfVec3[]": "asPoints", "OfRect": "asRect"}.get(result)
+            wrap = {module.TS: "wrap", "OfVec3": "asVec3", "OfVec3[]": "asPoints", "OfRect": "asRect",
+                    "OfColor": "asColor", "OfPolyline[]": "asPolylines", "OfMesh": "asMesh"}.get(result)
             js.append(f"        if ({condition}) return {f'{wrap}({call})' if wrap else call};")
 
 
 def render(module, model, enums):
     name, cpp = module.NAME, module.CPP
+    stores = "".join(f", ObjectStore<{t}>& {n}" for t, n in getattr(module, "STORES", ()))
     native = ['// Generated by tools/bindings/generate.py. Do not edit.', '#pragma once',
               '#include "ofMain.h"', '#include "helpers.h"', '#include "registry.h"', '#include <stdexcept>', '',
               f'namespace ofxChocGenerated::{name.lower()} {{',
               f'inline {cpp}& object(ObjectStore<{cpp}>& store, const choc::value::Value* id) {{',
               '    if (auto* o = store.get(int(numVal(id, -1)))) return *o;',
               f'    throw std::runtime_error("{name} was destroyed");', '}',
-              f'inline choc::value::Value pointValue(const {cpp}::VertexType& p) {{',
+              f'inline choc::value::Value pointValue(const {module.VERTEX}& p) {{',
               '    return choc::value::createObject("", "x", p.x, "y", p.y, "z", p.z);', '}',
-              f'inline std::vector<{cpp}::VertexType> points(const choc::value::Value* v) {{',
+              f'inline std::vector<{module.VERTEX}> points(const choc::value::Value* v) {{',
               '    if (!v || !v->isArray() || v->size() % 3) throw std::invalid_argument("Expected x, y, z triples");',
-              f'    std::vector<{cpp}::VertexType> result(v->size() / 3);',
+              f'    std::vector<{module.VERTEX}> result(v->size() / 3);',
               '    for (uint32_t i = 0; i < v->size(); ++i)',
               '        result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);',
               '    return result;', '}',
-              f'inline void bind(choc::javascript::Context& ctx, ObjectStore<{cpp}>& store) {{']
+              f'inline void bind(choc::javascript::Context& ctx, ObjectStore<{cpp}>& store{stores}) {{']
     kind = name.lower()
     native.extend(register(f"_of{name}_destroy", 1, ["store.remove(int(numVal(v[0], -1)));", "return {};"]))
     native.extend(register(f"_of{name}_clone", 1, ["auto copy = object(store, v[0]);", *native_return(module, module.TS, "std::move(copy)")]))
     native.extend(module.EXTRA_NATIVE)
     tag = kind
+    prelude = "".join("\n" + line for line in getattr(module, "PRELUDE", ()))
     js = [f"""    ctx.run(R"{tag}(var {name} = (() => {{
-const key = Symbol();
+const key = Symbol();{prelude}
 const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.z === undefined || Number.isFinite(p.z));
 const points = p => Array.isArray(p) && Array.from(p).every(point);
 const flat = p => p.flatMap(q => [q.x, q.y, q.z ?? 0]);
@@ -134,6 +159,8 @@ const asPoints = p => {{
     for (let i = 0; i < p.length; i += 3) result.push(new of.Vec3(p[i], p[i+1], p[i+2]));
     return result;
 }};
+const asColor = c => new of.Color(c.r, c.g, c.b, c.a);
+const color = c => c && [c.r, c.g, c.b, c.a ?? 255].every(Number.isFinite);
 const wrap = id => new {name}(key, id);
 const create = a => {{
     while (a.length && a[a.length-1] === undefined) a.pop();"""]
@@ -142,7 +169,7 @@ const create = a => {{
     static = [f"interface {module.TS}Constructor {{"]
     groups = grouped(model)
     for i, f in enumerate(groups.pop("constructor")):
-        method(module, f, i, native, js, static)
+        method(module, f, i, native, js, static, enums)
     js.extend([f'    throw new TypeError("Invalid arguments for {name}");', '};', f'class {name} {{',
                '    #id;', '    #owner;', '    constructor(...a) {',
                '        this.#id = a[0] === key ? a[1] : create(a);',
@@ -152,11 +179,11 @@ const create = a => {{
         if any(p["optional"] for f in overloads for p in f["params"]):
             js.append("        while (a.length && a[a.length-1] === undefined) a.pop();")
         for i, f in enumerate(overloads):
-            method(module, f, i, native, js, static if f["static"] else instance)
+            method(module, f, i, native, js, static if f["static"] else instance, enums)
         js.extend([f'        throw new TypeError("Invalid arguments for {name}.{js_name}");', '    }'])
     js.extend([f'    clone() {{ return wrap(_of{name}_clone(this.#id)); }}',
                f'    destroy() {{ _of{name}_destroy(this.#id); }}',
-               *module.EXTRA_JS, '}', f'return {name};', '})())' + tag + '");', '}', '}'])
+               *module.EXTRA_JS, '}', *getattr(module, "EPILOGUE", ()), f'return {name};', '})())' + tag + '");', '}', '}'])
     instance.extend([f"  clone(): {module.TS};",
                      "  /** Release the native object now instead of when it becomes unreachable. */",
                      "  destroy(): void;", *module.EXTRA_TYPES, "}"])

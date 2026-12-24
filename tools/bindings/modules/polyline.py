@@ -5,7 +5,8 @@ NAME = "Polyline"
 CPP = "ofPolyline"
 TS = "OfPolyline"
 HEADER = "graphics/ofPolyline.h"
-TEMPLATE = "ofPolyline_"
+CLASS = "ofPolyline_"
+VERTEX = "ofPolyline::VertexType"
 RESOLUTIONS = ("circleResolution", "curveResolution")
 # Replaces the mutable operator[]. The store lookup comes from the emitter.
 EXTRA_NATIVE = objects.register("_ofPolyline_setVertex", 5, [
@@ -19,6 +20,8 @@ EXTRA_JS = """    setVertex(i, p) {
         return this;
     }
     *[Symbol.iterator]() { yield* this.getVertices(); }""".split("\n")
+# Lets other modules return polylines.
+EPILOGUE = ["globalThis._ofPolyline_wrap = wrap;"]
 EXTRA_TYPES = ["  setVertex(index: number, p: { x: number; y: number; z?: number }): this;",
                "  [Symbol.iterator](): IterableIterator<OfVec3>;"]
 

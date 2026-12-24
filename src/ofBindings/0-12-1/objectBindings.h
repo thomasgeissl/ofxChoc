@@ -13,6 +13,7 @@
 #include "mathBindings.h"
 #include "generatedColor.h"
 #include "generatedPolyline.h"
+#include "generatedPath.h"
 
 // ── Registry ─────────────────────────────────────────────────────────────────
 // Holds all C++ objects created from JavaScript.
@@ -33,10 +34,13 @@ struct Registry {
     ObjectStore<ofEasyCam>          easyCams;
     ObjectStore<ofSerial>           serials;
     ObjectStore<ofPolyline>         polylines;
+    ObjectStore<ofPath>             paths;
 
     // Objects whose wrappers hold an ownership token, see ownership.h.
     void release(const std::string& kind, int id) {
         if (kind == "polyline") polylines.remove(id);
+        else if (kind == "path") paths.remove(id);
+        else if (kind == "mesh") meshes.remove(id);
     }
 
     void clear() {
@@ -53,6 +57,7 @@ struct Registry {
         easyCams.clear();
         serials.clear();
         polylines.clear();
+        paths.clear();
     }
 };
 
@@ -75,6 +80,7 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     registerOfMathBindings   (ctx);
     ofxChocGenerated::registerColor(ctx);
     ofxChocGenerated::polyline::bind(ctx, reg.polylines);
+    ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()
     try {
@@ -96,6 +102,7 @@ of.Vec3         = Vec3;
 of.Color        = Color;
 of.Rect         = Rect;
 of.Polyline     = Polyline;
+of.Path         = Path;
 of.insidePoly   = (...a) => new Polyline(a.pop()).inside(...a);
 )");
     } catch (choc::javascript::Error& e) {

@@ -624,6 +624,130 @@ interface OfPolylineConstructor {
 }
   // END generated ofPolyline
 
+  // BEGIN generated ofPath
+interface OfPath {
+  /** Remove all subpaths from the ofPath instance */
+  clear(): this;
+  /** Create a new subpath, either an ofPolyline instance or an ofSubPath */
+  newSubPath(): this;
+  /** Close the current subpath and create a new subpath, either an */
+  close(): this;
+  /** Draw a straight line from the current drawing position to the */
+  lineTo(p: { x: number; y: number; z?: number }): this;
+  /** Draw a straight line from the current drawing position to the */
+  lineTo(x: number, y: number): this;
+  /** Draw a straight line from the current drawing position to the */
+  lineTo(x: number, y: number, z: number): this;
+  /** Move the drawing position to p. This means that a subsequent calls to, */
+  moveTo(p: { x: number; y: number; z?: number }): this;
+  /** Move the drawing position to x,y.z. This means that a subsequent */
+  moveTo(x: number, y: number, z?: number): this;
+  /** Draws a curve to p from the current drawing position */
+  curveTo(p: { x: number; y: number; z?: number }): this;
+  /** Draws a curve to x,y from the current drawing position */
+  curveTo(x: number, y: number): this;
+  /** Draws a curve to x,y,z from the current drawing position */
+  curveTo(x: number, y: number, z: number): this;
+  /** Create a cubic bezier line from the current drawing point with the 2 */
+  bezierTo(cp1: { x: number; y: number; z?: number }, cp2: { x: number; y: number; z?: number }, p: { x: number; y: number; z?: number }): this;
+  /** Create a cubic bezier line from the current drawing point with the 2 */
+  bezierTo(cx1: number, cy1: number, cx2: number, cy2: number, x: number, y: number): this;
+  /** Create a cubic bezier line in 3D space from the current drawing point */
+  bezierTo(cx1: number, cy1: number, cz1: number, cx2: number, cy2: number, cz2: number, x: number, y: number, z: number): this;
+  /** Create a quadratic bezier line in 3D space from the current drawing */
+  quadBezierTo(cp1: { x: number; y: number; z?: number }, cp2: { x: number; y: number; z?: number }, p: { x: number; y: number; z?: number }): this;
+  /** Creates a quadratic bezier line in 2D space from the current drawing */
+  quadBezierTo(cx1: number, cy1: number, cx2: number, cy2: number, x: number, y: number): this;
+  /** Creates a quadratic bezier line in 3D space from the current drawing */
+  quadBezierTo(cx1: number, cy1: number, cz1: number, cx2: number, cy2: number, cz2: number, x: number, y: number, z: number): this;
+  /** Create an arc at centre, which has the radiusX, radiusY, and begins at */
+  arc(centre: { x: number; y: number; z?: number }, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number): this;
+  arc(centre: { x: number; y: number; z?: number }, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, clockwise: boolean): this;
+  /** Create an arc at x,y, which has the radiusX, radiusY, and begins at */
+  arc(x: number, y: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number): this;
+  /** Create an arc at x,y,z, which has the radiusX, radiusY, and begins at */
+  arc(x: number, y: number, z: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number): this;
+  arcNegative(centre: { x: number; y: number; z?: number }, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number): this;
+  arcNegative(x: number, y: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number): this;
+  arcNegative(x: number, y: number, z: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number): this;
+  triangle(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): this;
+  triangle(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, x3: number, y3: number, z3: number): this;
+  triangle(p1: { x: number; y: number; z?: number }, p2: { x: number; y: number; z?: number }, p3: { x: number; y: number; z?: number }): this;
+  circle(x: number, y: number, radius: number): this;
+  circle(x: number, y: number, z: number, radius: number): this;
+  circle(p: { x: number; y: number; z?: number }, radius: number): this;
+  ellipse(x: number, y: number, width: number, height: number): this;
+  ellipse(x: number, y: number, z: number, width: number, height: number): this;
+  ellipse(p: { x: number; y: number; z?: number }, width: number, height: number): this;
+  rectangle(r: { x: number; y: number; width: number; height: number }): this;
+  rectangle(p: { x: number; y: number; z?: number }, w: number, h: number): this;
+  rectangle(x: number, y: number, w: number, h: number): this;
+  rectangle(x: number, y: number, z: number, w: number, h: number): this;
+  rectRounded(b: { x: number; y: number; width: number; height: number }, r: number): this;
+  rectRounded(p: { x: number; y: number; z?: number }, w: number, h: number, r: number): this;
+  rectRounded(x: number, y: number, w: number, h: number, r: number): this;
+  rectRounded(p: { x: number; y: number; z?: number }, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): this;
+  rectRounded(b: { x: number; y: number; width: number; height: number }, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): this;
+  rectRounded(x: number, y: number, z: number, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): this;
+  /** Set the way that the points in the sub paths are connected. */
+  setPolyWindingMode(mode: 0 | 1 | 2 | 3 | 4): this;
+  /** Get the poly winding mode currently in use. */
+  getWindingMode(): number;
+  /** Set whether the path should be drawn as wireframes or filled. */
+  setFilled(hasFill: boolean): this;
+  /** Set the stroke width of the line if the ofPath is to be drawn */
+  setStrokeWidth(width: number): this;
+  /** Set the color of the path. This affects both the line if the */
+  setColor(color: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the color of the path. This affects both the line if the path is */
+  setHexColor(hex: number): this;
+  /** Set the fill color of the path. This has no affect if the path is */
+  setFillColor(color: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the fill color of the path. This has no affect if the path is */
+  setFillHexColor(hex: number): this;
+  /** Set the stroke color of the path. This has no affect if the path */
+  setStrokeColor(color: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the stroke color of the path. This has no affect if the path */
+  setStrokeHexColor(hex: number): this;
+  /** Get whether the path is using a fill or not. */
+  isFilled(): boolean;
+  /** Get the ofFloatColor fill of the ofPath */
+  getFillColor(): OfColor;
+  /** Get the stroke ofFloatColor of the ofPath */
+  getStrokeColor(): OfColor;
+  /** Get the stroke width of the ofPath */
+  getStrokeWidth(): number;
+  hasOutline(): boolean;
+  setCurveResolution(curveResolution: number): this;
+  getCurveResolution(): number;
+  setCircleResolution(circleResolution: number): this;
+  getCircleResolution(): number;
+  setUseShapeColor(useColor: boolean): this;
+  getUseShapeColor(): boolean;
+  /** Draws the path at 0,0. Calling draw() also calls tessellate() */
+  draw(): this;
+  /** Draws the path at x,y. Calling draw() also calls tessellate() */
+  draw(x: number, y: number): this;
+  /** Get an ofPolyline representing the outline of the ofPath. */
+  getOutline(): OfPolyline[];
+  tessellate(): this;
+  getTessellation(): OfMesh;
+  simplify(tolerance?: number): this;
+  translate(p: { x: number; y: number; z?: number }): this;
+  rotateDeg(degrees: number, axis: { x: number; y: number; z?: number }): this;
+  rotateRad(radians: number, axis: { x: number; y: number; z?: number }): this;
+  /** Change the size of either the ofPolyline or ofSubPath instances that */
+  scale(x: number, y: number): this;
+  append(path: OfPath): this;
+  clone(): OfPath;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+}
+interface OfPathConstructor {
+  new(): OfPath;
+}
+  // END generated ofPath
+
 interface OfRect {
   x: number; y: number; width: number; height: number;
   readonly right: number;
@@ -1348,6 +1472,7 @@ interface OfNamespace {
   Color: OfColorConstructor;
   Rect: OfRectConstructor;
   Polyline: OfPolylineConstructor;
+  Path: OfPathConstructor;
   /** Test whether a point lies within the polygon through the given points. */
   insidePoly(x: number, y: number, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
   insidePoly(p: { x: number; y: number; z?: number }, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
