@@ -20,6 +20,7 @@
 
 ## Examples
 This addon comes with a couple of example
+* example-embedded-webview (macOS, Windows, Linux X11) embeds HTML controls in the openFrameworks window alongside native drawing.
 * example-webview: simple webview, html source set at runtime, no webserver
 * example-webserver_webview: webview and webserver
 * example-filewatcher: watches local files or directories
@@ -103,3 +104,31 @@ For React, see [ChocTexture](example-webserver_webview/bin/data/webview/src/Choc
 and use `<ChocTexture name="preview" />`. For custom rendering, subscribe to
 `window.ofxChoc.addListener("texture:preview", callback)`. The callback receives
 `{ data, width, height }` with the raw Base64 string in `data`.
+
+### Embedding a webview
+
+Create an `ofxChoc::WebView` member and call `setupEmbedded` from the app's
+`setup()` on the main thread. Choose one window mode per instance.
+
+```cpp
+if (panel.setupEmbedded(0, 0, 320, ofGetHeight())) {
+    panel.setHTML("<h1>Controls</h1>");
+}
+```
+
+The view sits above the native drawing and receives input inside its bounds.
+Coordinates start at the top left. In `windowResized`, call
+`panel.setEmbeddedBounds(0, 0, 320, h)` to keep a full-height sidebar.
+Regenerate existing projects to pick up the platform sources.
+
+- macOS uses WKWebView.
+- Windows requires the WebView2 Runtime. CHOC includes the loader.
+- Linux requires GTK 3, X11 and WebKitGTK 4.1 development packages for CMake.
+  On Debian or Ubuntu install `libgtk-3-dev libx11-dev libwebkit2gtk-4.1-dev`.
+  Run both GLFW and GTK under X11. For XWayland try
+  `GDK_BACKEND=x11 XDG_SESSION_TYPE=x11 ./bin/example-embedded-webview`.
+  Native Wayland embedding is unsupported.
+
+Set `OFXCHOC_SMOKE_TEST=1` when launching the example to resize the window,
+exercise the sliders and pause button through JavaScript, and exit automatically.
+Exit codes are 0 for success, 1 for attachment failure and 2 for timeout.

@@ -36,3 +36,44 @@ bool ofxChoc::WebView::sendTexture(const std::string &name, const ofTexture &tex
         {"width", pixels.getWidth()}, {"height", pixels.getHeight()}});
     return true;
 }
+
+namespace ofxChoc {
+#ifdef TARGET_OSX
+bool attachView(void *, void *);
+void positionView(void *, float, float, float, float);
+void detachView(void *);
+bool WebView::attachEmbedded()
+{
+    return attachView(ofGetCocoaWindow(), _webview->getViewHandle());
+}
+#endif
+
+bool WebView::setupEmbedded(float x, float y, float width, float height, bool registerBindings)
+{
+    if (_window || embedded || !attachEmbedded())
+        return false;
+    embedded = true;
+    setEmbeddedBounds(x, y, width, height);
+    bindEvents(registerBindings);
+    return true;
+}
+
+#ifdef TARGET_OSX
+void WebView::setEmbeddedBounds(float x, float y, float width, float height)
+{
+    const float w = ofGetWidth(), h = ofGetHeight();
+    if (embedded && w > 0 && h > 0)
+        positionView(_webview->getViewHandle(), x / w, y / h, width / w, height / h);
+}
+
+void WebView::detachEmbedded()
+{
+    detachView(_webview->getViewHandle());
+    embedded = false;
+}
+#elif !defined(TARGET_WIN32) && (!defined(TARGET_LINUX) || defined(TARGET_RASPBERRY_PI_LEGACY))
+bool WebView::attachEmbedded() { return false; }
+void WebView::setEmbeddedBounds(float, float, float, float) {}
+void WebView::detachEmbedded() {}
+#endif
+}

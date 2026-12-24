@@ -20,7 +20,7 @@ namespace ofxChoc
             std::string eventName;
             ofJson value;
         };
-        WebView() : _window({100, 100, 800, 600})
+        WebView()
         {
             choc::ui::WebView::Options opts;
             opts.enableDebugMode = true;
@@ -58,22 +58,40 @@ namespace ofxChoc
         }
     };
 )xxx");
-            _window.setContent(_webview->getViewHandle());
         };
         ~WebView()
         {
+            if (embedded) detachEmbedded();
         }
         void setup(std::string title = "ofxChoc::WebView", bool registerOfFunctionBindings = false)
         {
             choc::ui::setWindowsDPIAwareness();
-            _window.setWindowTitle(title);
-            _window.setResizable(true);
-            _window.setMinimumSize(300, 300);
-            _window.setMaximumSize(1500, 1200);
-            // _window.windowClosed = []{ choc::messageloop::stop(); };
+            if (embedded) detachEmbedded();
+            if (!_window)
+                _window.reset(new choc::ui::DesktopWindow({100, 100, 800, 600}));
+            _window->setContent(_webview->getViewHandle());
+            _window->setWindowTitle(title);
+            _window->setResizable(true);
+            _window->setMinimumSize(300, 300);
+            _window->setMaximumSize(1500, 1200);
+            _window->toFront();
+            bindEvents(registerOfFunctionBindings);
+        }
 
-            _window.toFront();
-
+        // Coordinates use the same top-left origin and units as openFrameworks.
+        bool setupEmbedded(float x, float y, float width, float height, bool registerOfFunctionBindings = false);
+        void setEmbeddedBounds(float x, float y, float width, float height);
+private:
+        bool embedded = false;
+        bool attachEmbedded();
+#ifdef TARGET_LINUX
+        ofEventListener gtkUpdate;
+        void *gtkHost = nullptr;
+#endif
+        void detachEmbedded();
+private:
+        void bindEvents(bool registerOfFunctionBindings)
+        {
             // Bind the JavaScript function to the C++ callback
             _webview->bind("___js2ofxChoc", [this](const choc::value::ValueView &args) -> choc::value::Value
                            {
@@ -102,6 +120,7 @@ namespace ofxChoc
             }
         }
 
+public:
         void update()
         {
         }
@@ -215,7 +234,7 @@ namespace ofxChoc
             _webview->evaluateJavascript(js);
         }
 
-        choc::ui::DesktopWindow _window;
+        std::unique_ptr<choc::ui::DesktopWindow> _window;
         std::unique_ptr<choc::ui::WebView> _webview;
         ofEvent<Event> _event;
         ofEvent<DomEvent> _domEvent;
