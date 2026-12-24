@@ -9,6 +9,7 @@
 #include <dlfcn.h>
 #include "./ofBindings/0-12-1/bindings.h"
 #include "./ofBindings/0-12-1/objectBindings.h"
+#include "./ofBindings/0-12-1/ownership.h"
 
 namespace ofxChoc
 {
@@ -16,7 +17,7 @@ namespace ofxChoc
     {
     public:
         JsRuntime() 
-            : _context(choc::javascript::createQuickJSContext()), 
+            : _context(createContext()),
               _replActive(false), 
               _gameLoopActive(false),
               _currentInput(""),
@@ -30,6 +31,13 @@ namespace ofxChoc
         bool _scriptReady = false;
         std::filesystem::path _statePath;
         std::string _hotState = "{}";
+
+        choc::javascript::Context createContext()
+        {
+            return ofxChocOwnership::createContext([this](const std::string& kind, int id) {
+                _registry.release(kind, id);
+            });
+        }
 
         void registerBuiltins()
         {
@@ -162,7 +170,7 @@ namespace ofxChoc
             _scriptReady = false;
             // A new global scope also removes lexical declarations and obsolete callbacks.
             if (_evaluatedFile) {
-                _context = choc::javascript::createQuickJSContext();
+                _context = createContext();
                 _registry.clear();
                 registerBuiltins();
                 for (auto* h : _addonHandles) {

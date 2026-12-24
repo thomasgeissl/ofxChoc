@@ -485,6 +485,145 @@ interface OfColorConstructor {
 }
   // END generated ofColor
 
+  // BEGIN generated ofPolyline
+interface OfPolyline {
+  /** Removes all the points from the ofPolyline. */
+  clear(): this;
+  /** Adds a point using an T at the end of the ofPolyline. */
+  addVertex(p: { x: number; y: number; z?: number }): this;
+  /** Adds a point using floats at the end of the ofPolyline. */
+  addVertex(x: number, y: number, z?: number): this;
+  /** Add multiple points at the end of the ofPolyline using a vector of */
+  addVertices(verts: ReadonlyArray<{ x: number; y: number; z?: number }>): this;
+  insertVertex(p: { x: number; y: number; z?: number }, index: number): this;
+  insertVertex(x: number, y: number, z: number, index: number): this;
+  /** Remove a vertex at a given index. */
+  removeVertex(index: number): this;
+  /** Resize the number of points in the ofPolyline to the value */
+  resize(size: number): this;
+  /** The number of points in the ofPolyline. */
+  size(): number;
+  getVertex(index: number): OfVec3;
+  getVertices(): OfVec3[];
+  /** Add a straight line from the last point added, or from 0,0 if no point */
+  lineTo(to: { x: number; y: number; z?: number }): this;
+  /** Add a straight line from the last point added, or from 0,0 if no point */
+  lineTo(x: number, y: number, z?: number): this;
+  /** Adds an arc around the T `center` with the width of `radiusX` */
+  arc(center: { x: number; y: number; z?: number }, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, clockwise: boolean, circleResolution?: number): this;
+  /** Adds an arc around the T `center` with the width of */
+  arc(center: { x: number; y: number; z?: number }, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, circleResolution?: number): this;
+  /** Adds an arc around the coordinates (`x`,`y`) with the width of */
+  arc(x: number, y: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, circleResolution?: number): this;
+  /** Adds an arc around the coordinates (`x`,`y`,`z`) with the width of */
+  arc(x: number, y: number, z: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, circleResolution: number): this;
+  arcNegative(center: { x: number; y: number; z?: number }, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, circleResolution?: number): this;
+  arcNegative(x: number, y: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, circleResolution?: number): this;
+  arcNegative(x: number, y: number, z: number, radiusX: number, radiusY: number, angleBegin: number, angleEnd: number, circleResolution: number): this;
+  /** Adds a curve to an T object passed in */
+  curveTo(to: { x: number; y: number; z?: number }, curveResolution?: number): this;
+  /** Adds a curve to the x,y,z points passed in with the optional */
+  curveTo(x: number, y: number, z?: number, curveResolution?: number): this;
+  /** Adds a cubic bezier line from the current drawing point with the 2 */
+  bezierTo(cp1: { x: number; y: number; z?: number }, cp2: { x: number; y: number; z?: number }, to: { x: number; y: number; z?: number }, curveResolution?: number): this;
+  /** Adds a cubic bezier line from the current drawing point with the 2 */
+  bezierTo(cx1: number, cy1: number, cx2: number, cy2: number, x: number, y: number, curveResolution?: number): this;
+  /** Adds a cubic bezier line in 3D space from the current drawing point */
+  bezierTo(cx1: number, cy1: number, cz1: number, cx2: number, cy2: number, cz2: number, x: number, y: number, z: number, curveResolution?: number): this;
+  /** Adds a quadratic bezier line in 3D space from the current drawing */
+  quadBezierTo(cx1: number, cy1: number, cz1: number, cx2: number, cy2: number, cz2: number, x: number, y: number, z: number, curveResolution?: number): this;
+  /** Adds a quadratic bezier line in 2D space from the current drawing */
+  quadBezierTo(p1: { x: number; y: number; z?: number }, p2: { x: number; y: number; z?: number }, p3: { x: number; y: number; z?: number }, curveResolution?: number): this;
+  /** Adds a quadratic bezier line in 2D space from the current drawing */
+  quadBezierTo(cx1: number, cy1: number, cx2: number, cy2: number, x: number, y: number, curveResolution?: number): this;
+  /** Gets a smoothed version of the ofPolyline. */
+  getSmoothed(smoothingSize: number, smoothingShape?: number): OfPolyline;
+  /** Resamples the line based on the spacing passed in. The larger the */
+  getResampledBySpacing(spacing: number): OfPolyline;
+  /** Resamples the line based on the count passed in. The lower the */
+  getResampledByCount(count: number): OfPolyline;
+  /** Simplifies the polyline, removing un-necessary vertices. */
+  simplify(tolerance?: number): this;
+  rotateDeg(degrees: number, axis: { x: number; y: number; z?: number }): this;
+  rotateRad(radians: number, axis: { x: number; y: number; z?: number }): this;
+  translate(p: { x: number; y: number; z?: number }): this;
+  /** Change the size of the ofPolyline */
+  scale(x: number, y: number): this;
+  /** Closes the ofPolyline, meaning that all the vertices will be linked */
+  close(): this;
+  /** Closes the ofPolyline, meaning that all the vertices will be linked */
+  setClosed(tf: boolean): this;
+  isClosed(): boolean;
+  /** Returns whether the vertices within the line have changed. */
+  hasChanged(): boolean;
+  flagHasChanged(): this;
+  /** Tests whether the x,y coordinates are within a closed ofPolyline. */
+  inside(x: number, y: number): boolean;
+  /** Tests whether the T is within a closed ofPolyline. */
+  inside(p: { x: number; y: number; z?: number }): boolean;
+  /** Get the bounding box of the polyline , taking into account */
+  getBoundingBox(): OfRect;
+  /** Gets the size of the perimeter of the polyline, good for */
+  getPerimeter(): number;
+  /** Gets the precise area bounded by the line */
+  getArea(): number;
+  /** Get the center of the area bounded by the line */
+  getCentroid2D(): OfVec3;
+  /** Gets the point on the line closest to the target. You can also */
+  getClosestPoint(target: { x: number; y: number; z?: number }): OfVec3;
+  /** Get (interpolated) index at given length along the path */
+  getIndexAtLength(f: number): number;
+  /** Get (interpolated) index at given percentage along the path */
+  getIndexAtPercent(f: number): number;
+  /** Get length along path at index */
+  getLengthAtIndex(index: number): number;
+  /** Get length along path at interpolated index (e.g. `f=5.75` => 75% along */
+  getLengthAtIndexInterpolated(findex: number): number;
+  /** Get point long the path at a given length (e.g. `f=150` => 150 */
+  getPointAtLength(f: number): OfVec3;
+  /** Get point along the path at a given percentage (e.g. `f=0.25` */
+  getPointAtPercent(f: number): OfVec3;
+  /** Get point along the path at interpolated index (e.g. `f=5.75` => */
+  getPointAtIndexInterpolated(findex: number): OfVec3;
+  /** Get rotation vector at index (magnitude is sine of angle) */
+  getRotationAtIndex(index: number): OfVec3;
+  /** Get rotation vector at interpolated index */
+  getRotationAtIndexInterpolated(findex: number): OfVec3;
+  /** Get angle (degrees) of the path at index */
+  getDegreesAtIndex(index: number): number;
+  /** Get angle (degrees) at interpolated index (interpolated between */
+  getDegreesAtIndexInterpolated(findex: number): number;
+  /** Get angle (degrees) of the path at index */
+  getRadiansAtIndex(index: number): number;
+  /** Get angle (degrees) at interpolated index (interpolated between */
+  getRadiansAtIndexInterpolated(findex: number): number;
+  /** Get tangent vector at index */
+  getTangentAtIndex(index: number): OfVec3;
+  /** Get tangent vector at interpolated index */
+  getTangentAtIndexInterpolated(findex: number): OfVec3;
+  /** Get normal vector at index */
+  getNormalAtIndex(index: number): OfVec3;
+  /** Get normal vector at interpolated index */
+  getNormalAtIndexInterpolated(findex: number): OfVec3;
+  /** Get wrapped index depending on whether poly is closed or not */
+  getWrappedIndex(index: number): number;
+  setRightVector(v?: { x: number; y: number; z?: number }): this;
+  getRightVector(): OfVec3;
+  /** Draw the line using the current renderer */
+  draw(): this;
+  clone(): OfPolyline;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  setVertex(index: number, p: { x: number; y: number; z?: number }): this;
+  [Symbol.iterator](): IterableIterator<OfVec3>;
+}
+interface OfPolylineConstructor {
+  new(): OfPolyline;
+  new(verts: ReadonlyArray<{ x: number; y: number; z?: number }>): OfPolyline;
+  fromRectangle(rect: { x: number; y: number; width: number; height: number }): OfPolyline;
+}
+  // END generated ofPolyline
+
 interface OfRect {
   x: number; y: number; width: number; height: number;
   readonly right: number;
@@ -1208,6 +1347,10 @@ interface OfNamespace {
   Vec3: OfVec3Constructor;
   Color: OfColorConstructor;
   Rect: OfRectConstructor;
+  Polyline: OfPolylineConstructor;
+  /** Test whether a point lies within the polygon through the given points. */
+  insidePoly(x: number, y: number, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
+  insidePoly(p: { x: number; y: number; z?: number }, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
 }
 
 declare var of: OfNamespace;

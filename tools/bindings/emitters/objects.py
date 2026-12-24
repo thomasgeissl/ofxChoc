@@ -1,0 +1,164 @@
+"""Emit a JavaScript class backed by native objects in an ObjectStore.
+
+The wrapper holds an ownership token, so the native object is released when
+JavaScript drops the wrapper. Methods returning void return `this`.
+"""
+from converters import convert
+from emitters.cpp import split_literals
+from emitters.typescript import signature
+from model import Argument, grouped
+
+RESULTS = {"void": "this", "bool": "boolean", "T": "OfVec3", "const T &": "OfVec3",
+           "const std::vector<T> &": "OfVec3[]", "ofRectangle": "OfRect",
+           "float": "number", "int": "number", "size_t": "number"}
+POINT = "{ x: number; y: number; z?: number }"
+
+
+def argument(module, f, param, index, offset):
+    var = f"a[{index}]"
+    base = param["type"].removeprefix("const ").removesuffix(" &")
+    if base in ("T", "glm::vec3"):
+        cpp = "glm::vec3" if base == "glm::vec3" else f"{module.CPP}::VertexType"
+        return Argument(POINT, f"point({var})", [f"{var}.x", f"{var}.y", f"{var}.z ?? 0"],
+                        f"{cpp}({', '.join(f'fromJS<float>(v[{offset+i}])' for i in range(3))})")
+    if base == "std::vector<T>":
+        return Argument(f"ReadonlyArray<{POINT}>", f"points({var})", [f"flat({var})"], f"points(v[{offset}])")
+    arg = convert(param["type"], index, offset, {}, module.NAME)
+    if base == "int":
+        arg.check = f"Number.isInteger({var}) && Math.abs({var}) <= 2147483647"
+    return arg
+
+
+def native_return(module, result, expr):
+    if result == "this":
+        return [f"{expr};", "return {};"]
+    if result == module.TS:
+        return [f"return toJS(store.add(std::make_shared<{module.CPP}>({expr})));"]
+    if result == "OfVec3":
+        return [f"const auto p = {expr};", "return pointValue(p);"]
+    if result == "OfVec3[]":
+        return [f"const auto& p = {expr};",
+                "return choc::value::createArray(uint32_t(p.size() * 3),",
+                "    [&](uint32_t i) { return double(p[i / 3][i % 3]); });"]
+    if result == "OfRect":
+        return [f"const auto r = {expr};",
+                'return choc::value::createObject("", "x", r.x, "y", r.y, "width", r.width, "height", r.height);']
+    return [f"return toJS({expr});"]
+
+
+def register(target, count, body):
+    return [f'    ctx.registerFunction("{target}", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {{',
+            f"        if (v.size() != {count}) return {{}};", *("        " + line for line in body), "    });"]
+
+
+def method(module, f, ordinal, native, js, types):
+    constructor = f["js"] == "constructor"
+    params = [p for p in f["params"] if not p["type"].endswith("*")]
+    f = {**f, "params": params}
+    args = []
+    offset = 0 if f["static"] or constructor else 1
+    for i, p in enumerate(params):
+        arg = argument(module, f, p, i, offset)
+        extra = module.check(f, p, f"a[{i}]")
+        if extra:
+            arg.check += f" && {extra}"
+        args.append(arg)
+        offset += len(arg.inputs)
+    result = module.TS if constructor or f["result"].startswith(module.TEMPLATE) else RESULTS[f["result"]]
+    if constructor:
+        types.append(f"  new({', '.join(p['name'] + ': ' + a.ts for p, a in zip(params, args))}): {result};")
+    else:
+        types.extend(signature(f, args, result))
+
+    required = sum(not p["optional"] for p in params)
+    for count in range(required, len(args)+1):
+        chosen = args[:count]
+        inputs = [x for arg in chosen for x in arg.inputs]
+        if not f["static"] and not constructor:
+            inputs.insert(0, "this.#id")
+        target = f"_of{module.NAME}_{f['js']}_{ordinal}_{count}"
+        values = ", ".join(a.cpp for a in chosen)
+        if constructor:
+            body = [f"return toJS(store.add(std::make_shared<{module.CPP}>({values})));"]
+        elif f["static"]:
+            body = native_return(module, result, f"{module.CPP}::{f['name']}({values})")
+        else:
+            expr = f"o[{values}]" if f["name"] == "operator[]" else f"o.{f['name']}({values})"
+            body = ["auto& o = object(store, v[0]);", *module.before(f), *native_return(module, result, expr)]
+            if module.after(f):
+                body[-1:-1] = module.after(f)
+        native.extend(register(target, len(inputs), body))
+        call = f"{target}({', '.join(inputs)})"
+        condition = " && ".join([f"a.length === {count}", *(a.check for a in chosen)])
+        if constructor:
+            js.append(f"        if ({condition}) return {call};")
+        elif result == "this":
+            js.append(f"        if ({condition}) {{ {call}; return this; }}")
+        else:
+            wrap = {module.TS: "wrap", "OfVec3": "asVec3", "OfVec3[]": "asPoints", "OfRect": "asRect"}.get(result)
+            js.append(f"        if ({condition}) return {f'{wrap}({call})' if wrap else call};")
+
+
+def render(module, model, enums):
+    name, cpp = module.NAME, module.CPP
+    native = ['// Generated by tools/bindings/generate.py. Do not edit.', '#pragma once',
+              '#include "ofMain.h"', '#include "helpers.h"', '#include "registry.h"', '#include <stdexcept>', '',
+              f'namespace ofxChocGenerated::{name.lower()} {{',
+              f'inline {cpp}& object(ObjectStore<{cpp}>& store, const choc::value::Value* id) {{',
+              '    if (auto* o = store.get(int(numVal(id, -1)))) return *o;',
+              f'    throw std::runtime_error("{name} was destroyed");', '}',
+              f'inline choc::value::Value pointValue(const {cpp}::VertexType& p) {{',
+              '    return choc::value::createObject("", "x", p.x, "y", p.y, "z", p.z);', '}',
+              f'inline std::vector<{cpp}::VertexType> points(const choc::value::Value* v) {{',
+              '    if (!v || !v->isArray() || v->size() % 3) throw std::invalid_argument("Expected x, y, z triples");',
+              f'    std::vector<{cpp}::VertexType> result(v->size() / 3);',
+              '    for (uint32_t i = 0; i < v->size(); ++i)',
+              '        result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);',
+              '    return result;', '}',
+              f'inline void bind(choc::javascript::Context& ctx, ObjectStore<{cpp}>& store) {{']
+    kind = name.lower()
+    native.extend(register(f"_of{name}_destroy", 1, ["store.remove(int(numVal(v[0], -1)));", "return {};"]))
+    native.extend(register(f"_of{name}_clone", 1, ["auto copy = object(store, v[0]);", *native_return(module, module.TS, "std::move(copy)")]))
+    native.extend(module.EXTRA_NATIVE)
+    tag = kind
+    js = [f"""    ctx.run(R"{tag}(var {name} = (() => {{
+const key = Symbol();
+const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.z === undefined || Number.isFinite(p.z));
+const points = p => Array.isArray(p) && Array.from(p).every(point);
+const flat = p => p.flatMap(q => [q.x, q.y, q.z ?? 0]);
+const rect = r => point(r) && Number.isFinite(r.width) && Number.isFinite(r.height);
+const asVec3 = p => new of.Vec3(p.x, p.y, p.z);
+const asRect = r => new of.Rect(r.x, r.y, r.width, r.height);
+const asPoints = p => {{
+    const result = [];
+    for (let i = 0; i < p.length; i += 3) result.push(new of.Vec3(p[i], p[i+1], p[i+2]));
+    return result;
+}};
+const wrap = id => new {name}(key, id);
+const create = a => {{
+    while (a.length && a[a.length-1] === undefined) a.pop();"""]
+    js = js[0].split("\n")
+    instance = [f"interface {module.TS} {{"]
+    static = [f"interface {module.TS}Constructor {{"]
+    groups = grouped(model)
+    for i, f in enumerate(groups.pop("constructor")):
+        method(module, f, i, native, js, static)
+    js.extend([f'    throw new TypeError("Invalid arguments for {name}");', '};', f'class {name} {{',
+               '    #id;', '    #owner;', '    constructor(...a) {',
+               '        this.#id = a[0] === key ? a[1] : create(a);',
+               f'        this.#owner = _ofxChoc_own("{kind}", this.#id);', '    }'])
+    for js_name, overloads in groups.items():
+        js.append("    " + ("static " if overloads[0]["static"] else "") + js_name + "(...a) {")
+        if any(p["optional"] for f in overloads for p in f["params"]):
+            js.append("        while (a.length && a[a.length-1] === undefined) a.pop();")
+        for i, f in enumerate(overloads):
+            method(module, f, i, native, js, static if f["static"] else instance)
+        js.extend([f'        throw new TypeError("Invalid arguments for {name}.{js_name}");', '    }'])
+    js.extend([f'    clone() {{ return wrap(_of{name}_clone(this.#id)); }}',
+               f'    destroy() {{ _of{name}_destroy(this.#id); }}',
+               *module.EXTRA_JS, '}', f'return {name};', '})())' + tag + '");', '}', '}'])
+    instance.extend([f"  clone(): {module.TS};",
+                     "  /** Release the native object now instead of when it becomes unreachable. */",
+                     "  destroy(): void;", *module.EXTRA_TYPES, "}"])
+    static.append("}")
+    return "\n".join(native + split_literals(js, tag)) + "\n", instance + static

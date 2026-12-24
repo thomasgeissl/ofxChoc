@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner` or `--module color`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color` or `--module polyline`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -174,3 +174,39 @@ native, modifying versions are `lerpInPlace()` and `clampInPlace()`. Likewise
 takes 0 to 255 for every component. C++ operators and float colors are omitted.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/color.js` and look for `COLOR PASS`.
+
+## Polyline
+
+The `polyline` module reads the `ofPolyline_` class template and generates
+`of.Polyline`, a wrapper around a native `ofPolyline`.
+
+```js
+const line = new of.Polyline([{x: 20, y: 20}, {x: 200, y: 80}]);
+line.bezierTo(250, 100, 300, 200, 200, 300).close();
+
+function draw() {
+    line.getSmoothed(5).draw();
+    of.drawCircle(line.getPointAtPercent(of.getElapsedTimef() * 0.1 % 1), 5);
+}
+```
+
+Points are objects with x, y and an optional z. Methods that return nothing in
+C++ return the polyline. `getVertices()`, `getVertex()` and iteration return
+copies, so use `setVertex()` to change a point. To keep a polyline across saves,
+store `getVertices()` with `useState`.
+
+`arc()` and `arcNegative()` read seven numbers as x, y, radii, angles and a
+resolution. For a 3D center, pass a point or all eight numbers. The nearest
+index of `getClosestPoint()`, references and iterators are not exposed.
+Resampling is limited to a million points. `of.insidePoly()` is written by hand.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/polyline.js` and look for `POLYLINE PASS`.
+
+### Object ownership
+
+`emitters/objects.py` emits classes whose native objects live in an
+`ObjectStore`. Each wrapper holds a token from `_ofxChoc_own()`, defined in
+`ownership.h`. When the wrapper becomes unreachable, the token's finalizer
+removes the native object. Temporaries are released at once, and `destroy()`
+releases an object early. To add a class, define its policy, add its store to
+`Registry` and handle its kind in `Registry::release()`.

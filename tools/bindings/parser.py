@@ -105,4 +105,5 @@ def class_members(database, clang, header, template):
                           if p["kind"] == "ParmVarDecl"]
                 yield dict(brief=brief_comment(member.get("inner", [])), name=name, js="constructor" if kind == "CXXConstructorDecl" else name,
                            signature=sig, result=sig.partition("(")[0].strip(), params=params,
-                           static=static, constant=kind == "VarDecl", kind=kind)
+                           static=static, constant=kind == "VarDecl", kind=kind,
+                           deprecated=any(p["kind"] == "DeprecatedAttr" for p in member.get("inner", [])))
