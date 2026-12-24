@@ -694,14 +694,57 @@ interface OfNamespace {
   getMousePressed(button?: number): boolean;
   sendMessage(msg: string): boolean;
 
-  // --- Application ---
+  // BEGIN generated ofAppRunner
+  readonly WINDOW: 0;
+  readonly FULLSCREEN: 1;
+  readonly GAME_MODE: 2;
+  readonly ORIENTATION_DEFAULT: 1;
+  readonly ORIENTATION_180: 2;
+  readonly ORIENTATION_90_LEFT: 3;
+  readonly ORIENTATION_90_RIGHT: 4;
+  readonly ORIENTATION_UNKNOWN: 5;
+  readonly TIME_MODE_SYSTEM: 0;
+  readonly TIME_MODE_FIXED_RATE: 1;
+  readonly TIME_MODE_FILTERED: 2;
+  exit(status?: number): void;
+  isCurrentThreadTheMainThread(): boolean;
+  getFrameRate(): number;
+  getTargetFrameRate(): number;
+  getTargetFrameRateEnabled(): boolean;
+  setFrameRate(targetRate: number): void;
+  getLastFrameTime(): number;
+  setTimeModeSystem(): void;
+  getTimeMode(): number;
+  getFixedStepForFps(fps: number): number;
+  setTimeModeFixedRate(stepNanos?: number): void;
+  setTimeModeFiltered(alpha?: number): void;
+  setOrientation(orientation: 1 | 2 | 3 | 4 | 5, vFlip?: boolean): void;
+  getOrientation(): number;
+  hideCursor(): void;
+  showCursor(): void;
+  getWindowPositionX(): number;
+  getWindowPositionY(): number;
+  getScreenWidth(): number;
+  getScreenHeight(): number;
+  getWindowMode(): number;
   getWidth(): number;
   getHeight(): number;
-  setFrameRate(fps: number): void;
-  getFrameRate(): number;
+  getWindowWidth(): number;
+  getWindowHeight(): number;
+  doesHWOrientation(): boolean;
+  getWindowSize(): OfVec2;
+  getWindowRect(): OfRect;
+  setWindowPosition(x: number, y: number): void;
+  setWindowShape(width: number, height: number): void;
   setWindowTitle(title: string): void;
-  setWindowShape(w: number, h: number): void;
+  enableSetupScreen(): void;
+  disableSetupScreen(): void;
+  setFullscreen(fullscreen: boolean): void;
   toggleFullscreen(): void;
+  setWindowMousePassThrough(allowPassThrough: boolean): void;
+  setVerticalSync(bSync: boolean): void;
+  setEscapeQuitsApp(bQuitOnEsc: boolean): void;
+  // END generated ofAppRunner
 
   // BEGIN generated ofUtils
   readonly TARGET_OSX: 0;

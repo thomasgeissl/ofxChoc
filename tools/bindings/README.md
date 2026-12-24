@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d` or `--module utils`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils` or `--module appRunner`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -120,3 +120,31 @@ The generator excludes deprecated APIs, generic STL operations, ambiguous
 target-type and single-byte conversions, blocking sleeps, disk capture,
 process execution and browser launches. Run `--module utils --coverage` for
 the decision on each declaration.
+
+## Application and window controls
+
+The `appRunner` module targets the current openFrameworks window. For example,
+use this setup function to select a 60 Hz simulation step and set a frame limit.
+
+```js
+function setup() {
+    of.setWindowTitle("Fixed step");
+    of.setWindowShape(960, 540);
+    of.setFrameRate(60);
+    of.setTimeModeFixedRate(of.getFixedStepForFps(60));
+}
+```
+
+Fixed steps use nanoseconds. `of.getLastFrameTime()` returns seconds.
+Use `of.setTimeModeSystem()` to restore real time. Window size and rectangle
+queries return `of.Vec2` and `of.Rect`. The rectangle starts at the window's
+local origin. Query `of.getWindowPositionX()` and `of.getWindowPositionY()`
+for its screen position. `of.exit(status)` requests a clean shutdown.
+
+The runtime owns startup, window creation, renderers and the application loop.
+Native handles and system clipboard access are omitted. The math and utility
+modules already register random positions and frame numbers.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/appRunner.js` on a graphical desktop.
+The test resizes its window, checks timing and geometry, then prints
+`APP RUNNER PASS` and exits.

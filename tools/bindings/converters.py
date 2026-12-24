@@ -42,7 +42,12 @@ def convert(t, index, offset, enums, module):
         values = list(enums[base].values())
         return Argument(" | ".join(map(str, values)), f"{values}.includes({var})", [var],
                         f"static_cast<{base}>(fromJS<int>({slot}))")
-    if module == "Utils":
+    if base == "double":
+        return Argument("number", f"Number.isFinite({var})", [var], f"numVal({slot})")
+    if base == "uint64_t":
+        return Argument("number", f"Number.isSafeInteger({var}) && {var} > 0",
+                        [var], f"fromJS<uint64_t>({slot})")
+    if module in ("Utils", "AppRunner"):
         if base == "std::vector<std::string>":
             check = f'Array.isArray({var}) && Array.from({var}).every(s => typeof s === "string")'
             return Argument("readonly string[]", check, [var], "strings")

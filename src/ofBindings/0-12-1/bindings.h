@@ -3,7 +3,7 @@
 #include "./helpers.h"
 #include "./generatedMath.h"
 #include "./generatedGraphics.h"
-#include "./application.h"
+#include "./generatedAppRunner.h"
 #include "./generatedUtils.h"
 #include "./gl.h"
 #include "./generated3dGraphics.h"
@@ -11,19 +11,18 @@
 
 inline void registerOfBindings(choc::javascript::Context &context)
 {
-    registerOfApplicationBindings(context);
     registerOfGlBindings(context);
     registerOfEventsBindings(context);
 
     context.run(R"(
 
 of = {
-    ...ofxChoc_application,
     ...ofxChoc_gl,
     ...ofxChoc_events,
 };
 
     )");
+    registerGeneratedAppRunner(context);
     registerGeneratedUtils(context);
     registerGeneratedMath(context);
     registerGeneratedGraphics(context);
