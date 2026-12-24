@@ -386,10 +386,99 @@ interface OfNamespace {
   getVersionMinor(): number;
   getVersionPatch(): number;
   getEnv(varName: string): string;
-  map(v: number, i0: number, i1: number, o0: number, o1: number, clamp?: boolean): number;
-  clamp(v: number, min: number, max: number): number;
-  lerp(a: number, b: number, t: number): number;
-  norm(v: number, min: number, max: number): number;
+  // BEGIN generated ofMath
+  /** Get a uniform random floating point number between 0 and max. */
+  random(max?: number): number;
+  /** Get a uniform random number between two values. */
+  random(val0: number, val1: number): number;
+  /** Get a uniform random floating point number between -1 and 1. */
+  randomf(): number;
+  /** Get a uniform random unsigned floating point number. */
+  randomuf(): number;
+  /** Get a uniform random floating point number between 0 and the screen width. */
+  randomWidth(): number;
+  /** Get a uniform random floating point number between 0 and the screen height. */
+  randomHeight(): number;
+  /** Seed the random number generator. */
+  setRandomSeed(new_seed: number): void;
+  /** Given a value and an input range, map the value to be within 0 and 1. */
+  normalize(value: number, min: number, max: number): number;
+  /** Given a value and an input range, map the value to an output range. */
+  map(value: number, inputMin: number, inputMax: number, outputMin: number, outputMax: number, clamp?: boolean): number;
+  /** Clamp a value between min and max. */
+  clamp(value: number, min: number, max: number): number;
+  /** return the smallest of 2 values of same type */
+  min(t1: number, t2: number): number;
+  /** return the largest of 2 values of same type */
+  max(t1: number, t2: number): number;
+  /** Determine if a number is inside of a giv(float)(en range. */
+  inRange(t: number, min: number, max: number): boolean;
+  /** Linearly interpolate a value within a range. */
+  lerp(start: number, stop: number, amt: number): number;
+  /** Calculates the 2D distance between two points. */
+  dist(x1: number, y1: number, x2: number, y2: number): number;
+  /** Calculates the 3D distance between two points. */
+  dist(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number): number;
+  /** Calculates the squared 2D distance between two points. */
+  distSquared(x1: number, y1: number, x2: number, y2: number): number;
+  /** Calculates the squared 3D distance between two points. */
+  distSquared(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number): number;
+  /** Convert radians to degrees. */
+  radToDeg(radians: number): number;
+  /** Convert degrees to radians. */
+  degToRad(degrees: number): number;
+  /** Linearly interpolate a value between two angles in degrees. */
+  lerpDegrees(currentAngle: number, targetAngle: number, pct: number): number;
+  /** Linearly interpolate a value between two angles in radians. */
+  lerpRadians(currentAngle: number, targetAngle: number, pct: number): number;
+  /** Calculates the difference between two angles in degrees. */
+  angleDifferenceDegrees(currentAngle: number, targetAngle: number): number;
+  /** Calculates the difference between two angles in radians. */
+  angleDifferenceRadians(currentAngle: number, targetAngle: number): number;
+  /** Find a value within a given range, wrapping the value if it overflows. */
+  wrap(value: number, from: number, to: number): number;
+  wrapRadians(angle: number, from?: number, to?: number): number;
+  wrapDegrees(angle: number, from?: number, to?: number): number;
+  /** Calculates a one dimensional Perlin noise value between 0.0...1.0. */
+  noise(x: number): number;
+  /** Calculates a two dimensional Perlin noise value between 0.0...1.0. */
+  noise(x: number, y: number): number;
+  noise(p: { x: number; y: number; z?: number; w?: number }): number;
+  /** Calculates a three dimensional Perlin noise value between 0.0...1.0. */
+  noise(x: number, y: number, z: number): number;
+  /** Calculates a four dimensional Perlin noise value between 0.0...1.0. */
+  noise(x: number, y: number, z: number, w: number): number;
+  /** Calculates a one dimensional Perlin noise value between -1.0...1.0. */
+  signedNoise(x: number): number;
+  /** Calculates a two dimensional Perlin noise value between -1.0...1.0. */
+  signedNoise(x: number, y: number): number;
+  signedNoise(p: { x: number; y: number; z?: number; w?: number }): number;
+  /** Calculates a three dimensional Perlin noise value between -1.0...1.0. */
+  signedNoise(x: number, y: number, z: number): number;
+  /** Calculates a four dimensional Perlin noise value between -1.0...1.0. */
+  signedNoise(x: number, y: number, z: number, w: number): number;
+  /** Determine the intersection between two lines. */
+  lineSegmentIntersection(line1Start: { x: number; y: number }, line1End: { x: number; y: number }, line2Start: { x: number; y: number }, line2End: { x: number; y: number }): OfVec2 | null;
+  /** Given the four points that determine a bezier curve, return an interpolated point on the curve. */
+  bezierPoint(a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }, d: { x: number; y: number }, t: number): OfVec2;
+  /** Given the four points that determine a Catmull Rom curve, return an interpolated point on the curve. */
+  curvePoint(a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }, d: { x: number; y: number }, t: number): OfVec2;
+  bezierTangent(a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }, d: { x: number; y: number }, t: number): OfVec2;
+  /** Return a tangent point for an offset along a Catmull Rom curve. */
+  curveTangent(a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }, d: { x: number; y: number }, t: number): OfVec2;
+  interpolateCosine(y1: number, y2: number, pct: number): number;
+  interpolateCubic(y0: number, y1: number, y2: number, y3: number, pct: number): number;
+  interpolateCatmullRom(y0: number, y1: number, y2: number, y3: number, pct: number): number;
+  interpolateHermite(y0: number, y1: number, y2: number, y3: number, pct: number): number;
+  interpolateHermite(y0: number, y1: number, y2: number, y3: number, pct: number, tension: number, bias: number): number;
+  /** Calculates the next larger power of 2. */
+  nextPow2(a: number): number;
+  /** Returns the sign of a number. */
+  sign(n: number): number;
+  /** Compare two floating point types for equality. */
+  isFloatEqual(a: number, b: number): boolean;
+  norm(value: number, min: number, max: number): number;
+  // END generated ofMath
 
   // --- Classes ---
   Fbo: new () => OfFbo;

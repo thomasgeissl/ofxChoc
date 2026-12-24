@@ -1,6 +1,7 @@
 #pragma once
 
 #include "./helpers.h"
+#include "./generatedMath.h"
 #include "./application.h"
 #include "./utils.h"
 #include "./gl.h"
@@ -26,4 +27,5 @@ of = {
 };
 
     )");
+    registerGeneratedMath(context);
 }
