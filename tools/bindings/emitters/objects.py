@@ -19,6 +19,9 @@ POINT = "{ x: number; y: number; z?: number }"
 def argument(module, param, index, offset, enums):
     var = f"a[{index}]"
     base = param["type"].removeprefix("const ").removesuffix(" &")
+    custom = module.argument(param, var, offset, enums) if hasattr(module, "argument") else None
+    if custom:
+        return custom
     if base in ("T", "glm::vec3"):
         cpp = "glm::vec3" if base == "glm::vec3" else module.VERTEX
         return Argument(POINT, f"point({var})", [f"{var}.x", f"{var}.y", f"{var}.z ?? 0"],
@@ -38,7 +41,9 @@ def argument(module, param, index, offset, enums):
     return arg
 
 
-def native_return(module, result, expr):
+def native_return(module, result, expr, custom=None):
+    if custom:
+        return custom[2].format(expr).split("\n")
     if result == "this":
         return [f"{expr};", "return {};"]
     if result == module.TS:
@@ -86,9 +91,14 @@ def method(module, f, ordinal, native, js, types, enums):
             arg.check += f" && {extra}"
         args.append(arg)
         offset += len(arg.inputs)
-    result = module.TS if constructor or f["result"].startswith(module.CLASS) else RESULTS[f["result"]]
+    custom = None
+    if constructor or f["result"].startswith(module.CLASS):
+        result = module.TS
+    else:
+        custom = getattr(module, "RESULTS", {}).get(f["result"])
+        result = custom[0] if custom else RESULTS[f["result"]]
     if constructor:
-        types.append(f"  new({', '.join(p['name'] + ': ' + a.ts for p, a in zip(params, args))}): {result};")
+        types.append(f"  new({', '.join(p['name'] + ('?' if p['optional'] else '') + ': ' + a.ts for p, a in zip(params, args))}): {result};")
     else:
         types.extend(signature(f, args, result))
 
@@ -101,12 +111,17 @@ def method(module, f, ordinal, native, js, types, enums):
         target = f"_of{module.NAME}_{f['js']}_{ordinal}_{count}"
         values = ", ".join(a.cpp for a in chosen)
         if constructor:
+            values = ", ".join([*([values] if values else []), *(p["default"] for p in params[count:] if "default" in p)])
             body = [f"return toJS(store.add(std::make_shared<{module.CPP}>({values})));"]
         elif f["static"]:
-            body = native_return(module, result, f"{module.CPP}::{f['name']}({values})")
+            body = native_return(module, result, f"{module.CPP}::{f['name']}({values})", custom)
         else:
             expr = f"o[{values}]" if f["name"] == "operator[]" else f"o.{f['name']}({values})"
-            body = ["auto& o = object(store, v[0]);", *module.before(f), *native_return(module, result, expr)]
+            if hasattr(module, "expression"):
+                expr = module.expression(f, values) or expr
+            body = ["auto& o = object(store, v[0]);", *module.before(f), *native_return(module, result, expr, custom)]
+            if body[-3:-2] == ["return {};"]:
+                body = body[:-2]  # replaced by the module
             if module.after(f):
                 body[-1:-1] = module.after(f)
         native.extend(register(target, len(inputs), body))
@@ -117,8 +132,8 @@ def method(module, f, ordinal, native, js, types, enums):
         elif result == "this":
             js.append(f"        if ({condition}) {{ {call}; return this; }}")
         else:
-            wrap = {module.TS: "wrap", "OfVec3": "asVec3", "OfVec3[]": "asPoints", "OfRect": "asRect",
-                    "OfColor": "asColor", "OfPolyline[]": "asPolylines", "OfMesh": "asMesh"}.get(result)
+            wrap = custom[1] if custom else {"OfVec3": "asVec3", "OfVec3[]": "asPoints", "OfRect": "asRect",
+                    "OfColor": "asColor", "OfPolyline[]": "asPolylines", "OfMesh": "asMesh", module.TS: "wrap"}.get(result)
             js.append(f"        if ({condition}) return {f'{wrap}({call})' if wrap else call};")
 
 
@@ -138,7 +153,7 @@ def render(module, model, enums):
               f'    std::vector<{module.VERTEX}> result(v->size() / 3);',
               '    for (uint32_t i = 0; i < v->size(); ++i)',
               '        result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);',
-              '    return result;', '}',
+              '    return result;', '}', *getattr(module, "HELPERS", ()),
               f'inline void bind(choc::javascript::Context& ctx, ObjectStore<{cpp}>& store{stores}) {{']
     kind = name.lower()
     native.extend(register(f"_of{name}_destroy", 1, ["store.remove(int(numVal(v[0], -1)));", "return {};"]))
@@ -179,6 +194,8 @@ const create = a => {{
         if any(p["optional"] for f in overloads for p in f["params"]):
             js.append("        while (a.length && a[a.length-1] === undefined) a.pop();")
         for i, f in enumerate(overloads):
+            if i == 0 and hasattr(module, "prepare"):
+                js.extend("        " + line for line in module.prepare(js_name))
             method(module, f, i, native, js, static if f["static"] else instance, enums)
         js.extend([f'        throw new TypeError("Invalid arguments for {name}.{js_name}");', '    }'])
     js.extend([f'    clone() {{ return wrap(_of{name}_clone(this.#id)); }}',

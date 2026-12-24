@@ -11,7 +11,8 @@ PRELUDE = [
 ALIASES = []
 EXTRA_TYPES = ["  clear(brightness: number): void;", "  rotateDeg(degrees: number, x: number, y?: number): void;"]
 ENUMS = ("ofFillFlag", "ofRectMode", "ofGradientMode", "ofBlendMode", "ofDrawBitmapMode",
-         "ofMatrixMode", "ofPolyWindingMode", "ofHandednessType")
+         "ofMatrixMode", "ofPolyWindingMode", "ofHandednessType",
+         "ofPrimitiveMode", "ofPolyRenderMode")
 
 
 def policy(f):

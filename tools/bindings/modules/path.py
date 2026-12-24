@@ -11,12 +11,7 @@ VERTEX = "glm::vec3"
 STORES = (("ofPolyline", "polylines"), ("ofMesh", "meshes"))
 EXTRA_NATIVE = EXTRA_JS = EXTRA_TYPES = ()
 PRELUDE = """const asPolylines = ids => ids.map(_ofPolyline_wrap);
-const asMesh = id => {
-    const mesh = Object.create(Mesh.prototype);
-    mesh._id = id;
-    mesh._owner = _ofxChoc_own("mesh", id);
-    return mesh;
-};""".split("\n")
+const asMesh = id => _ofMesh_wrap(id);""".split("\n")
 # Toggling the fill is the public way to request a new tessellation.
 RETESSELLATE = ["o.setFilled(!o.isFilled());", "o.setFilled(!o.isFilled());"]
 

@@ -58,28 +58,8 @@ interface OfShader {
   destroy(): void;
 }
 
-type OfMeshMode = 'triangles' | 'triangle_strip' | 'triangle_fan' | 'lines' | 'line_strip' | 'line_loop' | 'points';
-
-interface OfMesh {
-  addVertex(x: number, y: number, z?: number): this;
-  /** Colors are 0–1 floats. */
-  addColor(r: number, g: number, b: number, a?: number): this;
-  addNormal(x: number, y: number, z?: number): this;
-  addTexCoord(u: number, v: number): this;
-  addIndex(i: number): this;
-  draw(): this;
-  drawWireframe(): this;
-  drawVertices(): this;
-  clear(): this;
-  setMode(mode: OfMeshMode): this;
-  getNumVertices(): number;
-  getNumIndices(): number;
-  enableColors(): this;
-  disableColors(): this;
-  enableNormals(): this;
-  disableNormals(): this;
-  destroy(): void;
-}
+type OfPrimitiveMode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+type OfMeshMode = OfPrimitiveMode | 'triangles' | 'triangle_strip' | 'triangle_fan' | 'lines' | 'line_strip' | 'line_loop' | 'points';
 
 interface OfVideoPlayer {
   load(path: string): boolean;
@@ -624,6 +604,167 @@ interface OfPolylineConstructor {
 }
   // END generated ofPolyline
 
+  // BEGIN generated ofMesh
+interface OfMesh {
+  /** Allows you to set the ofPrimitiveMode. */
+  setMode(mode: OfMeshMode): this;
+  getMode(): OfPrimitiveMode;
+  /** Add a new vertex at the end of the current list of vertices. */
+  addVertex(v: { x: number; y: number; z?: number }): this;
+  /** Add a vector of vertices to a mesh, allowing you to push out */
+  addVertices(verts: ReadonlyArray<{ x: number; y: number; z?: number }>): this;
+  /** Removes the vertex at the index in the vector. */
+  removeVertex(index: number): this;
+  /** Removes the vertices at the startIndex in the vector and the endindex specified */
+  removeVertices(startIndex: number, endIndex: number): this;
+  setVertex(index: number, v: { x: number; y: number; z?: number }): this;
+  /** Removes all the vertices. */
+  clearVertices(): this;
+  /** Removes all the vertices, colors, and indices from the mesh. */
+  clear(): this;
+  getNumVertices(): number;
+  getVertex(i: number): OfVec3;
+  getVertices(): OfVec3[];
+  hasVertices(): boolean;
+  /** Add the vertices, normals, texture coordinates and indices of one mesh onto another mesh. */
+  append(mesh: OfMesh): this;
+  mergeDuplicateVertices(): this;
+  getCentroid(): OfVec3;
+  getNormal(i: number): OfVec3;
+  /** Add a normal to the mesh as a 3D vector, */
+  addNormal(n: { x: number; y: number; z?: number }): this;
+  /** Add a vector of normals to a mesh, */
+  addNormals(norms: ReadonlyArray<{ x: number; y: number; z?: number }>): this;
+  /** Remove a normal. */
+  removeNormal(index: number): this;
+  /** Remove normal's from index to end index from normals vector */
+  removeNormals(startIndex: number, endIndex: number): this;
+  setNormal(index: number, n: { x: number; y: number; z?: number }): this;
+  /** Remove all the normals. */
+  clearNormals(): this;
+  /** This will tell you how many normals are contained in the mesh. */
+  getNumNormals(): number;
+  getNormals(): OfVec3[];
+  hasNormals(): boolean;
+  /** Enable mesh normals. */
+  enableNormals(): this;
+  /** Disable mesh normals. */
+  disableNormals(): this;
+  usingNormals(): boolean;
+  smoothNormals(angle: number): this;
+  /** Duplicates vertices and updates normals to get a low-poly look. */
+  flatNormals(): this;
+  /** Get normals for each face */
+  getFaceNormals(perVertex?: boolean): OfVec3[];
+  /** Get the color at the index in the colors vector. */
+  getColor(i: number): OfColor;
+  /** This adds a color to the mesh, */
+  addColor(c: { r: number; g: number; b: number; a?: number }): this;
+  /** This adds colors using a reference to a vector of ofColors. */
+  addColors(cols: ReadonlyArray<{ r: number; g: number; b: number; a?: number }>): this;
+  /** Remove a color at the index in the colors vector. */
+  removeColor(index: number): this;
+  /** Remove colors at the index to the end index of the colors vector */
+  removeColors(startIndex: number, endIndex: number): this;
+  /** Set the color at the index in the colors vector. */
+  setColor(index: number, c: { r: number; g: number; b: number; a?: number }): this;
+  /** Clear all the colors. */
+  clearColors(): this;
+  getNumColors(): number;
+  getColors(): OfColor[];
+  hasColors(): boolean;
+  /** Enable mesh colors. */
+  enableColors(): this;
+  /** Disable mesh colors. */
+  disableColors(): this;
+  usingColors(): boolean;
+  getTexCoord(i: number): OfVec2;
+  /** Add a Vec2f representing the texture coordinate. */
+  addTexCoord(t: { x: number; y: number }): this;
+  /** Add a vector of texture coordinates to a mesh, */
+  addTexCoords(tCoords: ReadonlyArray<{ x: number; y: number }>): this;
+  /** Remove a Vec2f representing the texture coordinate. */
+  removeTexCoord(index: number): this;
+  removeTexCoords(startIndex: number, endIndex: number): this;
+  setTexCoord(index: number, t: { x: number; y: number }): this;
+  /** Clear all the texture coordinates. */
+  clearTexCoords(): this;
+  /** This will tell you how many texture coordinates are contained in the mesh. */
+  getNumTexCoords(): number;
+  getTexCoords(): OfVec2[];
+  hasTexCoords(): boolean;
+  /** Enable mesh textures. */
+  enableTextures(): this;
+  /** Disable mesh textures. */
+  disableTextures(): this;
+  usingTextures(): boolean;
+  /** Allow you to set up the indices automatically when you add a vertex. */
+  setupIndicesAuto(): this;
+  getIndex(i: number): number;
+  addIndex(i: number): this;
+  /** This adds a vector of indices. */
+  addIndices(inds: readonly number[]): this;
+  /** Removes an index. */
+  removeIndex(index: number): this;
+  removeIndices(startIndex: number, endIndex: number): this;
+  /** This sets the index at i. */
+  setIndex(index: number, val: number): this;
+  /** Remove all the indices of the mesh. */
+  clearIndices(): this;
+  /** This will tell you how many indices are contained in the mesh. */
+  getNumIndices(): number;
+  getIndices(): number[];
+  hasIndices(): boolean;
+  /** Adding a triangle means using three of the vertices that have already been added to create a triangle. */
+  addTriangle(index1: number, index2: number, index3: number): this;
+  /** Enable mesh indices. */
+  enableIndices(): this;
+  /** Disable mesh indices. */
+  disableIndices(): this;
+  usingIndices(): boolean;
+  setColorForIndices(startIndex: number, endIndex: number, color: { r: number; g: number; b: number; a?: number }): this;
+  getMeshForIndices(startIndex: number, endIndex: number): OfMesh;
+  getMeshForIndices(startIndex: number, endIndex: number, startVertIndex: number, endVertIndex: number): OfMesh;
+  /** This allows you draw just the vertices, meaning that you'll have a point cloud. */
+  drawVertices(): this;
+  /** This draws the mesh as GL_LINES, meaning that you'll have a wireframe. */
+  drawWireframe(): this;
+  /** This draws the mesh as faces, meaning that you'll have a collection of faces. */
+  drawFaces(): this;
+  /** This draws the mesh using its primitive type, meaning that if */
+  draw(): this;
+  /** This draws the mesh using a defined renderType, */
+  draw(renderType: 0 | 1 | 2): this;
+  /** Loads a mesh from a file located at the provided path into the mesh. */
+  load(path: string): this;
+  /** Saves the mesh at the passed path in the [PLY Format](http://en.wikipedia.org/wiki/PLY_(file_format)). */
+  save(path: string): this;
+  clone(): OfMesh;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  addVertex(x: number, y: number, z?: number): this;
+  addNormal(x: number, y: number, z?: number): this;
+  /** Separate channels are 0–1 floats. */
+  addColor(r: number, g: number, b: number, a?: number): this;
+  addTexCoord(u: number, v: number): this;
+}
+interface OfMeshConstructor {
+  new(): OfMesh;
+  new(mode: OfMeshMode, verts?: ReadonlyArray<{ x: number; y: number; z?: number }>): OfMesh;
+  plane(width: number, height: number, columns?: number, rows?: number, mode?: OfMeshMode): OfMesh;
+  sphere(radius: number, res?: number, mode?: OfMeshMode): OfMesh;
+  icosahedron(radius: number): OfMesh;
+  icosphere(radius: number, iterations?: number): OfMesh;
+  /** A helper method that returns a cylinder made of triangles. */
+  cylinder(radius: number, height: number, radiusSegments?: number, heightSegments?: number, numCapSegments?: number, bCapped?: boolean, mode?: OfMeshMode): OfMesh;
+  /** A helper method that returns a cone made of triangles. */
+  cone(radius: number, height: number, radiusSegments?: number, heightSegments?: number, capSegments?: number, mode?: OfMeshMode): OfMesh;
+  /** A helper method that returns a box made of triangles. */
+  box(width: number, height: number, depth: number, resX?: number, resY?: number, resZ?: number): OfMesh;
+  axis(size?: number): OfMesh;
+}
+  // END generated ofMesh
+
   // BEGIN generated ofPath
 interface OfPath {
   /** Remove all subpaths from the ofPath instance */
@@ -813,6 +954,21 @@ interface OfNamespace {
   readonly POLY_WINDING_ABS_GEQ_TWO: 4;
   readonly LEFT_HANDED: 0;
   readonly RIGHT_HANDED: 1;
+  readonly PRIMITIVE_TRIANGLES: 0;
+  readonly PRIMITIVE_TRIANGLE_STRIP: 1;
+  readonly PRIMITIVE_TRIANGLE_FAN: 2;
+  readonly PRIMITIVE_LINES: 3;
+  readonly PRIMITIVE_LINE_STRIP: 4;
+  readonly PRIMITIVE_LINE_LOOP: 5;
+  readonly PRIMITIVE_POINTS: 6;
+  readonly PRIMITIVE_LINES_ADJACENCY: 7;
+  readonly PRIMITIVE_LINE_STRIP_ADJACENCY: 8;
+  readonly PRIMITIVE_TRIANGLES_ADJACENCY: 9;
+  readonly PRIMITIVE_TRIANGLE_STRIP_ADJACENCY: 10;
+  readonly PRIMITIVE_PATCHES: 11;
+  readonly MESH_POINTS: 0;
+  readonly MESH_WIREFRAME: 1;
+  readonly MESH_FILL: 2;
   /** Sets the draw color with r,g,b, 0-255. For example, red would */
   setColor(r: number, g: number, b: number): void;
   /** Sets the draw color with r,g,b,a 0-255. */
@@ -1458,7 +1614,7 @@ interface OfNamespace {
   Fbo: new () => OfFbo;
   Image: new () => OfImage;
   Shader: new () => OfShader;
-  Mesh: new (mode?: OfMeshMode) => OfMesh;
+  Mesh: OfMeshConstructor;
   VideoPlayer: new () => OfVideoPlayer;
   VideoGrabber: new () => OfVideoGrabber;
   SoundPlayer: new () => OfSoundPlayer;

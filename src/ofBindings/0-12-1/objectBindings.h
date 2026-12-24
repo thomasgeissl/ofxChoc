@@ -4,7 +4,6 @@
 #include "fbo.h"
 #include "image.h"
 #include "shader.h"
-#include "mesh.h"
 #include "video.h"
 #include "audio.h"
 #include "font.h"
@@ -13,6 +12,7 @@
 #include "mathBindings.h"
 #include "generatedColor.h"
 #include "generatedPolyline.h"
+#include "generatedMesh.h"
 #include "generatedPath.h"
 
 // ── Registry ─────────────────────────────────────────────────────────────────
@@ -71,7 +71,6 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     registerOfFboBindings    (ctx, reg.fbos);
     registerOfImageBindings  (ctx, reg.images);
     registerOfShaderBindings (ctx, reg.shaders);
-    registerOfMeshBindings   (ctx, reg.meshes);
     registerOfVideoBindings  (ctx, reg.videoPlayers, reg.videoGrabbers);
     registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
     registerOfFontBindings   (ctx, reg.fonts);
@@ -80,6 +79,7 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     registerOfMathBindings   (ctx);
     ofxChocGenerated::registerColor(ctx);
     ofxChocGenerated::polyline::bind(ctx, reg.polylines);
+    ofxChocGenerated::mesh::bind(ctx, reg.meshes);
     ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()

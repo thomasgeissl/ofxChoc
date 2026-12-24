@@ -509,12 +509,7 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPath>& store, Obj
     ctx.run(R"path(var Path = (() => {
 const key = Symbol();
 const asPolylines = ids => ids.map(_ofPolyline_wrap);
-const asMesh = id => {
-    const mesh = Object.create(Mesh.prototype);
-    mesh._id = id;
-    mesh._owner = _ofxChoc_own("mesh", id);
-    return mesh;
-};
+const asMesh = id => _ofMesh_wrap(id);
 const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.z === undefined || Number.isFinite(p.z));
 const points = p => Array.isArray(p) && Array.from(p).every(point);
 const flat = p => p.flatMap(q => [q.x, q.y, q.z ?? 0]);
@@ -628,8 +623,8 @@ class Path {
         if (a.length === 5 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4])) { _ofPath_rectRounded_2_5(this.#id, a[0], a[1], a[2], a[3], a[4]); return this; }
         if (a.length === 7 && point(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6])) { _ofPath_rectRounded_3_7(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1], a[2], a[3], a[4], a[5], a[6]); return this; }
         if (a.length === 5 && rect(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4])) { _ofPath_rectRounded_4_5(this.#id, a[0].x, a[0].y, a[0].width, a[0].height, a[1], a[2], a[3], a[4]); return this; }
-)path" R"path(
         if (a.length === 9 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8])) { _ofPath_rectRounded_5_9(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]); return this; }
+)path" R"path(
         throw new TypeError("Invalid arguments for Path.rectRounded");
     }
     setPolyWindingMode(...a) {

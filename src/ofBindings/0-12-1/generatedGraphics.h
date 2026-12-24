@@ -1020,6 +1020,21 @@ of.POLY_WINDING_NEGATIVE = 3;
 of.POLY_WINDING_ABS_GEQ_TWO = 4;
 of.LEFT_HANDED = 0;
 of.RIGHT_HANDED = 1;
+of.PRIMITIVE_TRIANGLES = 0;
+of.PRIMITIVE_TRIANGLE_STRIP = 1;
+of.PRIMITIVE_TRIANGLE_FAN = 2;
+of.PRIMITIVE_LINES = 3;
+of.PRIMITIVE_LINE_STRIP = 4;
+of.PRIMITIVE_LINE_LOOP = 5;
+of.PRIMITIVE_POINTS = 6;
+of.PRIMITIVE_LINES_ADJACENCY = 7;
+of.PRIMITIVE_LINE_STRIP_ADJACENCY = 8;
+of.PRIMITIVE_TRIANGLES_ADJACENCY = 9;
+of.PRIMITIVE_TRIANGLE_STRIP_ADJACENCY = 10;
+of.PRIMITIVE_PATCHES = 11;
+of.MESH_POINTS = 0;
+of.MESH_WIREFRAME = 1;
+of.MESH_FILL = 2;
 of.setColor = (...a) => {
     if (a.length === 3 && (Number.isFinite(a[0]) && a[0] >= -2147483648 && a[0] <= 2147483647) && (Number.isFinite(a[1]) && a[1] >= -2147483648 && a[1] <= 2147483647) && (Number.isFinite(a[2]) && a[2] >= -2147483648 && a[2] <= 2147483647)) return _ofGraphics_setColor_3_0(a[0], a[1], a[2]);
     if (a.length === 4 && (Number.isFinite(a[0]) && a[0] >= -2147483648 && a[0] <= 2147483647) && (Number.isFinite(a[1]) && a[1] >= -2147483648 && a[1] <= 2147483647) && (Number.isFinite(a[2]) && a[2] >= -2147483648 && a[2] <= 2147483647) && (Number.isFinite(a[3]) && a[3] >= -2147483648 && a[3] <= 2147483647)) return _ofGraphics_setColor_4_1(a[0], a[1], a[2], a[3]);
@@ -1129,12 +1144,12 @@ of.drawTriangle = (...a) => {
 };
 of.drawCircle = (...a) => {
     if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) return _ofGraphics_drawCircle_3_0(a[0], a[1], a[2]);
+)graphics" R"graphics(
     if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3])) return _ofGraphics_drawCircle_4_1(a[0], a[1], a[2], a[3]);
     if (a.length === 2 && vec3(a[0]) && Number.isFinite(a[1])) return _ofGraphics_drawCircle_2_2(a[0].x, a[0].y, a[0].z, a[1]);
     if (a.length === 2 && vec2(a[0]) && Number.isFinite(a[1])) return _ofGraphics_drawCircle_2_3(a[0].x, a[0].y, a[1]);
     throw new TypeError("Invalid arguments for of.drawCircle");
 };
-)graphics" R"graphics(
 of.drawEllipse = (...a) => {
     if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3])) return _ofGraphics_drawEllipse_4_0(a[0], a[1], a[2], a[3]);
     if (a.length === 5 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4])) return _ofGraphics_drawEllipse_5_1(a[0], a[1], a[2], a[3], a[4]);
@@ -1240,9 +1255,9 @@ of.drawBitmapString = (...a) => {
 of.drawBitmapStringHighlight = (...a) => {
     while (a.length && a[a.length - 1] === undefined) a.pop();
     if (a.length === 2 && (typeof a[0] === "string" || Number.isFinite(a[0])) && vec3(a[1])) return _ofGraphics_drawBitmapStringHighlight_2_0(String(a[0]), a[1].x, a[1].y, a[1].z);
+)graphics" R"graphics(
     if (a.length === 3 && (typeof a[0] === "string" || Number.isFinite(a[0])) && vec3(a[1]) && color(a[2])) return _ofGraphics_drawBitmapStringHighlight_3_0(String(a[0]), a[1].x, a[1].y, a[1].z, a[2].r, a[2].g, a[2].b, a[2].a ?? 255);
     if (a.length === 4 && (typeof a[0] === "string" || Number.isFinite(a[0])) && vec3(a[1]) && color(a[2]) && color(a[3])) return _ofGraphics_drawBitmapStringHighlight_4_0(String(a[0]), a[1].x, a[1].y, a[1].z, a[2].r, a[2].g, a[2].b, a[2].a ?? 255, a[3].r, a[3].g, a[3].b, a[3].a ?? 255);
-)graphics" R"graphics(
     if (a.length === 2 && (typeof a[0] === "string" || Number.isFinite(a[0])) && vec2(a[1])) return _ofGraphics_drawBitmapStringHighlight_2_1(String(a[0]), a[1].x, a[1].y);
     if (a.length === 3 && (typeof a[0] === "string" || Number.isFinite(a[0])) && vec2(a[1]) && color(a[2])) return _ofGraphics_drawBitmapStringHighlight_3_1(String(a[0]), a[1].x, a[1].y, a[2].r, a[2].g, a[2].b, a[2].a ?? 255);
     if (a.length === 4 && (typeof a[0] === "string" || Number.isFinite(a[0])) && vec2(a[1]) && color(a[2]) && color(a[3])) return _ofGraphics_drawBitmapStringHighlight_4_1(String(a[0]), a[1].x, a[1].y, a[2].r, a[2].g, a[2].b, a[2].a ?? 255, a[3].r, a[3].g, a[3].b, a[3].a ?? 255);
@@ -1432,6 +1447,7 @@ of.loadMatrix = (...a) => {
 };
 of.multMatrix = (...a) => {
     if (a.length === 1 && (a[0] instanceof Float32Array || Array.isArray(a[0])) && a[0].length === 16 && Array.from(a[0]).every(Number.isFinite)) return _ofGraphics_multMatrix_1_0(a[0][0], a[0][1], a[0][2], a[0][3], a[0][4], a[0][5], a[0][6], a[0][7], a[0][8], a[0][9], a[0][10], a[0][11], a[0][12], a[0][13], a[0][14], a[0][15]);
+)graphics" R"graphics(
     throw new TypeError("Invalid arguments for of.multMatrix");
 };
 of.setMatrixMode = (...a) => {
@@ -1439,7 +1455,6 @@ of.setMatrixMode = (...a) => {
     throw new TypeError("Invalid arguments for of.setMatrixMode");
 };
 of.loadViewMatrix = (...a) => {
-)graphics" R"graphics(
     if (a.length === 1 && (a[0] instanceof Float32Array || Array.isArray(a[0])) && a[0].length === 16 && Array.from(a[0]).every(Number.isFinite)) return _ofGraphics_loadViewMatrix_1_0(a[0][0], a[0][1], a[0][2], a[0][3], a[0][4], a[0][5], a[0][6], a[0][7], a[0][8], a[0][9], a[0][10], a[0][11], a[0][12], a[0][13], a[0][14], a[0][15]);
     throw new TypeError("Invalid arguments for of.loadViewMatrix");
 };

@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline` or `--module path`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh` or `--module path`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -201,6 +201,42 @@ index of `getClosestPoint()`, references and iterators are not exposed.
 Resampling is limited to a million points. `of.insidePoly()` is written by hand.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/polyline.js` and look for `POLYLINE PASS`.
+
+## Mesh
+
+The `mesh` module reads the `ofMesh_` class template and generates `of.Mesh`,
+a wrapper around a native `ofMesh`.
+
+```js
+const mesh = of.Mesh.icosphere(100, 3).flatNormals();
+const line = new of.Mesh(of.PRIMITIVE_LINE_STRIP, [{x: 0, y: 0}, {x: 50, y: 80}]);
+line.addColors([of.Color.red, of.Color.blue]);
+
+function draw() {
+    mesh.drawWireframe();
+    line.draw();
+}
+```
+
+Modes are constants such as `of.PRIMITIVE_LINES` or the runtime's earlier names
+such as `"lines"`. The earlier separate coordinates of `addVertex()`,
+`addNormal()`, `addColor()` and `addTexCoord()` still work. Separate color
+channels are 0 to 1 floats, while color objects use 0 to 255 components.
+Getters return copies, so use `setVertex()` and similar to change a value.
+
+Drawing throws if an index refers to a missing vertex. It leaves out normals,
+colors or texture coordinates if there are fewer than vertices, and ignores an
+unpaired last point in `PRIMITIVE_LINES` mode. `smoothNormals()`,
+`flatNormals()`, `getFaceNormals()` and `mergeDuplicateVertices()` need indices,
+which `setupIndicesAuto()` adds.
+As in C++, `getFaceNormals()` returns one item per index and fills only the
+first of each three, unless its argument is true.
+
+Primitive subdivisions are limited to 4096 and icosphere iterations to 8.
+`save()` writes text PLY files, because the native binary format cannot be read
+back. Pointers and face objects are not exposed.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/mesh.js` and look for `MESH PASS`.
 
 ## Path
 
