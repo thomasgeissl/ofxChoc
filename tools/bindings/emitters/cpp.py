@@ -8,7 +8,7 @@ def result_type(f):
         return "OfVec2 | null"
     if f["name"] == "ofIsFloatEqual":
         return "boolean"
-    return {"glm::mat4": "number[]", "void": "void", "bool": "boolean", "vectype": "OfVec2",
+    return {"glm::vec2": "OfVec2", "glm::vec3": "OfVec3", "glm::mat4": "number[]", "void": "void", "bool": "boolean", "vectype": "OfVec2",
             "ofRectangle": "OfRect", "ofFloatColor": "OfColor"}.get(f["result"], "number")
 
 
@@ -29,6 +29,9 @@ def native_body(f, values, result, enums):
     if result == "number[]":
         yield f"const auto m = {expr};"
         yield "return choc::value::createArray(16, [&](int i) { return m[i / 4][i % 4]; });"
+    elif result == "OfVec3":
+        yield f"auto p = {expr};"
+        yield 'return choc::value::createObject("", "x", p.x, "y", p.y, "z", p.z);'
     elif result.startswith("OfVec2"):
         if name == "ofLineSegmentIntersection":
             yield "ofVec2f p;"
@@ -73,11 +76,11 @@ def emit(module, f, ordinal, enums, native, js, types):
         chosen = args[:count]
         inputs = [item for arg in chosen for item in arg.inputs]
         target = f"_of{module.NAME}_{method}_{count}"
-        if module.NAME == "Graphics":
+        if module.NAME != "Math":
             target += f"_{ordinal}"
         condition = " && ".join([f"a.length === {count}", *(arg.check for arg in chosen)])
         call = f"{target}({', '.join(inputs)})"
-        wrapper = {"OfRect": "asRect", "OfColor": "asColor", "OfVec2": "asVec", "OfVec2 | null": "asVec"}.get(result)
+        wrapper = {"OfVec3": "asVec3", "OfRect": "asRect", "OfColor": "asColor", "OfVec2": "asVec", "OfVec2 | null": "asVec"}.get(result)
         if wrapper:
             call = f"{wrapper}({call})"
         js.append(f"    if ({condition}) return {call};")

@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default both modules are generated. Pass `--module math` or `--module graphics`
+By default all modules are generated. Pass `--module math`, `--module graphics` or `--module graphics3d`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -71,4 +71,26 @@ one dimension. `of.clear(r, g, b)` retains the runtime's zero alpha default.
 The generator skips deprecated APIs, redundant overloads, raw pointers,
 the native style object, window orientation conversion and color formats
 that would be ambiguous in JavaScript. Use pushStyle/popStyle for scoped
-changes. Box, sphere and ARB texture bindings still come from other headers.
+changes. ARB texture bindings are still handwritten.
+
+## 3D graphics
+
+The `graphics3d` module reads the free functions in `of3dGraphics.h` and
+`of3dUtils.h`. It skips deprecated aliases. The generated API replaces the
+handwritten box and sphere wrappers. Position arguments accept an `of.Vec3`
+or an object with numeric x, y and z fields. Resolution getters return a
+number, an `of.Vec2` or an `of.Vec3`, matching the native return type.
+
+```js
+function draw() {
+    of.background(20);
+    of.translate(of.getWidth() / 2, of.getHeight() / 2);
+    of.rotateYDeg(of.getElapsedTimef() * 30);
+    of.drawAxis(100);
+    of.drawBox(new of.Vec3(80, 0, 0), 40);
+    of.drawIcoSphere(-80, 0, 0, 25);
+}
+```
+
+Run `ofJsRuntime -f ofJsRuntime/tests/graphics3d.js` from the addon root.
+The script prints `GRAPHICS 3D PASS` after testing all 22 functions.

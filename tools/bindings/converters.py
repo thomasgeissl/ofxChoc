@@ -45,6 +45,9 @@ def convert(t, index, offset, enums, module):
     if base == "std::string" or (base == "T" and module == "Graphics"):
         return Argument("string | number", f'(typeof {var} === "string" || Number.isFinite({var}))',
                         [f"String({var})"], f"fromJS<std::string>({slot})")
+    if base == "size_t":
+        check = f"Number.isSafeInteger({var}) && {var} >= 0 && {var} <= 4294967295"
+        return Argument("number", check, [var], f"fromJS<size_t>({slot})")
     if base == "bool":
         return Argument("boolean", f'typeof {var} === "boolean"', [var], f"fromJS<bool>({slot})")
     if base in ("T", "Type"):
@@ -52,6 +55,6 @@ def convert(t, index, offset, enums, module):
     if base not in ("int", "float", "unsigned long"):
         raise ValueError(f"No converter for {t}")
     check = f"Number.isFinite({var})"
-    if base == "int" and module == "Graphics":
+    if base == "int" and module != "Math":
         check = f"({check} && {var} >= -2147483648 && {var} <= 2147483647)"
     return Argument("number", check, [var], f"fromJS<{base}>({slot})")

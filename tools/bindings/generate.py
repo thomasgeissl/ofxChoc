@@ -5,13 +5,13 @@ from pathlib import Path
 import sys
 
 from parser import declarations
-from modules import math, graphics
+from modules import math, graphics, graphics3d
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES = ROOT / "examples-js/of.d.ts"
-MODULES = {"math": math, "graphics": graphics}
+MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d}
 
 
 def main():
@@ -29,11 +29,16 @@ def main():
     for key, module in MODULES.items():
         if opts.module and opts.module != key:
             continue
-        header = ROOT.parents[1] / "libs/openFrameworks" / module.HEADER
         enums = {}
-        model = list(declarations(opts.build / "compile_commands.json", opts.clang, header, enums))
-        if not model:
-            sys.exit(f"No declarations found in {header}")
+        model = []
+        for relative in (module.HEADER, *getattr(module, "EXTRA_HEADERS", ())):
+            header = ROOT.parents[1] / "libs/openFrameworks" / relative
+            functions = list(declarations(opts.build / "compile_commands.json", opts.clang, header, enums))
+            if not functions:
+                sys.exit(f"No declarations found in {header}")
+            for f in functions:
+                f["header"] = relative
+            model.extend(functions)
         for f in model:
             f["policy"] = module.policy(f)
             f["module"] = key

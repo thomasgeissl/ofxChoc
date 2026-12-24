@@ -591,12 +591,97 @@ interface OfNamespace {
   rotateDeg(degrees: number, x: number, y?: number): void;
   // END generated ofGraphics
 
-  // --- 3D and GL ---
-  drawBox(size: number): void;
-  drawBox(x: number, y: number, z: number, size: number): void;
+  // BEGIN generated of3dGraphics
+  /** Set the resolution to use when drawing planes. */
+  setPlaneResolution(columns: number, rows: number): void;
+  /** Get the current renderer's plane resolution as a vector. */
+  getPlaneResolution(): OfVec2;
+  /** Draw a plane with the current renderer. */
+  drawPlane(x: number, y: number, width: number, height: number): void;
+  /** Draw a plane with the current renderer. */
+  drawPlane(x: number, y: number, z: number, width: number, height: number): void;
+  /** Draw a plane with the current renderer. */
+  drawPlane(position: { x: number; y: number; z: number }, width: number, height: number): void;
+  /** Draw a plane with the current renderer at the origin. */
+  drawPlane(width: number, height: number): void;
+  /** Set the sphere resolution for the current renderer. */
+  setSphereResolution(res: number): void;
+  /** Get the sphere resolution used by the current renderer. */
+  getSphereResolution(): number;
+  /** Draw a sphere with the current renderer. */
+  drawSphere(x: number, y: number, radius: number): void;
+  /** Draw a sphere with the current renderer. */
+  drawSphere(x: number, y: number, z: number, radius: number): void;
+  /** Draw a sphere with the current renderer. */
+  drawSphere(position: { x: number; y: number; z: number }, radius: number): void;
+  /** Draw a sphere with the current renderer at the coordinate system's */
+  drawSphere(radius: number): void;
+  /** Set the icosphere resolution for the current renderer. */
+  setIcoSphereResolution(res: number): void;
+  /** Get the icosphere resolution used by the current renderer. */
+  getIcoSphereResolution(): number;
+  /** Draw an icosphere with the current renderer. */
+  drawIcoSphere(x: number, y: number, z: number, radius: number): void;
+  /** Draw an icosphere with the current renderer. */
+  drawIcoSphere(x: number, y: number, radius: number): void;
+  /** Draw an icosphere with the current renderer. */
+  drawIcoSphere(position: { x: number; y: number; z: number }, radius: number): void;
+  /** Draw an icosphere with the current renderer at the origin. */
+  drawIcoSphere(radius: number): void;
+  /** Set the cylinder resolution for the current renderer. */
+  setCylinderResolution(radiusSegments: number, heightSegments: number, capSegments?: number): void;
+  /** Get the current renderer's cylinder resolution as a 3D vector. */
+  getCylinderResolution(): OfVec3;
+  /** Draw a cylinder with the current renderer. */
+  drawCylinder(x: number, y: number, radius: number, height: number): void;
+  /** Draw a cylinder with the current renderer. */
+  drawCylinder(x: number, y: number, z: number, radius: number, height: number): void;
+  /** Draw a cylinder with the current renderer. */
+  drawCylinder(position: { x: number; y: number; z: number }, radius: number, height: number): void;
+  /** Draw a cylinder at the origin using radius and height. */
+  drawCylinder(radius: number, height: number): void;
+  /** Set the cone resolution for the current renderer. */
+  setConeResolution(radiusSegments: number, heightSegments: number, capSegments?: number): void;
+  /** Get the current cone resolution. */
+  getConeResolution(): OfVec3;
+  /** Draw a cone with the current renderer. */
+  drawCone(x: number, y: number, z: number, radius: number, height: number): void;
+  /** Draw a cone with the current renderer. */
+  drawCone(x: number, y: number, radius: number, height: number): void;
+  /** Draw a cone with the current renderer. */
+  drawCone(position: { x: number; y: number; z: number }, radius: number, height: number): void;
+  /** Draw a cone at the origin using radius and height. */
+  drawCone(radius: number, height: number): void;
+  /** Set the resolution the current renderer uses when drawing boxes. */
+  setBoxResolution(res: number): void;
+  /** Set the current box resolution. */
+  setBoxResolution(resWidth: number, resHeight: number, resDepth: number): void;
+  /** Get the current renderer's box resolution as a 3D vector. */
+  getBoxResolution(): OfVec3;
+  /** Draw a cube with the current renderer. */
   drawBox(x: number, y: number, z: number, width: number, height: number, depth: number): void;
-  drawSphere(r: number): void;
-  drawSphere(x: number, y: number, z: number, r: number): void;
+  /** Draw a cube with the current renderer. */
+  drawBox(x: number, y: number, z: number, size: number): void;
+  /** Draws a cube with the current renderer. */
+  drawBox(position: { x: number; y: number; z: number }, width: number, height: number, depth: number): void;
+  /** Draws a cube with the current renderer. */
+  drawBox(position: { x: number; y: number; z: number }, size: number): void;
+  /** Draws a cube with the current renderer, starting from the origin. */
+  drawBox(size: number): void;
+  /** Draws a cube with the current renderer, starting from */
+  drawBox(width: number, height: number, depth: number): void;
+  drawAxis(size: number): void;
+  /** Draws grid planes representing the current reference frame. */
+  drawGrid(stepSize?: number, numberOfSteps?: number, labels?: boolean, x?: boolean, y?: boolean, z?: boolean): void;
+  /** Draws the YZ grid plane representing the current reference frame. */
+  drawGridPlane(stepSize?: number, numberOfSteps?: number, labels?: boolean): void;
+  /** Draws an arrow with the current color. */
+  drawArrow(start: { x: number; y: number; z: number }, end: { x: number; y: number; z: number }, headSize?: number): void;
+  /** This function renders a set of 3 axis-aligned circular bands, centered at the origin. */
+  drawRotationAxes(radius: number, stripWidth?: number, circleRes?: number): void;
+  // END generated of3dGraphics
+
+  // --- GL ---
   enableArbTex(): void;
   disableArbTex(): void;
 
