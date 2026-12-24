@@ -2,7 +2,7 @@
 
 #include "ofMain.h"
 #include "jsRuntime.h"
-#include "fileWatcher.h"
+#include "platform/choc_FileWatcher.h"
 
 class ofApp : public ofBaseApp
 {
@@ -25,11 +25,11 @@ public:
     void windowResized(int w, int h);
     void dragEvent(ofDragInfo dragInfo);
     void gotMessage(ofMessage msg);
-    void onFileWatcherEvent(choc::file::Watcher::Event &event);
 
     ofxChoc::JsRuntime _jsRuntime;
     std::filesystem::path _path;
-    ofxChoc::FileWatcher *_watcher;
+    std::atomic<bool> _reloadPending{false};
+    std::unique_ptr<choc::file::Watcher> _watcher;
 
     bool _replMode;
     bool _gameLoopMode;

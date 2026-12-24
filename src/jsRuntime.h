@@ -22,14 +22,27 @@ namespace ofxChoc
               _currentInput(""),
               _newInput(false) 
         {
+            registerBuiltins();
+        }
+
+    private:
+        bool _evaluatedFile = false;
+        bool _scriptReady = false;
+        std::filesystem::path _statePath;
+        std::string _hotState = "{}";
+
+        void registerBuiltins()
+        {
             choc::javascript::registerConsoleFunctions(_context);
             registerOfBindings(_context);
             registerOfObjectBindings(_context, _registry);
         }
 
+    public:
         ~JsRuntime()
         {
             stopRepl();
+            _context = {}; // Release native callbacks before unloading their libraries.
             for (auto* h : _addonHandles)
                 dlclose(h);
         }
@@ -128,31 +141,72 @@ namespace ofxChoc
         }
 
         bool evaluateFile(std::filesystem::path path, bool gameLoopActive){
+            stopGameLoop();
             ofFile file(path);
             if (!file.exists())
             {
                 ofLogError("ofJsRuntime") << "File not found: " << path;
                 return false;
             }
-            // Release any C++ objects created by the previous script run
-            _registry.clear();
-            for (auto* h : _addonHandles) {
-                using ClearFn = void(*)();
-                auto clearFn = (ClearFn)dlsym(h, "ofxChoc_clearChocon");
-                if (clearFn) clearFn();
+            // Keep only opt-in JSON data from the last successful sketch.
+            if (_statePath != path) {
+                _statePath = path;
+                _hotState = "{}";
+            } else if (_scriptReady) {
+                try {
+                    _hotState = _context.evaluateExpression("JSON.stringify(globalThis.__ofSketchState)").getString();
+                } catch (const std::exception& e) {
+                    ofLogWarning("ofJsRuntime") << "Cannot serialize useState values: " << e.what();
+                }
             }
-
-            // Expose the script's directory as __dirname (absolute path, no trailing slash)
-            std::string dir = path.parent_path().string();
-            // Escape backslashes for Windows paths just in case
-            for (auto& c : dir) if (c == '\\') c = '/';
-            try { _context.evaluateExpression("var __dirname = '" + dir + "';"); }
-            catch (...) {}
+            _scriptReady = false;
+            // A new global scope also removes lexical declarations and obsolete callbacks.
+            if (_evaluatedFile) {
+                _context = choc::javascript::createQuickJSContext();
+                _registry.clear();
+                registerBuiltins();
+                for (auto* h : _addonHandles) {
+                    using ClearFn = void(*)();
+                    using RegisterFn = void(*)(choc::javascript::Context&);
+                    if (auto clear = (ClearFn)dlsym(h, "ofxChoc_clearChocon"))
+                        clear();
+                    // loadChocons only keeps handles with a registration function.
+                    auto bind = (RegisterFn)dlsym(h, "ofxChoc_registerChocon");
+                    bind(_context);
+                }
+            }
+            // Even a failed evaluation can leave declarations behind.
+            _evaluatedFile = true;
 
             ofBuffer buffer = file.readToBuffer();
             std::string fileContent = buffer.getText();
             try{
+                _context.evaluateExpression("var __dirname = " + ofJson(path.parent_path().generic_string()).dump() + ";");
+                _context.evaluateExpression("var __ofSketchState = JSON.parse(" + ofJson(_hotState).dump() + ");");
+                _context.run(R"js(
+                    (() => {
+                        globalThis.hotState = __ofSketchState.named ??= {};
+                        const slots = __ofSketchState.hooks ??= [];
+                        let next = 0;
+                        globalThis.useState = initial => {
+                            if (next < 0) throw Error("Call useState at the top level of the sketch");
+                            const index = next++;
+                            if (!(index in slots))
+                                slots[index] = typeof initial === "function" ? initial() : initial;
+                            const read = () => slots[index];
+                            const write = update => {
+                                slots[index] = typeof update === "function" ? update(read()) : update;
+                            };
+                            return [read, write];
+                        };
+                        globalThis.__ofFinishHooks = () => {
+                            slots.length = next;
+                            next = -1;
+                        };
+                    })();
+                )js");
                 _context.evaluateExpression(fileContent);
+                _context.run("__ofFinishHooks(); delete globalThis.__ofFinishHooks;");
             }catch(choc::javascript::Error& e){
                 ofLogError("ofJsRuntime") << "JS error in " << path << ": " << e.what();
                 _gameLoopActive = false;
@@ -164,6 +218,7 @@ namespace ofxChoc
                     return false;
                 }
             }
+            _scriptReady = true;
             _gameLoopActive = gameLoopActive;
             return true;
         }

@@ -1233,3 +1233,9 @@ declare function keyPressed(key: number): void;
 declare function keyReleased(key: number): void;
 declare function windowResized(w: number, h: number): void;
 declare function dragEvent(x: number, y: number): void;
+
+/** JSON-compatible sketch data retained across saves in watch mode. */
+declare const hotState: Record<string, any>;
+
+/** Call once per slot at sketch top level, in a stable order across saves. */
+declare function useState<T>(initial: T | (() => T)): [() => T, (next: T | ((previous: T) => T)) => void];

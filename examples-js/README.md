@@ -18,6 +18,30 @@ Add `--watch` to auto-reload the file whenever you save it:
 ./bin/ofJsRuntime.app/Contents/MacOS/ofJsRuntime -f ../examples-js/<example>.js --watch
 ```
 
+### Keeping state across saves
+
+See [use-state.js](use-state.js) for a sketch with two independent hooks.
+
+```js
+const [points, setPoints] = useState([]);
+function mousePressed(x, y) {
+    setPoints(previous => [...previous, { x, y }]);
+}
+function draw() {
+    for (const p of points()) of.drawCircle(p.x, p.y, 20);
+}
+```
+
+Call hooks at the top level, in the same order across saves. Each hook returns
+a getter and a synchronous setter. The getter reads the latest value inside
+callbacks. Pass a function such as `useState(() => expensiveSetup())` to initialize
+a new slot lazily. Use JSON-compatible values. Reordering hooks can mix up slots.
+
+Each reload starts a fresh JavaScript context. Store JSON-compatible data in
+`hotState` to keep it through edits, including failed script evaluations.
+For example, `const points = (hotState.points ??= []);` initializes an array once.
+Recreate native objects such as FBOs in setup. Restarting the process clears the data.
+
 ## Available callbacks
 
 Define any of these functions in your JS file and they will be called automatically:

@@ -4,12 +4,12 @@ ofApp::ofApp() : _watcher(nullptr), _replMode(true), _gameLoopMode(false)
 {
     ofLogNotice("ofJsRuntime") << "starting in repl mode";
 }
-ofApp::ofApp(std::filesystem::path path, bool gameLoopActive, bool watch) : _path(path), _watcher(new ofxChoc::FileWatcher(path)), _replMode(false), _gameLoopMode(gameLoopActive)
+ofApp::ofApp(std::filesystem::path path, bool gameLoopActive, bool watch) : _path(path), _replMode(false), _gameLoopMode(gameLoopActive)
 {
   if(watch){
-    ofAddListener(
-        _watcher->_event,
-        this, &ofApp::onFileWatcherEvent);
+    _watcher = std::make_unique<choc::file::Watcher>(_path, [this](const auto&) {
+      _reloadPending = true;
+    });
   }
   ofLogNotice("ofJsRuntime") << "starting in file mode";
 }
@@ -18,9 +18,7 @@ void ofApp::setup()
   _jsRuntime.setup();
   if(!_path.empty()){
     _jsRuntime.loadChocons(_path.parent_path());
-    if(_jsRuntime.evaluateFile(_path, _gameLoopMode) && _gameLoopMode){
-      _jsRuntime.startGameLoop();
-    }
+    _jsRuntime.evaluateFile(_path, _gameLoopMode);
   }
   if(_replMode){
     _jsRuntime.startRepl();
@@ -29,6 +27,9 @@ void ofApp::setup()
 
 void ofApp::update()
 {
+  // QuickJS and OpenGL resources must stay on the main thread.
+  if (_reloadPending.exchange(false))
+    _jsRuntime.evaluateFile(_path, _gameLoopMode);
   _jsRuntime.update();
 }
 
@@ -90,12 +91,4 @@ void ofApp::dragEvent(ofDragInfo dragInfo)
 void ofApp::gotMessage(ofMessage msg)
 {
   _jsRuntime.onMessage(msg);
-}
-
-void ofApp::onFileWatcherEvent(choc::file::Watcher::Event &event)
-{
-  if(_jsRuntime.evaluateFile(_path, _gameLoopMode) && _gameLoopMode)
-    _jsRuntime.startGameLoop();
-  else
-    _jsRuntime.stopGameLoop();
 }
