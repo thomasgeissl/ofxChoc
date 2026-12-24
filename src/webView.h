@@ -35,12 +35,23 @@ namespace ofxChoc
         }
     }; 
     window.ofxChoc = {
-        listeners: {},
+        listeners: Object.create(null),
         addListener: function (event, callback) {
             if(!this.listeners[event]){
                 this.listeners[event] = []
             }
-            this.listeners[event].push(callback);
+            const callbacks = this.listeners[event];
+            callbacks.push(callback);
+            return () => {
+                const index = callbacks.indexOf(callback);
+                if (index >= 0) callbacks.splice(index, 1);
+                if (!callbacks.length) delete this.listeners[event];
+            };
+        },
+        bindTexture: function (name, image) {
+            return this.addListener("texture:" + name, ({data}) => {
+                image.src = "data:image/png;base64," + data;
+            });
         },
         notifyEvent: function (event, value) {
             ___js2ofxChoc(event, value);
@@ -102,10 +113,13 @@ namespace ofxChoc
         {
             _webview->setHTML(html);
         }
+        // Call on the GL thread after drawing. Returns false on readback or encoding failure.
+        bool sendTexture(const std::string &name, const ofTexture &texture);
+
         void notifyEvent(std::string event, ofJson value)
         {
             std::string js = "window.___ofxChoc2Js(";
-            js += "\"" + event + "\"";
+            js += ofJson(event).dump();
             js += ", ";
             js += value.dump();
             js += ")";

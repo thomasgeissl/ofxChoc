@@ -76,3 +76,30 @@ cd ofJsRuntime
 make -j8 && ./bin/ofJsRuntime -f ../examples-js/follow-mouse.js --watch
 ```
 Pass `--watch` to hot-reload the script on every save.
+
+### Sending a texture to a webview
+
+Call this on the desktop GL thread after drawing into the FBO and calling its `end()` method.
+
+```cpp
+_webview.sendTexture("preview", _fbo.getTexture());
+```
+
+The call reads back 8-bit pixels and sends a lossless level-1 PNG as Base64.
+It returns false if readback or encoding fails. Encoding runs synchronously,
+so reduce the preview size or send fewer frames for large textures.
+
+Bind an image to the same name in the embedded page.
+
+```html
+<img id="preview" alt="Preview" style="width:100%;height:100%;object-fit:contain">
+<script>
+  const unbind = window.ofxChoc.bindTexture("preview", document.getElementById("preview"));
+  // Call unbind() when removing the image.
+</script>
+```
+
+For React, see [ChocTexture](example-webserver_webview/bin/data/webview/src/ChocTexture.tsx)
+and use `<ChocTexture name="preview" />`. For custom rendering, subscribe to
+`window.ofxChoc.addListener("texture:preview", callback)`. The callback receives
+`{ data, width, height }` with the raw Base64 string in `data`.

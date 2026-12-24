@@ -1,3 +1,4 @@
+#include "../../exampleShared/debugOverlay.h"
 #include "ofApp.h"
 
 ofApp::ofApp() : _fileWatcher(ofFilePath::getAbsolutePath("speed.txt", true), 500)
@@ -22,6 +23,7 @@ void ofApp::draw()
       ofMap(std::sin(ofGetElapsedTimef() * _speed * 8), -1, 1, 0, ofGetWidth()),
       ofGetHeight() / 2,
       54);
+  ofxChocExamples::drawDebugOverlay();
 }
 
 void ofApp::keyPressed(int key)

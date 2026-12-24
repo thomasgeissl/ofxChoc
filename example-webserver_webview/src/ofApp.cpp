@@ -1,3 +1,4 @@
+#include "../../exampleShared/debugOverlay.h"
 #include "ofApp.h"
 
 void ofApp::setup()
@@ -14,16 +15,6 @@ void ofApp::setup()
 
 void ofApp::update()
 {
-  ofPixels pixels;
-  _fbo.readToPixels(pixels);
-  ofBuffer buffer;
-  ofSaveImage(pixels, buffer, OF_IMAGE_FORMAT_PNG);
-  std::string encodedData = ofxChoc::utils::base64_encode(reinterpret_cast<const unsigned char*>(buffer.getData()), buffer.size());
-  auto json = ofJson::parse(R"({})");
-  json["data"] = encodedData;
-  json["width"] = _fbo.getWidth();
-  json["height"] = _fbo.getHeight();
-  _webview.notifyEvent("texture", json);
 }
 
 void ofApp::draw()
@@ -36,7 +27,9 @@ void ofApp::draw()
       ofGetHeight() / 2,
       54);
   _fbo.end();
+  _webview.sendTexture("preview", _fbo.getTexture());
   _fbo.draw(0, 0);
+  ofxChocExamples::drawDebugOverlay();
 }
 
 void ofApp::keyPressed(int key)
