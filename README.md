@@ -1,5 +1,7 @@
 # ofxChoc
 
+Bundled [CHOC 1.0.1 at `80dac82`](https://github.com/Tracktion/choc/commit/80dac825ed75fc0d44dfe5cf79439f7b5344cbb4).
+
 ## Description
 * this is a work in progress, currently more a proof of concept, still bugs and not yet stable
 * this addon comes with the following features
