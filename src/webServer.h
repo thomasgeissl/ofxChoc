@@ -8,6 +8,12 @@ namespace ofxChoc
   class WebServer : public ofThread
   {
   public:
+    ~WebServer() override
+    {
+      stop();
+      waitForThread();
+    }
+
     void setup(int port, std::string rootPath)
     {
       _port = port;
@@ -20,18 +26,16 @@ namespace ofxChoc
         // The specified base directory doesn't exist...
       }
 
-      startThread(true); // blocking
+      startThread();
+      // An immediate stop would otherwise be ignored before listen() starts.
+      _server.wait_until_ready();
     }
 
-    void threadedFunction()
+    void threadedFunction() override
     {
-
-      // start
-      // while(isThreadRunning()) {
       _server.listen("localhost", _port);
-      // }
-      // done
     }
+
     void stop()
     {
       _server.stop();
