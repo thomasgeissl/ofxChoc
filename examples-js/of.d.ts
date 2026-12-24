@@ -308,47 +308,295 @@ interface OfRectConstructor {
 // ── The global `of` object ────────────────────────────────────────────────────
 
 interface OfNamespace {
-  // --- Graphics ---
-  background(r: number, g: number, b: number, a?: number): void;
-  /** Single grey value. */
-  background(grey: number): void;
-  setColor(r: number, g: number, b: number, a?: number): void;
-  setColor(grey: number): void;
-  clear(r: number, g: number, b: number, a?: number): void;
-  clear(brightness: number, a?: number): void;
-  fill(): void;
+  // BEGIN generated ofGraphics
+  readonly OUTLINE: 0;
+  readonly FILLED: 1;
+  readonly RECTMODE_CORNER: 0;
+  readonly RECTMODE_CENTER: 1;
+  readonly GRADIENT_LINEAR: 0;
+  readonly GRADIENT_CIRCULAR: 1;
+  readonly GRADIENT_BAR: 2;
+  readonly BLENDMODE_DISABLED: 0;
+  readonly BLENDMODE_ALPHA: 1;
+  readonly BLENDMODE_ADD: 2;
+  readonly BLENDMODE_SUBTRACT: 3;
+  readonly BLENDMODE_MULTIPLY: 4;
+  readonly BLENDMODE_SCREEN: 5;
+  readonly BLENDMODE_MAX: 6;
+  readonly BLENDMODE_MIN: 7;
+  readonly BITMAPMODE_SIMPLE: 0;
+  readonly BITMAPMODE_SCREEN: 1;
+  readonly BITMAPMODE_VIEWPORT: 2;
+  readonly BITMAPMODE_MODEL: 3;
+  readonly BITMAPMODE_MODEL_BILLBOARD: 4;
+  readonly MATRIX_MODELVIEW: 0;
+  readonly MATRIX_PROJECTION: 1;
+  readonly MATRIX_TEXTURE: 2;
+  readonly POLY_WINDING_ODD: 0;
+  readonly POLY_WINDING_NONZERO: 1;
+  readonly POLY_WINDING_POSITIVE: 2;
+  readonly POLY_WINDING_NEGATIVE: 3;
+  readonly POLY_WINDING_ABS_GEQ_TWO: 4;
+  readonly LEFT_HANDED: 0;
+  readonly RIGHT_HANDED: 1;
+  /** Sets the draw color with r,g,b, 0-255. For example, red would */
+  setColor(r: number, g: number, b: number): void;
+  /** Sets the draw color with r,g,b,a 0-255. */
+  setColor(r: number, g: number, b: number, a: number): void;
+  setColor(gray: number): void;
+  setColor(acolor: { r: number; g: number; b: number; a?: number }, a: number): void;
+  setColor(acolor: { r: number; g: number; b: number; a?: number }): void;
+  /** Sets the draw color with r,g,b,a 0-1. */
+  setFloatColor(r: number, g: number, b: number): void;
+  setFloatColor(r: number, g: number, b: number, a: number): void;
+  setFloatColor(gray: number): void;
+  setFloatColor(acolor: { r: number; g: number; b: number; a?: number }, a: number): void;
+  setFloatColor(acolor: { r: number; g: number; b: number; a?: number }): void;
+  setHexColor(hexColor: number): void;
+  /** Draw shapes as outlines with the current draw color. */
   noFill(): void;
-  setLineWidth(w: number): void;
-  drawCircle(x: number, y: number, r: number): void;
-  drawEllipse(x: number, y: number, w: number, h: number): void;
-  drawRectangle(x: number, y: number, w: number, h: number): void;
+  /** Draw shapes filled with the current draw color. */
+  fill(): void;
+  getFill(): number;
+  /** Returns the current background color as an ofColor. */
+  getBackgroundColor(): OfColor;
+  /** Sets the background color. */
+  background(r: number, g: number, b: number, a?: number): void;
+  background(brightness: number, alpha?: number): void;
+  background(c: { r: number; g: number; b: number; a?: number }): void;
+  /** Sets the background color using a hex color value. */
+  backgroundHex(hexColor: number, alpha?: number): void;
+  /** Sets the background color to a gradient. */
+  backgroundGradient(start: { r: number; g: number; b: number; a?: number }, end: { r: number; g: number; b: number; a?: number }, mode?: 0 | 1 | 2): void;
+  /** Sets the background color. It takes as input r,g,b (0-255). The */
+  setBackgroundColor(r: number, g: number, b: number, a?: number): void;
+  setBackgroundColor(brightness: number, alpha?: number): void;
+  setBackgroundColor(c: { r: number; g: number; b: number; a?: number }): void;
+  /** Sets the background color using a hex color value. */
+  setBackgroundColorHex(hexColor: number, alpha?: number): void;
+  /** Sets the background clearing function to be auto (default) or not. If non- */
+  setBackgroundAuto(bManual: boolean): void;
+  getBackgroundAuto(): boolean;
+  /** Clears the color and depth bits of current renderer and replaces it with */
+  clear(r: number, g: number, b: number, a: number): void;
+  clear(r: number, g: number, b: number): void;
+  /** Clears the color and depth bits of current renderer and replaces it with a */
+  clear(brightness: number, a: number): void;
+  /** Clears the color and depth bits of current renderer and replaces it with */
+  clear(c: { r: number; g: number; b: number; a?: number }): void;
+  clearAlpha(): void;
+  clearFloat(r: number, g: number, b: number): void;
+  clearFloat(r: number, g: number, b: number, a: number): void;
+  clearFloat(brightness: number, a: number): void;
+  clearFloat(c: { r: number; g: number; b: number; a?: number }): void;
+  /** Draws a triangle, with the three points: (x1,y1),(x2, y2),(x3, y3). */
+  drawTriangle(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void;
+  drawTriangle(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, x3: number, y3: number, z3: number): void;
+  drawTriangle(p1: { x: number; y: number; z: number }, p2: { x: number; y: number; z: number }, p3: { x: number; y: number; z: number }): void;
+  drawTriangle(p1: { x: number; y: number }, p2: { x: number; y: number }, p3: { x: number; y: number }): void;
+  /** Draws a circle, centered at x,y, with a given radius. */
+  drawCircle(x: number, y: number, radius: number): void;
+  drawCircle(x: number, y: number, z: number, radius: number): void;
+  drawCircle(p: { x: number; y: number; z: number }, radius: number): void;
+  drawCircle(p: { x: number; y: number }, radius: number): void;
+  /** Draws an ellipse from point (x,y) with a given width (w) and height (h). */
+  drawEllipse(x: number, y: number, width: number, height: number): void;
+  drawEllipse(x: number, y: number, z: number, width: number, height: number): void;
+  drawEllipse(p: { x: number; y: number; z: number }, width: number, height: number): void;
+  drawEllipse(p: { x: number; y: number }, width: number, height: number): void;
   drawLine(x1: number, y1: number, x2: number, y2: number): void;
+  drawLine(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number): void;
+  drawLine(p1: { x: number; y: number; z: number }, p2: { x: number; y: number; z: number }): void;
+  drawLine(p1: { x: number; y: number }, p2: { x: number; y: number }): void;
+  /** Draws a rectangle from point x,y with a given width and height. */
+  drawRectangle(x1: number, y1: number, w: number, h: number): void;
+  /** Draws an rectangle from the given rectangle. */
+  drawRectangle(r: { x: number; y: number; width: number; height: number }): void;
+  /** Draws an rectangle from point p, with a given width and height. */
+  drawRectangle(p: { x: number; y: number; z: number }, w: number, h: number): void;
+  drawRectangle(p: { x: number; y: number }, w: number, h: number): void;
+  drawRectangle(x: number, y: number, z: number, w: number, h: number): void;
+  /** Draws a rounded rectangle from the given rectangle using given */
+  drawRectRounded(b: { x: number; y: number; width: number; height: number }, r: number): void;
+  /** Draws a rectangle from point p with a given width, height and radius of */
+  drawRectRounded(p: { x: number; y: number; z: number }, w: number, h: number, r: number): void;
+  drawRectRounded(p: { x: number; y: number }, w: number, h: number, r: number): void;
+  /** Draws a rectangle from point X, Y with a given width, height and radius of */
+  drawRectRounded(x: number, y: number, w: number, h: number, r: number): void;
+  /** Draws a rectangle from point X, Y, at depth Z with a given width, height and */
+  drawRectRounded(x: number, y: number, z: number, w: number, h: number, r: number): void;
+  /** Draws a rounded rectangle from point X, Y, at depth Z with a given width, */
+  drawRectRounded(p: { x: number; y: number; z: number }, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
+  drawRectRounded(p: { x: number; y: number }, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
+  /** Draws a rounded rectangle from the given rectangle using different given */
+  drawRectRounded(b: { x: number; y: number; width: number; height: number }, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
+  /** Draws a rounded rectangle from point X, Y, at depth Z with a given width, */
+  drawRectRounded(x: number, y: number, z: number, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
+  /** Draws a curve from point (x1, y1) to point (x2, y2). The curve is shaped by */
   drawCurve(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void;
+  /** Draws a 3-dimensional curve from point (x1, y1, z1) to point (x2, y2, z2). */
+  drawCurve(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, x3: number, y3: number, z3: number): void;
+  drawBezier(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void;
+  drawBezier(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, x3: number, y3: number, z3: number): void;
+  /** Start drawing a new shape. Needs to be followed by a list of */
+  beginShape(): void;
+  /** Specifies a single point of a shape. To be called between ofBeginShape() and */
+  vertex(x: number, y: number): void;
+  vertex(x: number, y: number, z: number): void;
+  vertex(p: { x: number; y: number; z: number }): void;
+  vertex(p: { x: number; y: number }): void;
+  vertices(polyPoints: ReadonlyArray<{ x: number; y: number; z: number }>): void;
+  vertices(polyPoints: ReadonlyArray<{ x: number; y: number }>): void;
+  /** Specifies a single point of a shape. The difference from ofVertex is that */
+  curveVertex(x: number, y: number): void;
+  curveVertex(x: number, y: number, z: number): void;
+  curveVertex(p: { x: number; y: number; z: number }): void;
+  curveVertex(p: { x: number; y: number }): void;
+  /** Draws a curve through a series of vertices stored as a vector of */
+  curveVertices(curvePoints: ReadonlyArray<{ x: number; y: number; z: number }>): void;
+  curveVertices(curvePoints: ReadonlyArray<{ x: number; y: number }>): void;
+  /** Describes a bezier curve through three points of a shape. To be called */
+  bezierVertex(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void;
+  bezierVertex(p1: { x: number; y: number; z: number }, p2: { x: number; y: number; z: number }, p3: { x: number; y: number; z: number }): void;
+  bezierVertex(p1: { x: number; y: number }, p2: { x: number; y: number }, p3: { x: number; y: number }): void;
+  bezierVertex(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, x3: number, y3: number, z3: number): void;
+  /** This tells the program that your shape is finished and that it should now */
+  endShape(bClose?: boolean): void;
+  /** Allows you to draw multiple contours within one shape. Call this */
+  nextContour(bClose?: boolean): void;
+  /** Set the bitmap drawing mode */
+  setDrawBitmapMode(mode: 0 | 1 | 2 | 3 | 4): void;
+  /** Draws a bitmapped string, on screen, at point (x,y). */
+  drawBitmapString(textString: string | number, x: number, y: number): void;
+  drawBitmapString(textString: string | number, p: { x: number; y: number; z: number }): void;
+  drawBitmapString(textString: string | number, p: { x: number; y: number }): void;
+  drawBitmapString(textString: string | number, x: number, y: number, z: number): void;
+  drawBitmapStringHighlight(text: string | number, position: { x: number; y: number; z: number }, background?: { r: number; g: number; b: number; a?: number }, foreground?: { r: number; g: number; b: number; a?: number }): void;
+  drawBitmapStringHighlight(text: string | number, position: { x: number; y: number }, background?: { r: number; g: number; b: number; a?: number }, foreground?: { r: number; g: number; b: number; a?: number }): void;
+  drawBitmapStringHighlight(text: string | number, x: number, y: number, background?: { r: number; g: number; b: number; a?: number }, foreground?: { r: number; g: number; b: number; a?: number }): void;
+  /** Resets openGL screen coordinates and values back to OF defaults. */
+  setupGraphicDefaults(): void;
+  setupScreen(): void;
+  /** Tells you if rectangle drawing mode is set to drawn from the center or drawn */
+  getRectMode(): number;
+  /** Sets the resolution for the ofDrawCircle command. By default, the circle is 22 */
+  setCircleResolution(res: number): void;
+  setCurveResolution(res: number): void;
+  /** Sets the width of the ofDrawLine() called after. */
+  setLineWidth(lineWidth: number): void;
+  /** Sets the size of the points after mesh.drawVertices() called after. */
+  setPointSize(pointSize: number): void;
+  /** Set depth testing on or off to either sort by z-depth (`true`) */
+  setDepthTest(depthTest: boolean): void;
+  /** Turns on depth testing so rendering happens according to z-depth rather */
+  enableDepthTest(): void;
+  /** Turn off depth testing so rendering happens in draw order rather than by */
+  disableDepthTest(): void;
+  /** Enable / disable writing to the depth buffer. */
+  setDepthWrite(write: boolean): void;
+  /** Sets and enables the blend mode for drawing. The options are: */
+  enableBlendMode(blendMode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7): void;
+  /** Disable the current blend mode. */
+  disableBlendMode(): void;
+  /** Turn on point sprite. */
+  enablePointSprites(): void;
+  /** Turn off point sprites */
+  disablePointSprites(): void;
+  /** Turns on alpha blending (which is on by default since OF version 0.8.0). */
+  enableAlphaBlending(): void;
+  /** Turn off alpha blending. */
+  disableAlphaBlending(): void;
+  enableSmoothing(): void;
+  /** Turn off smoothing. Currently, this only works for lines. You can draw a */
+  disableSmoothing(): void;
+  enableAntiAliasing(): void;
+  /** Turns off anti-aliasing (smoothing). */
+  disableAntiAliasing(): void;
+  /** Saves the current style settings for the ofGraphics after its call. */
+  pushStyle(): void;
+  /** Restores the prior style settings. It needs to be called after ofPushStyle. */
+  popStyle(): void;
+  /** Sets the drawing behavior for overlapping parts of the same polygon. */
+  setPolyMode(mode: 0 | 1 | 2 | 3 | 4): void;
+  /** Sets the mode for drawing rectangles and other rectangular objects, if */
+  setRectMode(mode: 0 | 1): void;
+  /** Saves the current coordinate system allowing users to develop specific */
+  pushMatrix(): void;
+  /** Restores the prior coordinate system. */
+  popMatrix(): void;
+  /** Query the current (oF internal) Transformation Matrix state. */
+  getCurrentMatrix(matrixMode: 0 | 1 | 2): number[];
+  /** Query the current (oF internal) Orientation Matrix state. */
+  getCurrentOrientationMatrix(): number[];
+  /** Query the current (oF internal) Normal Matrix state. */
+  getCurrentNormalMatrix(): number[];
+  /** Translate by (x,y,z) vector of our coordinate system. */
+  translate(x: number, y: number, z?: number): void;
+  translate(p: { x: number; y: number; z: number }): void;
+  translate(p: { x: number; y: number }): void;
+  scale(xAmnt: number, yAmnt: number, zAmnt?: number): void;
+  /** Scale along the X, Y and Z axis with the same amount. */
+  scale(amount: number): void;
+  scale(p: { x: number; y: number; z: number }): void;
+  /** Produces a rotation around the vector (vecX,vecY,vecZ). */
+  rotateDeg(degrees: number, vecX: number, vecY: number, vecZ: number): void;
+  /** Rotate around the z-axis */
+  rotateDeg(degrees: number): void;
+  /** Produces a rotation around the X-axis of our coordinate */
+  rotateXDeg(degrees: number): void;
+  /** Produces a rotation around the Y-axis of our coordinate */
+  rotateYDeg(degrees: number): void;
+  /** Produces a rotation around the Z-axis of our coordinate */
+  rotateZDeg(degrees: number): void;
+  /** Produces a rotation around the vector (vecX,vecY,vecZ). */
+  rotateRad(radians: number, vecX: number, vecY: number, vecZ: number): void;
+  /** Rotate around the z-axis */
+  rotateRad(radians: number): void;
+  /** Produces a rotation around the X-axis of our coordinate */
+  rotateXRad(radians: number): void;
+  /** Produces a rotation around the Y-axis of our coordinate */
+  rotateYRad(radians: number): void;
+  /** Produces a rotation around the Z-axis of our coordinate */
+  rotateZRad(radians: number): void;
+  loadIdentityMatrix(): void;
+  loadMatrix(m: readonly number[] | Float32Array): void;
+  multMatrix(m: readonly number[] | Float32Array): void;
+  setMatrixMode(matrixMode: 0 | 1 | 2): void;
+  loadViewMatrix(m: readonly number[] | Float32Array): void;
+  multViewMatrix(m: readonly number[] | Float32Array): void;
+  getCurrentViewMatrix(): number[];
+  /** Stores the current viewport and matrix settings */
+  pushView(): void;
+  /** Restores the viewport and matrix settings set by ofPushView() */
+  popView(): void;
+  /** Get if view is flipped vertically */
+  isVFlipped(): boolean;
+  /** Setup the drawing viewport */
+  viewport(viewport: { x: number; y: number; width: number; height: number }): void;
+  /** Setup the drawing viewport */
+  viewport(x?: number, y?: number, width?: number, height?: number, vflip?: boolean): void;
+  /** Get the position and size of the current viewport */
+  getCurrentViewport(): OfRect;
+  /** Get the position and size of the native viewport */
+  getNativeViewport(): OfRect;
+  /** Get the width of the current viewport */
+  getViewportWidth(): number;
+  /** Get the height of the current viewport */
+  getViewportHeight(): number;
+  setupScreenPerspective(width?: number, height?: number, fov?: number, nearDist?: number, farDist?: number): void;
+  setupScreenOrtho(width?: number, height?: number, nearDist?: number, farDist?: number): void;
+  setCoordHandedness(handedness: 0 | 1): void;
+  getCoordHandedness(): number;
+  clear(brightness: number): void;
+  rotateDeg(degrees: number, x: number, y?: number): void;
+  // END generated ofGraphics
+
+  // --- 3D and GL ---
   drawBox(size: number): void;
   drawBox(x: number, y: number, z: number, size: number): void;
+  drawBox(x: number, y: number, z: number, width: number, height: number, depth: number): void;
   drawSphere(r: number): void;
   drawSphere(x: number, y: number, z: number, r: number): void;
-  drawBitmapString(str: string, x: number, y: number): void;
-  beginShape(): void;
-  vertex(x: number, y: number, z?: number): void;
-  endShape(close?: boolean): void;
-
-  // --- Transforms / GL ---
-  pushMatrix(): void;
-  popMatrix(): void;
-  pushStyle(): void;
-  popStyle(): void;
-  loadIdentityMatrix(): void;
-  translate(x: number, y: number, z?: number): void;
-  scale(x: number, y?: number, z?: number): void;
-  rotateDeg(deg: number, x?: number, y?: number, z?: number): void;
-  rotateXDeg(deg: number): void;
-  rotateYDeg(deg: number): void;
-  rotateZDeg(deg: number): void;
-  enableAlphaBlending(): void;
-  disableAlphaBlending(): void;
-  enableDepthTest(): void;
-  disableDepthTest(): void;
   enableArbTex(): void;
   disableArbTex(): void;
 

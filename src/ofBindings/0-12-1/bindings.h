@@ -2,6 +2,7 @@
 
 #include "./helpers.h"
 #include "./generatedMath.h"
+#include "./generatedGraphics.h"
 #include "./application.h"
 #include "./utils.h"
 #include "./gl.h"
@@ -28,4 +29,5 @@ of = {
 
     )");
     registerGeneratedMath(context);
+    registerGeneratedGraphics(context);
 }

@@ -1,0 +1,57 @@
+from model import Argument
+
+SHAPES = {
+    "glm::vec2": ("vec2", ("x", "y")),
+    "glm::vec3": ("vec3", ("x", "y", "z")),
+    "ofRectangle": ("rect", ("x", "y", "width", "height")),
+    "ofColor": ("color", ("r", "g", "b", "a")),
+    "ofFloatColor": ("color", ("r", "g", "b", "a")),
+    "vectype": ("point", ("x", "y")),
+}
+
+
+def convert(t, index, offset, enums, module):
+    var = f"a[{index}]"
+    slot = f"v[{offset}]"
+    base = t.removeprefix("const ").removesuffix(" &")
+    if base == "glm::mat4":
+        inputs = [f"{var}[{i}]" for i in range(16)]
+        elements = ", ".join(f"fromJS<float>(v[{offset+i}])" for i in range(16))
+        return Argument("readonly number[] | Float32Array",
+                        f"({var} instanceof Float32Array || Array.isArray({var})) && {var}.length === 16 && Array.from({var}).every(Number.isFinite)",
+                        inputs, f"glm::mat4({elements})")
+    if base.startswith("std::vector<glm::vec"):
+        dim = 3 if "vec3" in base else 2
+        fields = ", ".join("p."+k for k in "xyz"[:dim])
+        ts = "ReadonlyArray<{ x: number; y: number" + ("; z: number" if dim == 3 else "") + " }>"
+        return Argument(ts, f"Array.isArray({var}) && {var}.every(vec{dim})",
+                        [f"{var}.flatMap(p => [{fields}])"], "points")
+    if base in SHAPES:
+        test, fields = SHAPES[base]
+        inputs = [f"{var}.{field}" for field in fields]
+        if test == "color":
+            inputs[-1] += " ?? 255"
+        ts = "{ " + "; ".join(k + ("?" if k == "a" else "") + ": number" for k in fields) + " }"
+        args = ", ".join(f"numVal(v[{offset+i}])" for i in range(len(fields)))
+        ctor = {"vectype": "ofVec2f", "ofFloatColor": "ofColor"}.get(base, base)
+        cpp = f"{ctor}({args})"
+        if base == "ofFloatColor":
+            cpp = f"ofFloatColor({cpp})"
+        return Argument(ts, f"{test}({var})", inputs, cpp)
+    if base in enums:
+        values = list(enums[base].values())
+        return Argument(" | ".join(map(str, values)), f"{values}.includes({var})", [var],
+                        f"static_cast<{base}>(fromJS<int>({slot}))")
+    if base == "std::string" or (base == "T" and module == "Graphics"):
+        return Argument("string | number", f'(typeof {var} === "string" || Number.isFinite({var}))',
+                        [f"String({var})"], f"fromJS<std::string>({slot})")
+    if base == "bool":
+        return Argument("boolean", f'typeof {var} === "boolean"', [var], f"fromJS<bool>({slot})")
+    if base in ("T", "Type"):
+        base = "float"
+    if base not in ("int", "float", "unsigned long"):
+        raise ValueError(f"No converter for {t}")
+    check = f"Number.isFinite({var})"
+    if base == "int" and module == "Graphics":
+        check = f"({check} && {var} >= -2147483648 && {var} <= 2147483647)"
+    return Argument("number", check, [var], f"fromJS<{base}>({slot})")

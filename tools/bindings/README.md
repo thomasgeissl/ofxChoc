@@ -1,8 +1,8 @@
-# Generating ofMath bindings
+# Generating QuickJS bindings
 
 Run from the ofxChoc root inside an openFrameworks checkout. The generator
 requires Python 3.9+ and Clang. It uses the compile flags for ofJsRuntime
-from a CMake compilation database. The generated header and declarations
+from a CMake compilation database. The generated headers and declarations
 are checked in so normal builds do not run the generator.
 
 For an existing Ninja build that includes ofJsRuntime, configure it with
@@ -10,24 +10,42 @@ For an existing Ninja build that includes ofJsRuntime, configure it with
 To create a local build from scratch on macOS with the OF libraries installed:
 
 ```sh
-mkdir -p build/math-project
-cat > build/math-project/CMakeLists.txt <<'CMAKE'
+mkdir -p build/bindings-project
+cat > build/bindings-project/CMakeLists.txt <<'CMAKE'
 cmake_minimum_required(VERSION 3.22)
-project(mathBindings LANGUAGES C CXX)
+project(jsBindings LANGUAGES C CXX)
 include("${OF_ROOT}/libs/openFrameworksCompiled/project/CMake/openFrameworks.cmake")
 of_add_app(ofJsRuntime PROJECT_DIR "${OF_ROOT}/addons/ofxChoc/ofJsRuntime")
 CMAKE
-cmake -S build/math-project -B build -G Ninja -DOF_ROOT="$(cd ../.. && pwd)" \
+cmake -S build/bindings-project -B build -G Ninja -DOF_ROOT="$(cd ../.. && pwd)" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 python3 tools/bindings/generate.py --coverage
-python3 tools/bindings/generate.py --json build/math.json
+python3 tools/bindings/generate.py --json build/bindings.json
 python3 tools/bindings/generate.py --check
 cmake --build build --target ofJsRuntime
 ofJsRuntime/bin/ofJsRuntime.app/Contents/MacOS/ofJsRuntime -f ofJsRuntime/tests/math.js
 ```
 
-Look for `MATH PASS` in the console, then close the window. The separate
+Look for `MATH PASS` in the console, then close the window. Repeat with
+`ofJsRuntime/tests/graphics.js` and look for `GRAPHICS PASS`. The separate
 `ofJsRuntime/tests/hot_reload.py` test checks registration across saves.
+
+## Selecting a module
+
+By default both modules are generated. Pass `--module math` or `--module graphics`
+to select one. Use `--coverage` for a read-only list of signatures and exclusion
+reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
+generated files without rewriting them.
+
+`parser.py` extracts declarations and enums. Files under `modules/` choose
+overloads and define JavaScript compatibility behavior. `converters.py` maps
+each parameter to JS validation, flattened bridge arguments and a native
+expression. The emitters write C++ with QuickJS dispatch and TypeScript
+declarations. To add a header, define its policy and register it in
+`generate.py`, add matching declaration markers, and wire its generated
+registration function into `bindings.h`.
+
+## Math
 
 The AST model deduplicates declarations and definitions by name and signature.
 It generates native calls, QuickJS dispatch and the marked portion of
@@ -40,3 +58,17 @@ are excluded. Noise accepts one to four coordinates or an object with x, y,
 optional z and optional w. Curve and intersection adapters use 2D points.
 Intersection returns an of.Vec2 or null. Seeds are unsigned 32-bit integers.
 The nextPow2 adapter accepts integers from zero through 2^30 to avoid signed overflow.
+
+## Graphics
+
+Use `of.drawCircle(new of.Vec2(40, 50), 12)` or scalar coordinates. Colors
+use 0–255 components for objects, including when converted to native float
+colors. Scalar float color functions accept normalized channels. Enum names
+drop the OF_ prefix, for example `of.enableBlendMode(of.BLENDMODE_ADD)`.
+Matrices use 16 column-major numbers. Vertex arrays must contain points of
+one dimension. `of.clear(r, g, b)` retains the runtime's zero alpha default.
+
+The generator skips deprecated APIs, redundant overloads, raw pointers,
+the native style object, window orientation conversion and color formats
+that would be ambiguous in JavaScript. Use pushStyle/popStyle for scoped
+changes. Box, sphere and ARB texture bindings still come from other headers.
