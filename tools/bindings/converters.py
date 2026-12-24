@@ -42,6 +42,20 @@ def convert(t, index, offset, enums, module):
         values = list(enums[base].values())
         return Argument(" | ".join(map(str, values)), f"{values}.includes({var})", [var],
                         f"static_cast<{base}>(fromJS<int>({slot}))")
+    if module == "Utils":
+        if base == "std::vector<std::string>":
+            check = f'Array.isArray({var}) && Array.from({var}).every(s => typeof s === "string")'
+            return Argument("readonly string[]", check, [var], "strings")
+        if base == "std::string":
+            return Argument("string", f'typeof {var} === "string"', [var], f"fromJS<std::string>({slot})")
+        if base == "uint32_t":
+            check = f"Number.isInteger({var}) && {var} >= 0 && {var} <= 1114111 && ({var} < 55296 || {var} > 57343)"
+            return Argument("number", check, [var], f"fromJS<uint32_t>({slot})")
+        if base == "char":
+            check = f'typeof {var} === "string" && {var}.length === 1 && {var}.charCodeAt(0) < 128'
+            return Argument("string", check, [f"{var}.charCodeAt(0)"], f"fromJS<char>({slot})")
+        if base == "T":
+            return Argument("number", f"Number.isFinite({var})", [var], f"numVal({slot})")
     if base == "std::string" or (base == "T" and module == "Graphics"):
         return Argument("string | number", f'(typeof {var} === "string" || Number.isFinite({var}))',
                         [f"String({var})"], f"fromJS<std::string>({slot})")

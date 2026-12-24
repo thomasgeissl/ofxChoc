@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics` or `--module graphics3d`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d` or `--module utils`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -94,3 +94,29 @@ function draw() {
 
 Run `ofJsRuntime -f ofJsRuntime/tests/graphics3d.js` from the addon root.
 The script prints `GRAPHICS 3D PASS` after testing all 22 functions.
+
+## Utilities
+
+The `utils` module generates time, platform, environment, version, URL,
+string and conversion bindings from `ofUtils.h`. Run
+`ofJsRuntime -f ofJsRuntime/tests/utils.js` and look for `UTILS PASS`.
+
+```js
+const words = of.splitString(" one , , two ", ",", true, true);
+const label = of.joinString(words, " + ");
+const edited = of.stringReplace(label, "one", "three");
+const stamp = of.getTimestampString("%Y-%m-%d");
+const padded = of.toString(7, 3, "0");
+```
+
+String edits return new strings. UTF-8 helpers use code point offsets.
+Search and replacement require a nonempty search string. Numeric hex and
+binary encoders use 32-bit integers. String encoders operate on UTF-8 bytes.
+64-bit clock and integer values are JavaScript numbers, so integers above
+Number.MAX_SAFE_INTEGER can lose precision. Formatting supports numeric
+values, ASCII fill characters and widths or precisions from 0 to 4096.
+
+The generator excludes deprecated APIs, generic STL operations, ambiguous
+target-type and single-byte conversions, blocking sleeps, disk capture,
+process execution and browser launches. Run `--module utils --coverage` for
+the decision on each declaration.

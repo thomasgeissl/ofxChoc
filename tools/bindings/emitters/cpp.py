@@ -4,17 +4,54 @@ from model import grouped
 
 
 def result_type(f):
+    if f["policy"] == "string edit":
+        return "string"
     if f["name"] == "ofLineSegmentIntersection":
         return "OfVec2 | null"
     if f["name"] == "ofIsFloatEqual":
         return "boolean"
-    return {"glm::vec2": "OfVec2", "glm::vec3": "OfVec3", "glm::mat4": "number[]", "void": "void", "bool": "boolean", "vectype": "OfVec2",
+    return {"std::string": "string", "std::vector<std::string>": "string[]",
+            "std::optional<std::string>": "string | null", "ofTime": "{ seconds: number; nanoseconds: number }",
+            "glm::vec2": "OfVec2", "glm::vec3": "OfVec3", "glm::mat4": "number[]", "void": "void", "bool": "boolean", "vectype": "OfVec2",
             "ofRectangle": "OfRect", "ofFloatColor": "OfColor"}.get(f["result"], "number")
 
 
 def native_body(f, values, result, enums):
     name = f["name"]
     expr = f"{name}({values})"
+    if name == "ofToString" and len(f["params"]) == 3:
+        yield "const double n = numVal(v[0]);"
+        yield "if (n >= -9007199254740991.0 && n <= 9007199254740991.0 && n == std::trunc(n))"
+        yield "    return toJS(ofToString(static_cast<int64_t>(n), fromJS<int>(v[1]), fromJS<char>(v[2])));"
+    if name == "ofToBinary" and "const T &" in f["signature"]:
+        # The OF template reads 64 bits even for 32-bit inputs.
+        yield f"return toJS(std::bitset<32>({values}).to_string());"
+        return
+    if name in ("ofToInt", "ofToInt64", "ofToFloat", "ofToDouble"):
+        yield r'if (v[0]->getString().find_first_not_of(" \t\n\r\f\v") == std::string_view::npos) return toJS(0);'
+    if name == "ofJoinString":
+        yield "if (!v[0]->isArray()) return {};"
+        yield "std::vector<std::string> strings;"
+        yield "for (uint32_t i = 0; i < v[0]->size(); ++i)"
+        yield "    strings.emplace_back((*v[0])[i].getString());"
+    if name in ("ofStringReplace", "ofStringTimesInString"):
+        yield "if (v[1]->getString().empty()) return {};"
+    if f["policy"] == "string edit":
+        yield "auto text = fromJS<std::string>(v[0]);"
+        yield f"{name}(text, {values.partition(', ')[2]});"
+        yield "return toJS(text);"
+        return
+    if name == "ofGetCurrentTime":
+        yield "const auto t = ofGetCurrentTime();"
+        yield 'return choc::value::createObject("", "seconds", double(t.seconds), "nanoseconds", double(t.nanoseconds));'
+        return
+    if result == "string[]":
+        yield f"return choc::value::createArray({expr});"
+        return
+    if result == "string | null":
+        yield f"auto value = {expr};"
+        yield "return value ? toJS(*value) : choc::value::Value{};"
+        return
     if name == "ofNextPow2":
         yield "if (!(numVal(v[0]) >= 0 && numVal(v[0]) <= 1073741824)) return {};"
     if name == "ofSetRandomSeed":
@@ -67,6 +104,9 @@ def emit(module, f, ordinal, enums, native, js, types):
     offset = 0
     for i, p in enumerate(params):
         arg = convert(p["type"], i, offset, enums, module.NAME)
+        if f["name"] in ("ofToHex", "ofToBinary") and p["type"] == "const T &":
+            arg.check = "Number.isInteger(a[0]) && a[0] >= -2147483648 && a[0] <= 4294967295"
+            arg.cpp = "static_cast<uint32_t>(fromJS<int64_t>(v[0]))"
         args.append(arg)
         offset += len(arg.inputs)
     result = result_type(f)
@@ -81,6 +121,8 @@ def emit(module, f, ordinal, enums, native, js, types):
         condition = " && ".join([f"a.length === {count}", *(arg.check for arg in chosen)])
         call = f"{target}({', '.join(inputs)})"
         wrapper = {"OfVec3": "asVec3", "OfRect": "asRect", "OfColor": "asColor", "OfVec2": "asVec", "OfVec2 | null": "asVec"}.get(result)
+        if result == "string | null":
+            call = f"{call} ?? null"
         if wrapper:
             call = f"{wrapper}({call})"
         js.append(f"    if ({condition}) return {call};")

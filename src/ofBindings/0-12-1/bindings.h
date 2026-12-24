@@ -4,7 +4,7 @@
 #include "./generatedMath.h"
 #include "./generatedGraphics.h"
 #include "./application.h"
-#include "./utils.h"
+#include "./generatedUtils.h"
 #include "./gl.h"
 #include "./generated3dGraphics.h"
 #include "./events.h"
@@ -12,7 +12,6 @@
 inline void registerOfBindings(choc::javascript::Context &context)
 {
     registerOfApplicationBindings(context);
-    registerOfUtilsBindings(context);
     registerOfGlBindings(context);
     registerOfEventsBindings(context);
 
@@ -20,12 +19,12 @@ inline void registerOfBindings(choc::javascript::Context &context)
 
 of = {
     ...ofxChoc_application,
-    ...ofxChoc_utils,
     ...ofxChoc_gl,
     ...ofxChoc_events,
 };
 
     )");
+    registerGeneratedUtils(context);
     registerGeneratedMath(context);
     registerGeneratedGraphics(context);
     registerGenerated3dGraphics(context);

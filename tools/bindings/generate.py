@@ -5,13 +5,13 @@ from pathlib import Path
 import sys
 
 from parser import declarations
-from modules import math, graphics, graphics3d
+from modules import math, graphics, graphics3d, utils
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES = ROOT / "examples-js/of.d.ts"
-MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d}
+MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d, "utils": utils}
 
 
 def main():

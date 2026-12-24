@@ -5,7 +5,7 @@ def replace_block(text, name, lines):
 
 
 def signature(f, args, result):
-    params = [p["name"] + ("?" if p["optional"] else "") + ": " + arg.ts
+    params = [("varName" if p["name"] == "var" else p["name"]) + ("?" if p["optional"] else "") + ": " + arg.ts
               for p, arg in zip(f["params"], args)]
     if f["brief"]:
         yield "  /** " + f["brief"].replace("*/", "* /") + " */"

@@ -703,22 +703,146 @@ interface OfNamespace {
   setWindowShape(w: number, h: number): void;
   toggleFullscreen(): void;
 
-  // --- Time / Utils ---
+  // BEGIN generated ofUtils
+  readonly TARGET_OSX: 0;
+  readonly TARGET_MINGW: 1;
+  readonly TARGET_WINVS: 2;
+  readonly TARGET_IOS: 3;
+  readonly TARGET_ANDROID: 4;
+  readonly TARGET_LINUX: 5;
+  readonly TARGET_LINUX64: 6;
+  readonly TARGET_LINUXARMV6L: 7;
+  readonly TARGET_LINUXARMV7L: 8;
+  readonly TARGET_EMSCRIPTEN: 9;
+  readonly TARGET_LINUXAARCH64: 10;
+  readonly TARGET_MACOS: 11;
+  /** Reset the elapsed time counter. */
+  resetElapsedTimeCounter(): void;
+  /** Get the elapsed time in seconds. */
   getElapsedTimef(): number;
+  /** Get the Unix Time in milliseconds. */
+  getUnixTimeMillis(): number;
+  /** Get the elapsed time in milliseconds. */
   getElapsedTimeMillis(): number;
+  /** Get the elapsed time in microseconds. */
   getElapsedTimeMicros(): number;
+  /** Get the number of frames rendered since the program started. */
   getFrameNum(): number;
-  getHours(): number;
-  getMinutes(): number;
+  /** Get the seconds after the minute. */
   getSeconds(): number;
-  getMonth(): number;
+  /** Get minutes after the hour. */
+  getMinutes(): number;
+  /** Get the hour of the day. */
+  getHours(): number;
+  /** Get the number of seconds since Midnight, January 1, 1970. */
   getUnixTime(): number;
-  getTimestampString(fmt?: string): string;
+  /** Get the system time in milliseconds (system uptime). */
+  getSystemTimeMillis(): number;
+  /** Get the system time in microseconds (system uptime). */
+  getSystemTimeMicros(): number;
+  /** Get the system time. */
+  getCurrentTime(): { seconds: number; nanoseconds: number };
+  /** Formats the current system time according to the given format. */
+  getTimestampString(): string;
+  /** Formats the current system time according to the given format. */
+  getTimestampString(timestampFormat: string): string;
+  /** Get the current year. */
+  getYear(): number;
+  /** Get the current month. */
+  getMonth(): number;
+  /** Get the current day within the month. */
+  getDay(): number;
+  /** Get the current weekday. */
+  getWeekday(): number;
+  /** Splits a string using a delimiter. */
+  splitString(source: string, delimiter: string, ignoreEmpty?: boolean, trim?: boolean): string[];
+  /** Join a vector of strings together into one string. */
+  joinString(stringElements: readonly string[], delimiter: string): string;
+  /** Replace all occurrences of a string with another string. */
+  stringReplace(input: string, searchStr: string, replaceStr: string): string;
+  /** Check if string contains another string. */
+  isStringInString(haystack: string, needle: string): boolean;
+  /** Check how many times a string contains another string. */
+  stringTimesInString(haystack: string, needle: string): number;
+  /** Converts all characters in a string to lowercase. */
+  toLower(src: string, locale?: string): string;
+  /** Converts all characters in the string to uppercase. */
+  toUpper(src: string, locale?: string): string;
+  /** Remove locale-defined whitespace from the beginning of a string. */
+  trimFront(src: string, locale?: string): string;
+  /** Remove locale-defined whitespace from the end of a string. */
+  trimBack(src: string, locale?: string): string;
+  /** Remove locale-defined whitespace from the beginning and end of a string. */
+  trim(src: string, locale?: string): string;
+  /** Append a Unicode codepoint to a UTF8-encoded std::string. */
+  utf8Append(utf8: string, codepoint: number): string;
+  /** Insert a Unicode codepoint into a UTF8-encoded string at a position. */
+  utf8Insert(utf8: string, pos: number, codepoint: number): string;
+  /** Erase a range of codepoints from a UTF8-encoded substring. */
+  utf8Erase(utf8: string, pos: number, len: number): string;
+  /** Extract a range of codepoints from as a std::string. */
+  utf8Substring(utf8: string, pos: number, len: number): string;
+  /** Convert a Unicode codepoint to a UTF8-encoded std::string. */
+  utf8ToString(codepoint: number): string;
+  /** Get the number of Unicode code points in a UTF8-encoded string. */
+  utf8Length(utf8: string): number;
+  /** Convert a value to a string. */
+  toString(value: number): string;
+  /** Convert a value to a string with a specific precision. */
+  toString(value: number, precision: number): string;
+  /** Convert a value to a string with a specific width and fill */
+  toString(value: number, width: number, fill: string): string;
+  /** Convert a value to a string with a specific precision, width and filll */
+  toString(value: number, precision: number, width: number, fill: string): string;
+  /** Convert a string to an integer. */
+  toInt(intString: string): number;
+  /** Convert a string to a int64_t. */
+  toInt64(intString: string): number;
+  /** Convert a string to a float. */
+  toFloat(floatString: string): number;
+  /** Convert a string to a double. */
+  toDouble(doubleString: string): number;
+  /** Convert a string to a boolean. */
+  toBool(boolString: string): boolean;
+  /** Converts any value to its equivalent hexadecimal representation. */
+  toHex(value: number): string;
+  /** Convert a string to a hexadecimal string. */
+  toHex(value: string): string;
+  /** Convert a string representing an integer in hexadecimal to a string. */
+  hexToInt(intHexString: string): number;
+  /** Convert a string representing an float in hexadecimal to a float. */
+  hexToFloat(floatHexString: string): number;
+  /** Convert a string representing an string in hexadecimal to a string. */
+  hexToString(stringHexString: string): string;
+  /** Converts any datatype value to a string of only 1s and 0s. */
+  toBinary(value: number): string;
+  /** Converts a string value to a string of only 1s and 0s. */
+  toBinary(value: string): string;
+  /** Convert a binary string to an int. */
+  binaryToInt(value: string): number;
+  /** Convert a binary string to a float. */
+  binaryToFloat(value: string): number;
+  /** Convert a binary string to ASCII characters. */
+  binaryToString(value: string): string;
+  /** Get the current version of openFrameworks as a string. */
   getVersionInfo(): string;
+  /** Get the major version number of openFrameworks. */
   getVersionMajor(): number;
+  /** Get the minor version number of openFrameworks. */
   getVersionMinor(): number;
+  /** Get the patch version number of openFrameworks. */
   getVersionPatch(): number;
-  getEnv(varName: string): string;
+  /** Get the pre-release version of openFrameworks. */
+  getVersionPreRelease(): string;
+  /** Process the string into an actionable URL */
+  sanitizeURLString(url: string, uriEncodeQuery?: boolean): string | null;
+  /** Get the target platform of the current system. */
+  getTargetPlatform(): number;
+  /** Get the value of a given environment variable. */
+  getEnv(varName: string, defaultValue?: string): string;
+  toString(): string;
+  // END generated ofUtils
+
   // BEGIN generated ofMath
   /** Get a uniform random floating point number between 0 and max. */
   random(max?: number): number;

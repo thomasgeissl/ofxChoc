@@ -20,7 +20,7 @@ def nodes(database, clang, header):
             next(it)
         elif arg not in ("-c", "-MD", "-MMD", "-fobjc-arc", entry["file"]) and not arg.startswith("-xobjective"):
             flags.append(arg)
-    cmd = [clang, *flags, "-x", "c++", "-fsyntax-only", "-Wno-pragma-once-outside-header",
+    cmd = [clang, *flags, "-x", "c++", "-fsyntax-only", "-Wno-pragma-once-outside-header", "-Wno-unneeded-internal-declaration",
            "-Xclang", "-ast-dump=json", "-Xclang", "-ast-dump-filter=of", str(header)]
     text = subprocess.check_output(cmd, cwd=entry["directory"], text=True)
     # A filtered dump is a stream of JSON objects, one per matching declaration.
