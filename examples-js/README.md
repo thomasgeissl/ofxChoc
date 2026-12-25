@@ -65,6 +65,15 @@ Define any of these functions in your JS file and they will be called automatica
 | `gotMessage(message)` | `of.sendMessage(message)` was called |
 | `exit()` | the application closes (not on hot-reload) |
 
+Compare special keys with constants, and other keys with their character:
+
+```js
+function keyPressed(key) {
+    if (key === of.KEY_UP) size += 5;
+    if (String.fromCharCode(key) === "f") of.toggleFullscreen();
+}
+```
+
 ## Available bindings (`of.*`)
 
 All bindings live on the global `of` object:

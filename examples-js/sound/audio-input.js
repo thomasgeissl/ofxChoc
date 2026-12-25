@@ -154,6 +154,7 @@ function draw() {
 }
 
 function keyPressed(key) {
-    if (key === 115) soundStream.start();  // s
-    if (key === 101) soundStream.stop();   // e
+    const char = String.fromCharCode(key);
+    if (char === "s") soundStream.start();
+    if (char === "e") soundStream.stop();
 }

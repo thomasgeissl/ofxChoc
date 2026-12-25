@@ -124,7 +124,8 @@ function draw() {
 }
 
 function keyPressed(key) {
-    if      (key === 114) bRadial = !bRadial;
-    else if (key === 100) bDebug  = !bDebug;
-    else if (key === 102) of.toggleFullscreen();
+    const char = String.fromCharCode(key);
+    if      (char === "r") bRadial = !bRadial;
+    else if (char === "d") bDebug  = !bDebug;
+    else if (char === "f") of.toggleFullscreen();
 }

@@ -58,10 +58,11 @@ function draw() {
 
 function keyPressed(key) {
     if (!sender) return;
-    if (key === 97 || key === 65) {
+    const char = String.fromCharCode(key).toLowerCase();
+    if (char === "a") {
         sender.send("/test", 1, 3.5, "hello", of.getElapsedTimef());
     }
-    if (key === 105 || key === 73) {
+    if (char === "i") {
         var size = sender.sendBlobFromFile("/image", logoPath);
         if (size > 0) {
             img.load(logoPath);

@@ -18,7 +18,8 @@ function mousePressed(x, y) {
 }
 
 function keyPressed(key) {
-    if (key === 99 || key === 67) setPoints([]);
-    if (key === 43 || key === 61) setRadius(r => r + 2);
-    if (key === 45) setRadius(r => Math.max(2, r - 2));
+    const char = String.fromCharCode(key).toLowerCase();
+    if (char === "c") setPoints([]);
+    if (char === "+" || char === "=") setRadius(r => r + 2);
+    if (char === "-") setRadius(r => Math.max(2, r - 2));
 }

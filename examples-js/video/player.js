@@ -18,9 +18,6 @@
 //   ./bin/ofJsRuntime.app/Contents/MacOS/ofJsRuntime \
 //     -f ../examples-js/video/player.js
 
-var OF_KEY_LEFT  = 57356;
-var OF_KEY_RIGHT = 57358;
-
 var moviePath = __dirname + "/../../../../examples/video/videoPlayerExample/bin/data/movies/fingers.mp4";
 
 var movie        = new of.VideoPlayer();
@@ -98,14 +95,15 @@ function draw() {
 }
 
 function keyPressed(key) {
-    if (key === 102) {  // 'f'
+    const char = String.fromCharCode(key);
+    if (char === "f") {
         frameByframe = !frameByframe;
         movie.pause(frameByframe);
-    } else if (key === OF_KEY_LEFT) {
+    } else if (key === of.KEY_LEFT) {
         movie.previousFrame();
-    } else if (key === OF_KEY_RIGHT) {
+    } else if (key === of.KEY_RIGHT) {
         movie.nextFrame();
-    } else if (key === 48) {  // '0'
+    } else if (char === "0") {
         movie.firstFrame();
     }
 }

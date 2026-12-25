@@ -215,6 +215,7 @@ function draw() {
 }
 
 function keyPressed(key) {
-    if (key === 119 || key === 87) wireframe = !wireframe;  // w / W
-    if (key === 102 || key === 70) of.toggleFullscreen();   // f / F
+    const char = String.fromCharCode(key).toLowerCase();
+    if (char === "w") wireframe = !wireframe;
+    if (char === "f") of.toggleFullscreen();
 }

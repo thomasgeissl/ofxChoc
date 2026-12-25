@@ -40,16 +40,21 @@ function setup() {
     console.log("FBOs allocated: " + rgbaFbo.getWidth() + "x" + rgbaFbo.getHeight());
 }
 
+// Test whether the key for a character is held down
+function isDown(char) {
+    return of.getKeyPressed(char.charCodeAt(0));
+}
+
 // Draw trails, rotating box, and mouse circle into the current FBO
 function drawFboContent() {
     // Key-controlled fade speed
     fadeAmnt = 40;
-    if (of.getKeyPressed(49)) fadeAmnt = 1;       // '1'
-    else if (of.getKeyPressed(50)) fadeAmnt = 5;  // '2'
-    else if (of.getKeyPressed(51)) fadeAmnt = 15; // '3'
+    if (isDown("1")) fadeAmnt = 1;
+    else if (isDown("2")) fadeAmnt = 5;
+    else if (isDown("3")) fadeAmnt = 15;
 
     // Clear with c key
-    if (of.getKeyPressed(99)) {                   // 'c'
+    if (isDown("c")) {
         of.clear(255, 255, 255, 0);
         return;
     }
