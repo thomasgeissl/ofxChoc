@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer` or `--module soundStream`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream` or `--module serial`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -639,6 +639,39 @@ because they do nothing on macOS.
 Run `ofJsRuntime -f ofJsRuntime/tests/sound.js` and look for `SOUND PASS`. The test logs the
 errors of its failed loads and setups. It does not open a microphone, so test input with
 `examples-js/sound/audio-input.js`.
+
+## Serial port
+
+The `serial` module generates `of.Serial`. It replaces the handwritten wrapper in `serial.h`.
+
+```js
+const serial = new of.Serial();
+serial.setup("cu.usbmodem1101", 115200); // name, path or index in getDeviceList()
+
+function update() {
+    let line;
+    while ((line = serial.readLine()) !== null) console.log(line);
+}
+```
+
+`readLine()` returns null until a complete line has arrived, or until 65536 bytes have. It
+removes `\n` or `\r\n`. `readBytes()` returns a `Uint8Array`. `readString()` replaces bytes
+that are not UTF-8, and can split a character that has not arrived completely, so prefer the
+other two for text beyond ASCII. `readByte()` returns `of.SERIAL_NO_DATA` or
+`of.SERIAL_ERROR` if there is no byte. `writeByte()` returns whether it succeeded, as in C++,
+so it no longer supports chaining. `listDevices()` returns the devices, as before.
+
+`serialAccess.h` works around native problems. `setup()` closes an earlier connection instead
+of leaking it, and rejects files that are not serial ports. On macOS it also turns off echo and
+line editing, which virtual ports can have.
+
+A baud rate that the native class does not know becomes 9600 with an error in the log, except
+on Windows. Writing waits up to ten seconds if the device does not accept data, and `drain()`
+waits without a limit.
+
+Run `python3 ofJsRuntime/tests/serial_port.py /path/to/ofJsRuntime` and look for `SERIAL PASS`.
+It connects `ofJsRuntime/tests/serial.js` to a virtual port, so it needs macOS or Linux but no
+device. Without the Python script, the JavaScript test only checks functions of closed ports.
 
 ## Object ownership
 

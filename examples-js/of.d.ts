@@ -862,19 +862,50 @@ interface OfEasyCamConstructor {
 }
   // END generated ofEasyCam
 
+  // BEGIN generated ofSerial
 interface OfSerial {
-  setup(portOrName: string | number, baud?: number): boolean;
-  close(): this;
+  /** Returns a vector of ofSerialDeviceInfo instances with the */
+  getDeviceList(): OfSerialDevice[];
+  /** Attempts to setup the first available device at a baud rate of 9600. */
+  setup(): boolean;
+  /** Opens the serial port, with the given name and baud rate. */
+  setup(portName: string, baudrate: number): boolean;
+  /** Opens the serial port based on the order in which is listed and */
+  setup(deviceNumber: number, baudrate: number): boolean;
   isInitialized(): boolean;
+  /** Closes the connection to the serial device. */
+  close(): this;
+  /** The available method is useful when you want to know how many bytes */
   available(): number;
+  /** Reads and returns a single byte from the requested device. */
   readByte(): number;
-  writeByte(b: number): this;
-  readString(max?: number): string;
-  writeString(s: string): this;
-  flush(): this;
-  listDevices(): OfSerialDevice[];
+  /** Writes a single byte to the connected serial device. */
+  writeByte(singleByte: number): boolean;
+  /** Clears data from one or both of the serial buffers. */
+  flush(flushIn?: boolean, flushOut?: boolean): this;
+  /** Drain is only available on OSX and Linux and is very similar to */
+  drain(): this;
+  /** Release the native object now instead of when it becomes unreachable. */
   destroy(): void;
+  /** The default baud rate is 9600. */
+  setup(port: string | number): boolean;
+  /** Same as getDeviceList(). */
+  listDevices(): OfSerialDevice[];
+  /** Read the available bytes, up to length. Empty if there are none. */
+  readBytes(length?: number): Uint8Array;
+  /** Read the available bytes as UTF-8, up to length. The default is 256. */
+  readString(length?: number): string;
+  /** Read a line without its line ending, or null if no complete line has arrived. */
+  readLine(): string | null;
+  /** Returns the number of written bytes or of.SERIAL_ERROR. */
+  writeBytes(data: Uint8Array | Uint8ClampedArray | readonly number[]): number;
+  /** Write text as UTF-8. */
+  writeString(text: string): this;
 }
+interface OfSerialConstructor {
+  new(): OfSerial;
+}
+  // END generated ofSerial
 
 interface OfVec2 {
   x: number; y: number;
@@ -2756,7 +2787,9 @@ interface OfNamespace {
   Node: OfNodeConstructor;
   Camera: OfCameraConstructor;
   EasyCam: OfEasyCamConstructor;
-  Serial: new () => OfSerial;
+  Serial: OfSerialConstructor;
+  readonly SERIAL_NO_DATA: -2;
+  readonly SERIAL_ERROR: -1;
   Vec2: OfVec2Constructor;
   Vec3: OfVec3Constructor;
   Color: OfColorConstructor;

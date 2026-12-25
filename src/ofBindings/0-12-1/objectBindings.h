@@ -1,7 +1,6 @@
 #pragma once
 #include "ofMain.h"
 #include "registry.h"
-#include "serial.h"
 #include "mathBindings.h"
 #include "generatedColor.h"
 #include "generatedPolyline.h"
@@ -23,6 +22,7 @@
 #include "generatedVideoGrabber.h"
 #include "generatedSoundPlayer.h"
 #include "generatedSoundStream.h"
+#include "generatedSerial.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -42,7 +42,7 @@ struct Registry {
     ObjectStore<ofxChocSound::Stream> soundStreams;
     ObjectStore<ofxChocFonts::Font> fonts;
     ofxChocNodes::Store             nodes;
-    ObjectStore<ofSerial>           serials;
+    ObjectStore<ofxChocSerial::Port> serials;
     ObjectStore<ofPolyline>         polylines;
     ObjectStore<ofPath>             paths;
     ObjectStore<ofPixels>           pixels;
@@ -72,6 +72,7 @@ struct Registry {
         else if (kind == "videograbber") videoGrabbers.remove(id);
         else if (kind == "soundplayer") soundPlayers.remove(id);
         else if (kind == "soundstream") soundStreams.remove(id);
+        else if (kind == "serial") serials.remove(id);
         else if (kind == "texture") textures.remove(id);
     }
 
@@ -115,7 +116,6 @@ struct Registry {
 
 inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
 {
-    registerOfSerialBindings (ctx, reg.serials);
     registerOfMathBindings   (ctx);
     ofxChocGenerated::registerColor(ctx);
     ofxChocGenerated::polyline::bind(ctx, reg.polylines);
@@ -135,6 +135,7 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::videograbber::bind(ctx, reg.videoGrabbers, reg.pixels);
     ofxChocGenerated::soundplayer::bind(ctx, reg.soundPlayers);
     ofxChocGenerated::soundstream::bind(ctx, reg.soundStreams);
+    ofxChocGenerated::serial::bind(ctx, reg.serials);
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);
