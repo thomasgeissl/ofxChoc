@@ -14,6 +14,8 @@ namespace ofxChocTimers {
 struct Timers {
     std::function<void(int id)> fire;
 
+    double elapsed() const { return now() - start; }
+
     /// Times are in milliseconds. A negative interval means that the timer runs once.
     int add(double delay, double interval) {
         if (!listener) listener.emplace(ofEvents().update.newListener([this](ofEventArgs&) { update(); }));
@@ -28,6 +30,7 @@ private:
     std::map<int, Timer> timers;
     std::optional<ofEventListener> listener;
     int last = 0;
+    const double start = now();
 
     // Continues if the sketch resets or fixes the time of openFrameworks.
     static double now() {
@@ -65,6 +68,9 @@ inline void bind(choc::javascript::Context& ctx, Timers& timers) {
         timers.remove(fromJS<int>(v[0]));
         return {};
     });
+    ctx.registerFunction("_ofTimers_elapsed", [&timers](choc::javascript::ArgumentList) -> choc::value::Value {
+        return toJS(timers.elapsed());
+    });
     ctx.run(R"timers((() => {
 const callbacks = new Map();
 const time = (name, ms) => {
@@ -90,6 +96,12 @@ globalThis.setTimeout = (callback, ms, ...args) => start("setTimeout", false, ca
 globalThis.setInterval = (callback, ms, ...args) => start("setInterval", true, callback, ms, args);
 globalThis.clearTimeout = stop;
 globalThis.clearInterval = stop;
+// Used by many packages
+globalThis.performance = { now: () => _ofTimers_elapsed() };
+globalThis.queueMicrotask = callback => {
+    if (typeof callback !== "function") throw new TypeError("Invalid arguments for queueMicrotask");
+    Promise.resolve().then(() => callback());
+};
 of.sleep = ms => {
     const delay = time("of.sleep", ms);
     return new Promise(resolve => { start("of.sleep", false, () => resolve(), delay); });

@@ -81,6 +81,7 @@ cd ofJsRuntime
 make -j8 && ./bin/ofJsRuntime -f ../examples-js/follow-mouse.js --watch
 ```
 Pass `--watch` to hot-reload the script on every save, also of files that it imports.
+Scripts can import packages from web addresses, see `examples-js/web-import.js`. Pass `--reload` to download them again.
 
 ### Plans: TypeScript
 

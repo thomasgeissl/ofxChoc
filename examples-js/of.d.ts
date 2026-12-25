@@ -4072,6 +4072,8 @@ declare function exit(): void;
 interface ImportMeta {
   readonly filename: string;
   readonly dirname: string;
+  /** Only in modules from the web */
+  readonly url?: string;
 }
 
 /** Call a function once, in the first frame after this time. */
@@ -4080,6 +4082,8 @@ declare function setTimeout<A extends any[]>(callback: (...args: A) => void, mil
 declare function setInterval<A extends any[]>(callback: (...args: A) => void, milliseconds?: number, ...args: A): number;
 declare function clearTimeout(id: number | undefined): void;
 declare function clearInterval(id: number | undefined): void;
+/** Call a function after the current one has ended, before the next frame. */
+declare function queueMicrotask(callback: () => void): void;
 
 /** JSON-compatible sketch data retained across saves in watch mode. */
 declare const hotState: Record<string, any>;

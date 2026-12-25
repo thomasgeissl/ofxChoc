@@ -51,6 +51,16 @@ import { Particle } from "./particle.js";
 Paths are relative to the file and start with `./` or `../`. With `--watch`, saving any of the files
 reloads the sketch. Callbacks such as `draw()` belong in the main file. See [modules/sketch.js](modules/sketch.js).
 
+### Packages from the web
+
+```js
+import Matter from "https://esm.sh/matter-js@0.20.0";
+```
+
+The first start downloads the package, later ones work without internet. `--reload` downloads it again.
+Packages can access your files and the network like your own code, so import only what you trust, and
+include the version. Packages for browsers or Node do not work. See [web-import.js](web-import.js).
+
 ## Available callbacks
 
 Define any of these functions in your JS file and they will be called automatically:
@@ -323,5 +333,6 @@ Press **I** in the sender to transmit the logo as an OSC blob on `/image`. Mouse
 | `3d/lights.js` | Two moving lights on Phong and PBR materials; `1`, `2` toggle the lights |
 | `3d/shadows.js` | Spotlight with shadows, and a panorama that lights and reflects in metal; `s`, `t`, `e`, `b` change the settings |
 | `modules/sketch.js` | Particles in three files with `import` |
+| `web-import.js` | Falling shapes with the physics package matter-js from the web; click to add shapes |
 | `chocons/oscSender.js` | Port of oscSenderExample — sends mouse position, button events, and image blobs to localhost:12345 (requires chocon; see **Chocons** above) |
 | `chocons/oscReceiver.js` | Port of oscReceiveExample — listens on port 12345, displays remote mouse and received image blobs |

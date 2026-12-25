@@ -1110,6 +1110,8 @@ Times are in milliseconds. Timers run in the main thread before `update()`, in t
 after their time. An interval runs at most once per frame, and skips what a slow frame has missed.
 Timers use real time, also after `of.resetElapsedTimeCounter()`. A hot reload stops all timers.
 
+Packages also find `performance.now()` and `queueMicrotask()`.
+
 Run `ofJsRuntime -f ofJsRuntime/tests/timers.js` and look for `TIMERS PASS`. The test logs one
 expected error.
 
@@ -1122,7 +1124,8 @@ import { Particle } from "./particle.js";
 const { extra } = await import("./extra.js"); // in an async function
 ```
 
-Paths start with `./`, `../` or `/`, and `.js` may be left out. Packages from npm are not found.
+Paths start with `./`, `../` or `/`, and `.js` may be left out. Packages in
+`node_modules` are not found, see the next section for packages from the web.
 Files run in the order of the imports, and each only once. `import.meta.filename` and
 `import.meta.dirname` contain the place of a file. `__dirname` is the folder of the sketch.
 
@@ -1136,6 +1139,34 @@ whether one of them has changed, and also notices missing files that appear.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/modules.js` and look for `MODULES PASS`, and
 `python3 ofJsRuntime/tests/module_reload.py /path/to/ofJsRuntime` for `MODULE RELOAD PASS`.
+
+### Modules from the web
+
+Imports can be web addresses, which also gives access to many npm packages:
+
+```js
+import { createNoise2D } from "https://esm.sh/simplex-noise@4.0.3";
+```
+
+`webModules.h` downloads each module once, together with everything it imports, and keeps it for
+later starts without internet. The files are in `~/Library/Caches/ofxChoc/modules` on macOS,
+`%LOCALAPPDATA%\ofxChoc\modules` on Windows and `~/.cache/ofxChoc/modules` on Linux, or in the
+folder in the environment variable `OFXCHOC_MODULES`. `ofJsRuntime --reload` downloads the modules
+of a sketch again, and `JsRuntime::reloadWebModules()` does so in other apps. A module that does
+not compile is not kept.
+
+Downloaded code has the same rights as the sketch: it can read and write files and use the network.
+Import only packages that you trust, with their full version. Addresses have to start with `https://`,
+except on `localhost`.
+
+- The sketch stands still during downloads. A server that does not answer stops it for 30 seconds.
+- The bundled QuickJS needs ES2020 code and has no `BigInt`, WebAssembly or browser and Node
+  functions. Packages that use them do not work. For esm.sh the runtime adds `target=es2020`.
+- Redirects are followed, but relative imports in the module then start from the old address. Use
+  the final address on servers that redirect, such as unpkg.com.
+- `import.meta.url` contains the address of a module.
+
+Run `python3 ofJsRuntime/tests/web_modules.py /path/to/ofJsRuntime` and look for `WEB MODULES PASS`.
 
 ## Object ownership
 

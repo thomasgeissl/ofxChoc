@@ -1,4 +1,5 @@
 #pragma once
+#include "webModules.h"
 #include <cctype>
 #include <chrono>
 #include <filesystem>
@@ -22,19 +23,27 @@ public:
     static std::string nameOf(const fs::path& path) { return fs::weakly_canonical(path).generic_string(); }
 
     std::string main; // the name of the sketch
+    Web web;
 
     std::optional<std::string> read(const std::string& name) {
+        if (Address::isAddress(name)) return web.read(name);
         watch(name); // before reading, to notice changes meanwhile
         std::ifstream stream(name, std::ios::binary);
         if (!stream || !fs::is_regular_file(name)) return {};
         return std::string(std::istreambuf_iterator<char>(stream), {});
     }
 
+    /// Call this if a module from read() is valid.
+    void accept(const std::string& name, const std::string& source) {
+        if (Address::isAddress(name)) web.keep(name, source);
+    }
+
     /// Finds the module that a file imports.
     std::string resolve(const std::string& importer, const std::string& name) {
+        if (Address::isAddress(name) || Address::isAddress(importer)) return Web::resolve(importer, name);
         const fs::path path(name);
         if (name.rfind("./", 0) != 0 && name.rfind("../", 0) != 0 && !path.is_absolute())
-            throw std::runtime_error("Cannot find module '" + name + "', use a path such as './" + name + "'");
+            throw std::runtime_error("Cannot find module '" + name + "', use a path such as './" + name + "' or an address such as 'https://esm.sh/" + name + "'");
         const auto file = path.is_absolute() ? path : fs::path(importer.empty() ? main : importer).parent_path() / path;
         auto withExtension = file;
         withExtension += ".js";
@@ -46,7 +55,10 @@ public:
         throw std::runtime_error("Cannot find module '" + name + "', imported by " + (importer.empty() ? main : importer));
     }
 
-    void clear() { stamps.clear(); }
+    void clear() {
+        stamps.clear();
+        web.clear();
+    }
 
     /// Call this in each frame. Deleted files count when they are back, because some editors replace files.
     bool changed() {

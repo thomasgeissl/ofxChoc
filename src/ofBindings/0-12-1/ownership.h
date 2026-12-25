@@ -138,9 +138,14 @@ private:
         auto code = js::JS_Eval(context, source.c_str(), source.size(), name.c_str(), JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
         if (js::JS_IsException(code)) return code;
         auto meta = js::JS_GetImportMeta(context, static_cast<js::JSModuleDef*>(JS_VALUE_GET_PTR(code)));
-        const auto folder = std::filesystem::path(name).parent_path().generic_string();
-        js::JS_SetPropertyStr(context, meta, "filename", js::JS_NewStringLen(context, name.data(), name.size()));
-        js::JS_SetPropertyStr(context, meta, "dirname", js::JS_NewStringLen(context, folder.data(), folder.size()));
+        const auto set = [&](const char* key, const std::string& value) {
+            js::JS_SetPropertyStr(context, meta, key, js::JS_NewStringLen(context, value.data(), value.size()));
+        };
+        if (ofxChocModules::Address::isAddress(name)) set("url", name);
+        else {
+            set("filename", name);
+            set("dirname", std::filesystem::path(name).parent_path().generic_string());
+        }
         js::JS_FreeValue(context, meta);
         return code;
     }
@@ -162,6 +167,7 @@ private:
             if (!source) throw std::runtime_error(std::string("Cannot read module ") + name);
             auto code = self.compileModule(name, *source);
             if (js::JS_IsException(code)) return nullptr;
+            self.files.accept(name, *source);
             auto* module = static_cast<js::JSModuleDef*>(JS_VALUE_GET_PTR(code));
             js::JS_FreeValue(ctx, code); // the context keeps it
             return module;

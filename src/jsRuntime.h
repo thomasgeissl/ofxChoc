@@ -253,6 +253,9 @@ namespace ofxChoc
         /// Whether the sketch or a file that it imports was saved since evaluateFile(). Call this in each frame.
         bool filesChanged() { return _files.changed(); }
 
+        /// Downloads modules from the web again instead of using those from earlier. Call this before evaluateFile().
+        void reloadWebModules() { _files.web.reload = true; }
+
         void update()
         {
             if (_newInput) {
