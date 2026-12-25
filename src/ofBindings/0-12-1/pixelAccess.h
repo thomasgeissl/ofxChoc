@@ -2,6 +2,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
+#include "generatedPixels.h"
 #include <stdexcept>
 
 // Copies pixels between of.Pixels and the handwritten classes.
@@ -20,21 +21,8 @@ inline choc::value::Value share(ObjectStore<ofPixels>& store, const ofPixels& pi
     return toJS(store.add(std::make_shared<ofPixels>(pixels)));
 }
 
-inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store, ObjectStore<ofImage>& images,
-                 ObjectStore<ofFbo>& fbos, ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers) {
-    ctx.registerFunction("_ofxChoc_image_getPixels", [&store, &images](choc::javascript::ArgumentList v) -> choc::value::Value {
-        return share(store, std::as_const(find(images, v[0])).getPixels());
-    });
-    ctx.registerFunction("_ofxChoc_image_setFromPixels", [&store, &images](choc::javascript::ArgumentList v) -> choc::value::Value {
-        auto& image = find(images, v[0]);
-        ofPixels pixels = find(store, v[1]);
-        if (!pixels.isAllocated()) throw std::runtime_error("Pixels are not allocated");
-        // Images support only gray, RGB and RGBA.
-        if (pixels.getPixelFormat() == OF_PIXELS_BGR || pixels.getPixelFormat() == OF_PIXELS_BGRA) pixels.swapRgb();
-        if (pixels.getPixelFormat() == OF_PIXELS_GRAY_ALPHA) ofxChocGenerated::pixels::setNumChannels(pixels, 4);
-        image.setFromPixels(pixels);
-        return {};
-    });
+inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store, ObjectStore<ofFbo>& fbos,
+                 ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers) {
     ctx.registerFunction("_ofxChoc_fbo_readToPixels", [&store, &fbos](choc::javascript::ArgumentList v) -> choc::value::Value {
         auto& fbo = find(fbos, v[0]);
         auto& pixels = find(store, v[1]);
@@ -51,12 +39,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store, O
         return share(store, find(grabbers, v[0]).getPixels());
     });
     ctx.run(R"(
-Image.prototype.getPixels = function() { return _ofPixels_wrap(_ofxChoc_image_getPixels(this._id)); };
-Image.prototype.setFromPixels = function(pixels) {
-    if (!(pixels instanceof Pixels)) throw new TypeError("Image.setFromPixels needs of.Pixels");
-    _ofxChoc_image_setFromPixels(this._id, _ofPixels_id(pixels));
-    return this;
-};
 Fbo.prototype.readToPixels = function(pixels = new Pixels()) {
     if (!(pixels instanceof Pixels)) throw new TypeError("Fbo.readToPixels needs of.Pixels");
     _ofxChoc_fbo_readToPixels(this._id, _ofPixels_id(pixels));

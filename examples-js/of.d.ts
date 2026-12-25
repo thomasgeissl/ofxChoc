@@ -27,29 +27,6 @@ interface OfFbo {
   destroy(): void;
 }
 
-interface OfImage {
-  load(path: string): boolean;
-  /** Load image bytes from a base64-encoded string (e.g. OSC blob payloads). */
-  loadFromBase64(base64: string): boolean;
-  save(path: string): this;
-  allocate(w: number, h: number): this;
-  draw(x: number, y: number, w?: number, h?: number): this;
-  resize(w: number, h: number): this;
-  grabScreen(x: number, y: number, w: number, h: number): this;
-  update(): this;
-  getWidth(): number;
-  getHeight(): number;
-  getColor(x: number, y: number): OfPixelColorAlpha;
-  /** Get a copy of the pixels. */
-  getPixels(): OfPixels;
-  /** Copy pixels to the image and upload its texture. */
-  setFromPixels(pixels: OfPixels): this;
-  setColor(x: number, y: number, r: number, g: number, b: number, a?: number): this;
-  isAllocated(): boolean;
-  mirror(vertical: boolean, horizontal: boolean): this;
-  destroy(): void;
-}
-
 interface OfShader {
   /** load(basePath) or load(vertPath, fragPath, geomPath?) */
   load(a: string, b?: string, geom?: string): boolean;
@@ -858,6 +835,115 @@ interface OfPixelsConstructor {
   bytesFromPixelFormat(w: number, h: number, format: OfPixelFormat): number;
 }
   // END generated ofPixels
+
+interface OfImageLoadSettings {
+  /** Decode JPEG files more precisely, but slower. */
+  accurate?: boolean;
+  /** Apply the orientation stored in JPEG files. */
+  exifRotate?: boolean;
+  /** Load JPEG files as grayscale. */
+  grayscale?: boolean;
+}
+
+  // BEGIN generated ofImage
+interface OfImage {
+  allocate(w: number, h: number, type: 0 | 1 | 2): this;
+  /** Whether the image has been allocated either by a call to */
+  isAllocated(): boolean;
+  /** This clears the texture and pixels contained within the ofImage. */
+  clear(): this;
+  /** Loads an image given by fileName. */
+  load(fileName: string, settings?: OfImageLoadSettings): boolean;
+  /** Draw the image at it's normal size. */
+  draw(x: number, y: number): this;
+  /** Draw the texture at it's normal size with depth. */
+  draw(x: number, y: number, z: number): this;
+  draw(pos: { x: number; y: number; z?: number }): this;
+  /** Draw the image at a given size. */
+  draw(x: number, y: number, w: number, h: number): this;
+  /** Draw the image at a given size with depth. */
+  draw(x: number, y: number, z: number, w: number, h: number): this;
+  draw(pos: { x: number; y: number; z?: number }, w: number, h: number): this;
+  /** Draws a subsection of the image. */
+  drawSubsection(x: number, y: number, w: number, h: number, sx: number, sy: number): this;
+  /** Draws a subsection of the image. */
+  drawSubsection(x: number, y: number, z: number, w: number, h: number, sx: number, sy: number): this;
+  /** Draws a subsection of the image. */
+  drawSubsection(x: number, y: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number): this;
+  /** Draws a subsection of the image. */
+  drawSubsection(x: number, y: number, z: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number): this;
+  /** Call to ensure that changes to pixels are reflected in the ofTexture of the image. */
+  update(): this;
+  /** Turns on or off the allocation and use of a texture. */
+  setUseTexture(bUse: boolean): this;
+  /** Returns whether the ofImage has a texture or not. */
+  isUsingTexture(): boolean;
+  /** Binds the oftexture instance that the ofImage contains so that */
+  bind(textureLocation?: number): this;
+  /** Unbinds the ofTexture instance that the ofImage contains. */
+  unbind(textureLocation?: number): this;
+  getPixels(): OfPixels;
+  /** This returns the ofColor representing the pixels at the x and y */
+  getColor(x: number, y: number): OfColor;
+  /** This returns the ofColor representing the pixels at the index */
+  getColor(index: number): OfColor;
+  /** Get height of image as a float. */
+  getHeight(): number;
+  /** Get width of image as a float. */
+  getWidth(): number;
+  /** Sets the pixel at the x,y position passed in. */
+  setColor(x: number, y: number, color: { r: number; g: number; b: number; a?: number }): this;
+  /** Sets the pixel at the given pixel buffer index */
+  setColor(index: number, color: { r: number; g: number; b: number; a?: number }): this;
+  /** Sets all pixels to a color. */
+  setColor(color: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the pixels of the image from an ofPixels instance. */
+  setFromPixels(pixels: OfPixels): this;
+  /** Grabs pixels from the opengl window specified by the region */
+  grabScreen(x: number, y: number, w: number, h: number): this;
+  /** Set type of image to one of the following: OF_IMAGE_GRAYSCALE, */
+  setImageType(type: 0 | 1 | 2): this;
+  getImageType(): 0 | 1 | 2 | 3;
+  /** Resizes the image to a new size (w, h); Can be used to scale up */
+  resize(newWidth: number, newHeight: number): this;
+  /** This crops the image to the w,h passed in from the x,y position. */
+  crop(x: number, y: number, w: number, h: number): this;
+  /** Replaces region in caller image specified by w,h,x,y with pixels from otherImage. */
+  cropFrom(otherImage: OfImage, x: number, y: number, w: number, h: number): this;
+  /** Rotates the image by a multiple of 90 degrees. */
+  rotate90(clockwiseTurns: number): this;
+  /** This reflects the pixels of the image across the vertical and/or horizontal axis. */
+  mirror(vertical: boolean, horizontal: boolean): this;
+  /** Change the drawing anchor from top-left corner to a position */
+  setAnchorPercent(xPct: number, yPct: number): this;
+  /** Changes drawing position from top-left corner to position specified by x,y. */
+  setAnchorPoint(x: number, y: number): this;
+  /** Removes anchor positioning. */
+  resetAnchor(): this;
+  /** Saves the image to the file path in fileName with the image */
+  save(fileName: string, compressionLevel?: 0 | 1 | 2 | 3 | 4): boolean;
+  clone(): OfImage;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** Load an encoded image, such as the bytes of a PNG file. */
+  load(data: Uint8Array | Uint8ClampedArray | ArrayBuffer, settings?: OfImageLoadSettings): boolean;
+  /** Load image bytes from a base64-encoded string (e.g. OSC blob payloads). */
+  loadFromBase64(base64: string): boolean;
+  /** Encode as PNG or another of.IMAGE_FORMAT_*. Returns null if the format cannot store the image. */
+  saveToBytes(format?: number, quality?: 0 | 1 | 2 | 3 | 4): Uint8Array | null;
+  /** Allocate an RGBA image. */
+  allocate(w: number, h: number): this;
+  /** Capture the whole window. */
+  grabScreen(): this;
+  draw(rect: { x: number; y: number; width: number; height: number }): this;
+  setColor(x: number, y: number, r: number, g: number, b: number, a?: number): this;
+}
+interface OfImageConstructor {
+  new(): OfImage;
+  new(pix: OfPixels): OfImage;
+  new(fileName: string, settings?: OfImageLoadSettings): OfImage;
+}
+  // END generated ofImage
 
   // BEGIN generated ofPath
 interface OfPath {
@@ -1706,7 +1792,56 @@ interface OfNamespace {
 
   // --- Classes ---
   Fbo: new () => OfFbo;
-  Image: new () => OfImage;
+  Image: OfImageConstructor;
+  readonly IMAGE_GRAYSCALE: 0;
+  readonly IMAGE_COLOR: 1;
+  readonly IMAGE_COLOR_ALPHA: 2;
+  readonly IMAGE_UNDEFINED: 3;
+  readonly IMAGE_QUALITY_BEST: 0;
+  readonly IMAGE_QUALITY_HIGH: 1;
+  readonly IMAGE_QUALITY_MEDIUM: 2;
+  readonly IMAGE_QUALITY_LOW: 3;
+  readonly IMAGE_QUALITY_WORST: 4;
+  readonly IMAGE_FORMAT_BMP: 0;
+  readonly IMAGE_FORMAT_ICO: 1;
+  readonly IMAGE_FORMAT_JPEG: 2;
+  readonly IMAGE_FORMAT_JNG: 3;
+  readonly IMAGE_FORMAT_KOALA: 4;
+  readonly IMAGE_FORMAT_LBM: 5;
+  readonly IMAGE_FORMAT_MNG: 6;
+  readonly IMAGE_FORMAT_PBM: 7;
+  readonly IMAGE_FORMAT_PBMRAW: 8;
+  readonly IMAGE_FORMAT_PCD: 9;
+  readonly IMAGE_FORMAT_PCX: 10;
+  readonly IMAGE_FORMAT_PGM: 11;
+  readonly IMAGE_FORMAT_PGMRAW: 12;
+  readonly IMAGE_FORMAT_PNG: 13;
+  readonly IMAGE_FORMAT_PPM: 14;
+  readonly IMAGE_FORMAT_PPMRAW: 15;
+  readonly IMAGE_FORMAT_RAS: 16;
+  readonly IMAGE_FORMAT_TARGA: 17;
+  readonly IMAGE_FORMAT_TIFF: 18;
+  readonly IMAGE_FORMAT_WBMP: 19;
+  readonly IMAGE_FORMAT_PSD: 20;
+  readonly IMAGE_FORMAT_CUT: 21;
+  readonly IMAGE_FORMAT_XBM: 22;
+  readonly IMAGE_FORMAT_XPM: 23;
+  readonly IMAGE_FORMAT_DDS: 24;
+  readonly IMAGE_FORMAT_GIF: 25;
+  readonly IMAGE_FORMAT_HDR: 26;
+  readonly IMAGE_FORMAT_FAXG3: 27;
+  readonly IMAGE_FORMAT_SGI: 28;
+  readonly IMAGE_FORMAT_EXR: 29;
+  readonly IMAGE_FORMAT_J2K: 30;
+  readonly IMAGE_FORMAT_JP2: 31;
+  readonly IMAGE_FORMAT_PFM: 32;
+  readonly IMAGE_FORMAT_PICT: 33;
+  readonly IMAGE_FORMAT_RAW: 34;
+  readonly IMAGE_FORMAT_IFF: 5;
+  /** Load an image file into pixels, without a texture. */
+  loadImage(pixels: OfPixels, path: string, settings?: OfImageLoadSettings): boolean;
+  /** Save pixels to an image file. The extension selects the format. */
+  saveImage(pixels: OfPixels, path: string, quality?: 0 | 1 | 2 | 3 | 4): boolean;
   Shader: new () => OfShader;
   Mesh: OfMeshConstructor;
   VideoPlayer: new () => OfVideoPlayer;

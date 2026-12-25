@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path` or `--module pixels`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels` or `--module image`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -279,7 +279,7 @@ image.setFromPixels(pixels.setData(data));
 whole images, because each `getColor()` or `setColor()` is a native call.
 `Image`, `VideoPlayer` and `VideoGrabber` have `getPixels()`, which also returns
 a copy. `Fbo.readToPixels(pixels)` fills the given or new pixels and returns
-them. These methods are written by hand in `pixelAccess.h`.
+them. The FBO and video methods are written by hand in `pixelAccess.h`.
 
 A number passed to `allocate()` is a channel count. Formats are the strings
 `gray`, `gray_alpha`, `rgb`, `bgr`, `rgba` and `bgra`, also available as constants
@@ -294,6 +294,45 @@ and can differ from C++ by one source pixel. New memory is set to zero. As in
 C++, reducing to one channel keeps only red.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/pixels.js` and look for `PIXELS PASS`.
+
+## Image
+
+The `image` module reads the `ofImage_` class template and generates `of.Image`
+for 8-bit channels. It replaces the handwritten wrapper.
+
+```js
+const photo = new of.Image("photo.jpg");
+photo.resize(400, 300).setImageType(of.IMAGE_GRAYSCALE);
+photo.save("small.jpg", of.IMAGE_QUALITY_HIGH);
+const png = photo.saveToBytes(); // Uint8Array
+const copy = new of.Image();
+copy.load(png);
+
+function draw() {
+    photo.draw(20, 20);
+    photo.drawSubsection(440, 20, 100, 100, 50, 50);
+}
+```
+
+Paths are relative to the data folder. Loading returns false on failure and leaves
+an empty image. The load settings `accurate`, `exifRotate` and `grayscale` apply
+only to JPEG files. `of.loadImage(pixels, path)` and `of.saveImage(pixels, path)`
+work without a texture. `save()` returns whether it succeeded.
+
+Call `update()` after `setColor()` to change what is drawn, as in C++. Other edits
+update the texture themselves. The runtime's earlier forms still work:
+`allocate(w, h)` creates an RGBA image and `setColor(x, y, r, g, b, a)` takes
+separate channels. Fractional pixel positions and sizes are truncated. Positions
+outside the image throw.
+
+The module works around native problems. New memory is set to zero. Grayscale
+conversion uses the correct red and blue weights, and rotating a screen capture
+keeps its colors. `grabScreen()` with an odd width no longer comes back empty
+after reading a texture or FBO. Textures, float and 16-bit images are not
+exposed. `setCompression()` is omitted because openFrameworks never applies it.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/image.js` and look for `IMAGE PASS`. The
+test logs the errors of its failed loads.
 
 ## Object ownership
 

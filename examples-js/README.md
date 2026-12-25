@@ -91,7 +91,7 @@ All bindings live on the global `of` object:
 
 **Objects (classes)**
 - `new of.Fbo()` — `.allocate(w,h,fmt)`, `.begin()`, `.end()`, `.draw(x,y)`
-- `new of.Image()` — `.load(path)`, `.loadFromBase64(base64)`, `.save(path)`, `.draw(x,y,w,h)`, `.isAllocated()`
+- `new of.Image()` or `new of.Image(path)` — `.load(path)`, `.load(bytes)`, `.loadFromBase64(base64)`, `.save(path)`, `.saveToBytes()`, `.draw(x,y,w,h)`, `.resize(w,h)`, `.crop(x,y,w,h)`, `.getColor(x,y)`, `.isAllocated()`
 - `new of.Shader()` — `.load(vert,frag)`, `.begin()`, `.end()`, `.setUniform1f(name,v)`, etc.
 - `new of.Mesh(mode, vertices)` — `.addVertex(x,y,z)`, `.addTexCoord(u,v)`, `.addIndices([...])`, `.draw()`, `.load(path)`; primitives such as `of.Mesh.sphere(radius)`
 - `new of.Pixels()` — `.allocate(w,h,channels)`, `.getData()`, `.setData(data)`, `.getColor(x,y)`, `.resize(w,h)`; see also `image.getPixels()`, `image.setFromPixels(pixels)`, `fbo.readToPixels()`

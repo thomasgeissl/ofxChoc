@@ -2,7 +2,6 @@
 #include "ofMain.h"
 #include "registry.h"
 #include "fbo.h"
-#include "image.h"
 #include "shader.h"
 #include "video.h"
 #include "audio.h"
@@ -16,6 +15,7 @@
 #include "generatedPath.h"
 #include "generatedPixels.h"
 #include "pixelAccess.h"
+#include "generatedImage.h"
 #include "ownership.h"
 
 // ── Registry ─────────────────────────────────────────────────────────────────
@@ -39,6 +39,7 @@ struct Registry {
     ObjectStore<ofPolyline>         polylines;
     ObjectStore<ofPath>             paths;
     ObjectStore<ofPixels>           pixels;
+    ObjectStore<ofBuffer>           buffers;
 
     // Objects whose wrappers hold an ownership token, see ownership.h.
     void release(const std::string& kind, int id) {
@@ -46,10 +47,16 @@ struct Registry {
         else if (kind == "path") paths.remove(id);
         else if (kind == "mesh") meshes.remove(id);
         else if (kind == "pixels") pixels.remove(id);
+        else if (kind == "image") images.remove(id);
     }
 
     // Memory that scripts may copy through typed arrays, see ownership.h.
     ofxChocOwnership::Bytes access(const std::string& kind, int id) {
+        if (kind == "buffer") {
+            auto* buffer = buffers.get(id);
+            if (!buffer) throw std::runtime_error("Buffer was destroyed");
+            return { reinterpret_cast<uint8_t*>(buffer->getData()), size_t(buffer->size()) };
+        }
         if (kind != "pixels") throw std::runtime_error("No typed array access to this object");
         auto* object = pixels.get(id);
         if (!object) throw std::runtime_error("Pixels was destroyed");
@@ -72,6 +79,7 @@ struct Registry {
         polylines.clear();
         paths.clear();
         pixels.clear();
+        buffers.clear();
     }
 };
 
@@ -83,7 +91,6 @@ struct Registry {
 inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
 {
     registerOfFboBindings    (ctx, reg.fbos);
-    registerOfImageBindings  (ctx, reg.images);
     registerOfShaderBindings (ctx, reg.shaders);
     registerOfVideoBindings  (ctx, reg.videoPlayers, reg.videoGrabbers);
     registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
@@ -96,7 +103,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::mesh::bind(ctx, reg.meshes);
     ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
     ofxChocGenerated::pixels::bind(ctx, reg.pixels);
-    ofxChocPixels::bind(ctx, reg.pixels, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers);
+    ofxChocPixels::bind(ctx, reg.pixels, reg.fbos, reg.videoPlayers, reg.videoGrabbers);
+    ofxChocGenerated::image::bind(ctx, reg.images, reg.pixels, reg.buffers);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()
     try {
