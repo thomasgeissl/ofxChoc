@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture` or `--module textureSettings`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings` or `--module fbo`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -279,7 +279,7 @@ image.setFromPixels(pixels.setData(data));
 whole images, because each `getColor()` or `setColor()` is a native call.
 `Image`, `VideoPlayer` and `VideoGrabber` have `getPixels()`, which also returns
 a copy. `Fbo.readToPixels(pixels)` fills the given or new pixels and returns
-them. The FBO and video methods are written by hand in `pixelAccess.h`.
+them. The video methods are written by hand in `pixelAccess.h`.
 
 A number passed to `allocate()` is a channel count. Formats are the strings
 `gray`, `gray_alpha`, `rgb`, `bgr`, `rgba` and `bgra`, also available as constants
@@ -355,7 +355,7 @@ function draw() {
 
 `getTexture()` of `Image`, `Fbo`, `VideoPlayer` and `VideoGrabber` returns a view
 that looks up the texture on every call, so it follows later allocations and
-frames. An image lives as long as its view. A view of another object throws after
+frames. Images and FBOs live as long as their views. A view of a video throws after
 `destroy()`. Only owners can allocate or clear their textures, and `loadData()` on
 a view needs data of the same size. These views and `setUniformTexture()` are
 written by hand in `textureStore.h` and `textureAccess.h`.
@@ -376,6 +376,50 @@ units are not exposed.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/texture.js` and look for `TEXTURE PASS`. The
 test logs warnings about its empty textures.
+
+## FBO
+
+The `fbo` module generates `of.Fbo`. It replaces the handwritten wrapper.
+
+```js
+const fbo = new of.Fbo().allocate({
+    width: 640, height: 480, numSamples: 4, useDepth: true,
+    colorFormats: [of.GL_RGBA8, of.GL_RGBA32F]
+});
+fbo.activateAllDrawBuffers(); // shaders can now write to both textures
+
+function draw() {
+    fbo.begin();
+    of.clear(0, 0, 0, 255);
+    shader.begin();
+    mesh.draw();
+    shader.end();
+    fbo.end();
+    fbo.getTexture(1).draw(0, 0);
+}
+```
+
+`allocate(w, h, format, samples)` includes depth and stencil buffers, while settings
+only include them on request. Unknown settings throw. As in C++, only the first color
+buffer is active after allocating. `getDepthTexture()` needs `useDepth` and
+`depthStencilAsTexture`. Read depth values with `readToFloats()`.
+
+`setActiveDrawBuffers()` and the functions that clear a single buffer also work outside
+`begin()` and `end()`. The latter need OpenGL 3. `clearColorBuffer(index, color)` only
+affects active buffers. FBOs without any color buffer failed with OpenGL 2.1 on macOS.
+
+The module works around native problems. Allocating again uses the new color format, and
+new memory is set to zero. After an inner FBO ends, drawing continues correctly in the
+outer one. Calling `begin()` on an FBO that is empty or already open throws, as does
+`end()` in the wrong order. If a callback leaves an FBO open, for example because of an
+exception, the runtime closes it and logs a warning (`ofxChocFbos::Scope`). Otherwise the
+window would stay black.
+
+Raw OpenGL objects and manual attachments are not exposed. There is no `clone()`, because
+C++ copies share one framebuffer.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/fbo.js` and look for `FBO PASS`. The test logs one
+expected error and warning.
 
 ## Object ownership
 

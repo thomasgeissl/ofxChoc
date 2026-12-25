@@ -1,7 +1,6 @@
 #pragma once
 #include "ofMain.h"
 #include "registry.h"
-#include "fbo.h"
 #include "shader.h"
 #include "video.h"
 #include "audio.h"
@@ -17,6 +16,7 @@
 #include "pixelAccess.h"
 #include "generatedImage.h"
 #include "generatedTexture.h"
+#include "generatedFbo.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -26,7 +26,7 @@
 // script runs.
 
 struct Registry {
-    ObjectStore<ofFbo>              fbos;
+    ofxChocFbos::Store              fbos;
     ObjectStore<ofImage>            images;
     ObjectStore<ofShader>           shaders;
     ObjectStore<ofMesh>             meshes;
@@ -51,6 +51,7 @@ struct Registry {
         else if (kind == "mesh") meshes.remove(id);
         else if (kind == "pixels") pixels.remove(id);
         else if (kind == "image") images.remove(id);
+        else if (kind == "fbo") fbos.remove(id);
         else if (kind == "texture") textures.remove(id);
     }
 
@@ -95,7 +96,6 @@ struct Registry {
 
 inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
 {
-    registerOfFboBindings    (ctx, reg.fbos);
     registerOfShaderBindings (ctx, reg.shaders);
     registerOfVideoBindings  (ctx, reg.videoPlayers, reg.videoGrabbers);
     registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
@@ -108,9 +108,10 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::mesh::bind(ctx, reg.meshes);
     ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
     ofxChocGenerated::pixels::bind(ctx, reg.pixels);
-    ofxChocPixels::bind(ctx, reg.pixels, reg.fbos, reg.videoPlayers, reg.videoGrabbers);
+    ofxChocPixels::bind(ctx, reg.pixels, reg.videoPlayers, reg.videoGrabbers);
     ofxChocGenerated::image::bind(ctx, reg.images, reg.pixels, reg.buffers);
     ofxChocGenerated::texture::bind(ctx, reg.textures, reg.pixels, reg.buffers, reg.meshes);
+    ofxChocGenerated::fbo::bind(ctx, reg.fbos, reg.pixels);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()

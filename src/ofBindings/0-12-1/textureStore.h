@@ -86,6 +86,9 @@ inline Format format(int internal) {
         return { 1, GL_RED };
     case GL_RG8: case GL_RG16: case GL_RG16F: case GL_RG32F:
         return { 2, GL_RG };
+    case GL_DEPTH_COMPONENT: case GL_DEPTH_COMPONENT16: case GL_DEPTH_COMPONENT24: case GL_DEPTH_COMPONENT32:
+    case GL_DEPTH_COMPONENT32F: case GL_DEPTH_STENCIL: case GL_DEPTH24_STENCIL8:
+        return { 1, GL_DEPTH_COMPONENT };
 #endif
     }
     throw std::runtime_error("Texture format is not supported");
@@ -142,6 +145,10 @@ inline void allocate(ofTexture& o, int w, int h, int internal, bool rectangle) {
 /// Returns true if the texture is new and has lost its gray swizzle.
 inline bool prepareLoad(ofTexture& o, bool owned, int w, int h, int internal) {
     requireSize(w, h);
+#ifndef TARGET_OPENGLES
+    if (o.isAllocated() && format(o.texData.glInternalFormat).pixels == GL_DEPTH_COMPONENT)
+        throw std::runtime_error("Depth textures cannot be loaded");
+#endif
     if (o.isAllocated() && o.getWidth() == w && o.getHeight() == h) return false;
     if (!owned) throw std::invalid_argument("Data must have the size of the texture, " + ofToString(o.getWidth()) + " x " + ofToString(o.getHeight()));
     if (o.isAllocated()) allocate(o, w, h, o.texData.glInternalFormat, isRectangle(o));

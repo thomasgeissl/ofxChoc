@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from parser import declarations, class_members
-from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings
+from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 TYPES = ROOT / "examples-js/of.d.ts"
 MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d, "utils": utils,
            "appRunner": app_runner, "color": color, "polyline": polyline, "mesh": mesh, "path": path, "pixels": pixels,
-           "image": image, "texture": texture, "textureSettings": texture_settings}
+           "image": image, "texture": texture, "textureSettings": texture_settings,
+           "fbo": fbo}
 
 
 def main():

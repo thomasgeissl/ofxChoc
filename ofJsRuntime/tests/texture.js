@@ -166,7 +166,7 @@ function owners() {
     }
     check(message(() => fbo.getTexture(5).getWidth()).includes("no texture yet"), "attachment");
     fbo.destroy();
-    check(message(() => target.draw(0, 0)) === "Fbo was destroyed" && message(() => fbo.getTexture()).includes("destroyed"), "destroyed FBO");
+    check(message(() => fbo.getTexture()).includes("destroyed"), "destroyed FBO");
 
     for (const [name, video] of [["VideoPlayer", new of.VideoPlayer()], ["VideoGrabber", new of.VideoGrabber()]]) {
         const texture = video.getTexture();

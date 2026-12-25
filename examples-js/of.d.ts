@@ -12,22 +12,85 @@ interface OfSerialDevice { id: number; path: string; name: string; }
 
 // ── Class instance interfaces ─────────────────────────────────────────────────
 
+interface OfFboSettings {
+  width: number;
+  height: number;
+  /** Number of color textures with the format internalformat. Default 1. */
+  numColorbuffers?: number;
+  /** One format per color texture, instead of numColorbuffers. */
+  colorFormats?: readonly number[];
+  /** Such as of.GL_RGBA32F. Default of.GL_RGBA. */
+  internalformat?: number;
+  useDepth?: boolean;
+  /** Also adds a depth buffer. */
+  useStencil?: boolean;
+  /** Makes getDepthTexture() available. Not possible with numSamples. */
+  depthStencilAsTexture?: boolean;
+  /** Such as of.GL_DEPTH_COMPONENT32F. Ignored with useStencil. */
+  depthStencilInternalFormat?: number;
+  /** of.GL_TEXTURE_2D or of.GL_TEXTURE_RECTANGLE. The default follows of.getUsingArbTex(). */
+  textureTarget?: number;
+  wrapModeHorizontal?: number;
+  wrapModeVertical?: number;
+  /** of.GL_LINEAR (default) or of.GL_NEAREST */
+  minFilter?: number;
+  /** Magnification filter: of.GL_LINEAR (default) or of.GL_NEAREST */
+  maxFilter?: number;
+  /** Samples per pixel for antialiasing. Default 0. */
+  numSamples?: number;
+}
+
+  // BEGIN generated ofFbo
 interface OfFbo {
-  /** Allocate the FBO. fmt defaults to GL_RGBA (6408). */
-  allocate(w: number, h: number, fmt?: number, samples?: number): this;
-  begin(): this;
+  allocate(width: number, height: number, internalformat?: number, numSamples?: number): this;
+  allocate(settings: OfFboSettings): this;
+  isAllocated(): boolean;
+  clear(): this;
+  clearColorBuffer(color: { r: number; g: number; b: number; a?: number }): this;
+  clearColorBuffer(buffer_idx: number, color: { r: number; g: number; b: number; a?: number }): this;
+  clearDepthBuffer(value: number): this;
+  clearStencilBuffer(value: number): this;
+  clearDepthStencilBuffer(depth: number, stencil: number): this;
+  draw(x: number, y: number): this;
+  draw(x: number, y: number, width: number, height: number): this;
+  setAnchorPercent(xPct: number, yPct: number): this;
+  setAnchorPoint(x: number, y: number): this;
+  resetAnchor(): this;
+  setDefaultTextureIndex(defaultTexture: number): this;
+  getDefaultTextureIndex(): number;
+  begin(mode?: 0 | 1 | 2 | 3): this;
+  /** Ends the current framebuffer render context. */
   end(): this;
-  draw(x: number, y: number, w?: number, h?: number): this;
-  drawSubsection(x: number, y: number, w: number, h: number, sx: number, sy: number): this;
   getWidth(): number;
   getHeight(): number;
-  isAllocated(): boolean;
-  /** Copy the content to the given or new pixels, which are returned. */
-  readToPixels(pixels?: OfPixels): OfPixels;
-  /** The texture of an attachment. It follows later allocations. */
-  getTexture(attachment?: number): OfTexture;
+  getNumTextures(): number;
+  setActiveDrawBuffer(i: number): this;
+  setActiveDrawBuffers(i: readonly number[]): this;
+  activateAllDrawBuffers(): this;
+  /** Release the native object now instead of when it becomes unreachable. */
   destroy(): void;
+  draw(position: { x: number; y: number }): this;
+  draw(position: { x: number; y: number }, width: number, height: number): this;
+  draw(rect: { x: number; y: number; width: number; height: number }): this;
+  /** Copy an attachment to the given or new pixels, which are returned. */
+  readToPixels(pixels?: OfPixels, attachment?: number): OfPixels;
+  /** The texture of an attachment, or the default one. It follows later allocations. */
+  getTexture(attachment?: number): OfTexture;
+  /** The depth texture. Allocate the FBO with useDepth and depthStencilAsTexture. */
+  getDepthTexture(): OfTexture;
+  /** Same as getTexture().drawSubsection(). */
+  drawSubsection(x: number, y: number, w: number, h: number, sx: number, sy: number, sw?: number, sh?: number): this;
+  drawSubsection(x: number, y: number, z: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number): this;
+  drawSubsection(drawBounds: { x: number; y: number; width: number; height: number }, subsectionBounds: { x: number; y: number; width: number; height: number }): this;
 }
+interface OfFboConstructor {
+  new(): OfFbo;
+  checkGLSupport(): boolean;
+  maxColorAttachments(): number;
+  maxDrawBuffers(): number;
+  maxSamples(): number;
+}
+  // END generated ofFbo
 
 interface OfShader {
   /** load(basePath) or load(vertPath, fragPath, geomPath?) */
@@ -1690,6 +1753,10 @@ interface OfNamespace {
   readonly GL_ALPHA: 6406;
   readonly GL_ZERO: 0;
   readonly GL_ONE: 1;
+  readonly GL_DEPTH_COMPONENT16: 33189;
+  readonly GL_DEPTH_COMPONENT24: 33190;
+  readonly GL_DEPTH_COMPONENT32: 33191;
+  readonly GL_DEPTH_COMPONENT32F: 36012;
   readonly GL_TEXTURE_2D: 3553;
   readonly GL_TEXTURE_RECTANGLE: 34037;
   // END generated ofTextureSettings
@@ -1990,7 +2057,10 @@ interface OfNamespace {
   // END generated ofMath
 
   // --- Classes ---
-  Fbo: new () => OfFbo;
+  Fbo: OfFboConstructor;
+  readonly FBOMODE_NODEFAULTS: 0;
+  readonly FBOMODE_PERSPECTIVE: 1;
+  readonly FBOMODE_MATRIXFLIP: 2;
   Image: OfImageConstructor;
   readonly IMAGE_GRAYSCALE: 0;
   readonly IMAGE_COLOR: 1;

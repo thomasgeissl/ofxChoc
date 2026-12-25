@@ -1,6 +1,7 @@
 #pragma once
 #include "ofMain.h"
 #include "helpers.h"
+#include "fboStore.h"
 #include "generatedTexture.h"
 #include "pixelAccess.h"
 #include "textureStore.h"
@@ -15,7 +16,7 @@ std::shared_ptr<T> shared(const ObjectStore<T>& store, const choc::value::Value*
     return it->second;
 }
 
-/// Views do not keep handwritten classes alive, so that destroy() still stops a video.
+/// Views do not keep videos alive, so that destroy() still stops a video.
 template<typename T>
 std::shared_ptr<T> locked(const std::weak_ptr<T>& weak, const std::string& owner) {
     if (auto object = weak.lock()) return object;
@@ -33,20 +34,20 @@ Store::View videoView(std::string owner, std::weak_ptr<Video> weak, GetSource so
     }, [=] { return source(*locked(weak, owner))->getTexturePtr() != nullptr; } };
 }
 
-inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofImage>& images, ObjectStore<ofFbo>& fbos,
+inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofImage>& images, ofxChocFbos::Store& fbos,
                  ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers, ObjectStore<ofShader>& shaders) {
     ctx.registerFunction("_ofxChoc_image_getTexture", [&store, &images](choc::javascript::ArgumentList v) -> choc::value::Value {
         auto image = shared(images, v[0]);
         return toJS(store.addView({ "Image", [image] { return &image->getTexture(); } }));
     });
     ctx.registerFunction("_ofxChoc_fbo_getTexture", [&store, &fbos](choc::javascript::ArgumentList v) -> choc::value::Value {
-        std::weak_ptr<ofFbo> weak = shared(fbos, v[0]);
+        std::shared_ptr<ofFbo> fbo = shared(fbos, v[0]);
         const int index = fromJS<int>(v[1]);
-        return toJS(store.addView({ "Fbo", [weak, index]() -> ofTexture* {
-            auto fbo = locked(weak, "Fbo");
-            const int i = index < 0 ? fbo->getDefaultTextureIndex() : index;
-            return fbo->isAllocated() && i < fbo->getNumTextures() ? &fbo->getTexture(i) : nullptr;
-        } }));
+        return toJS(store.addView({ "Fbo", [fbo, index] { return ofxChocFbos::texture(*fbo, index); } }));
+    });
+    ctx.registerFunction("_ofxChoc_fbo_getDepthTexture", [&store, &fbos](choc::javascript::ArgumentList v) -> choc::value::Value {
+        auto fbo = shared(fbos, v[0]);
+        return toJS(store.addView({ "Fbo", [fbo] { return fbo->depthTexture ? &fbo->getDepthTexture() : nullptr; } }));
     });
     ctx.registerFunction("_ofxChoc_videoplayer_getTexture", [&store, &players](choc::javascript::ArgumentList v) -> choc::value::Value {
         return toJS(store.addView(videoView<ofVideoPlayer>("VideoPlayer", shared(players, v[0]), [](ofVideoPlayer& o) { return o.getPlayer(); })));
@@ -64,10 +65,6 @@ inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofIma
     });
     ctx.run(R"(
 Image.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_image_getTexture(_ofImage_id(this))); };
-Fbo.prototype.getTexture = function(index = -1) {
-    if (!Number.isInteger(index) || index < -1) throw new TypeError("Invalid arguments for Fbo.getTexture");
-    return _ofTexture_wrap(_ofxChoc_fbo_getTexture(this._id, index));
-};
 VideoPlayer.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videoplayer_getTexture(this._id)); };
 VideoGrabber.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videograbber_getTexture(this._id)); };
 Shader.prototype.setUniformTexture = function(name, source, location) {

@@ -90,7 +90,7 @@ All bindings live on the global `of` object:
 - `of.enableDepthTest()` / `of.disableDepthTest()`
 
 **Objects (classes)**
-- `new of.Fbo()` — `.allocate(w,h,fmt)`, `.begin()`, `.end()`, `.draw(x,y)`
+- `new of.Fbo()` — `.allocate(w,h,fmt,samples)`, `.allocate({width,height,colorFormats,useDepth,...})`, `.begin()`, `.end()`, `.draw(x,y,w,h)`, `.getTexture(i)`, `.getDepthTexture()`, `.readToPixels()`
 - `new of.Image()` or `new of.Image(path)` — `.load(path)`, `.load(bytes)`, `.loadFromBase64(base64)`, `.save(path)`, `.saveToBytes()`, `.draw(x,y,w,h)`, `.resize(w,h)`, `.crop(x,y,w,h)`, `.getColor(x,y)`, `.isAllocated()`
 - `new of.Shader()` — `.load(vert,frag)`, `.begin()`, `.end()`, `.setUniform1f(name,v)`, `.setUniformTexture(name,textureOrImage,location)`, etc.
 - `new of.Mesh(mode, vertices)` — `.addVertex(x,y,z)`, `.addTexCoord(u,v)`, `.addIndices([...])`, `.draw()`, `.load(path)`; primitives such as `of.Mesh.sphere(radius)`
