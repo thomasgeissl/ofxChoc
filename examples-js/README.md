@@ -100,7 +100,7 @@ All bindings live on the global `of` object:
 - `new of.VideoGrabber()` — `.setup(w,h)`, `.setDeviceID(id)`, `.setDesiredFrameRate(fps)`, `.update()`, `.draw(x,y,w,h)`, `.getPixelColor(x,y)`, `.listDevices()`
 - `new of.SoundPlayer()` — `.load(path, stream=false)`, `.play()`, `.stop()`, `.setVolume(v)`, `.setPan(p)`, `.setSpeed(s)`, `.setLoop(bool)`, `.setMultiPlay(bool)`, `.isLoaded()`, `.isPlaying()`, `.getPosition()`, `.setPosition(pct)`
 - `new of.SoundStream()` — `.setupInput(sr, bufSize, numCh)`, `.setupOutput(sr, bufSize, numCh)`, `.start()`, `.stop()`, `.getInputSamples()`, `.getInputRMS()`, `.pushOutputSamples(arr)`, `.getLastOutputSamples()`, `.getLastOutputRMS()`, `.getBufferSize()`, `.getSampleRate()`, `.getNumInputChannels()`, `.getNumOutputChannels()`
-- `new of.Font()` — `.load(path,size)`, `.drawString(str,x,y)`
+- `new of.Font()` — `.load(path,size)`, `.load({fontName,fontSize,ranges,contours,...})`, `.drawString(str,x,y)`, `.drawStringAsShapes(str,x,y)`, `.getStringBoundingBox(str,x,y)`, `.stringWidth(str)`, `.getStringAsPoints(str)`, `.getStringTexture(str)`
 - `new of.Camera()` / `new of.EasyCam()` — `.begin()`, `.end()`
 - `new of.Serial()` — `.setup(device,baud)`, `.readLine()`
 

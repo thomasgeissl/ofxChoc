@@ -9,6 +9,7 @@ HEADER = "graphics/ofPath.h"
 CLASS = "ofPath"
 VERTEX = "glm::vec3"
 STORES = (("ofPolyline", "polylines"), ("ofMesh", "meshes"))
+EPILOGUE = ["globalThis._ofPath_wrap = wrap;"]
 EXTRA_NATIVE = EXTRA_JS = EXTRA_TYPES = ()
 PRELUDE = """const asPolylines = ids => ids.map(_ofPolyline_wrap);
 const asMesh = id => _ofMesh_wrap(id);""".split("\n")

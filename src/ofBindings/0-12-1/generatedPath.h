@@ -757,6 +757,7 @@ class Path {
     clone() { return wrap(_ofPath_clone(this.#id)); }
     destroy() { _ofPath_destroy(this.#id); }
 }
+globalThis._ofPath_wrap = wrap;
 return Path;
 })())path");
 }

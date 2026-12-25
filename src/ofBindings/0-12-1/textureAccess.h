@@ -2,6 +2,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "fboStore.h"
+#include "fontAccess.h"
 #include "generatedTexture.h"
 #include "pixelAccess.h"
 #include "shaderStore.h"
@@ -36,7 +37,8 @@ Store::View videoView(std::string owner, std::weak_ptr<Video> weak, GetSource so
 }
 
 inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofImage>& images, ofxChocFbos::Store& fbos,
-                 ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers, ofxChocShaders::Store& shaders) {
+                 ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers, ofxChocShaders::Store& shaders,
+                 ObjectStore<ofxChocFonts::Font>& fonts) {
     ctx.registerFunction("_ofxChoc_image_getTexture", [&store, &images](choc::javascript::ArgumentList v) -> choc::value::Value {
         auto image = shared(images, v[0]);
         return toJS(store.addView({ "Image", [image] { return &image->getTexture(); } }));
@@ -49,6 +51,10 @@ inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofIma
     ctx.registerFunction("_ofxChoc_fbo_getDepthTexture", [&store, &fbos](choc::javascript::ArgumentList v) -> choc::value::Value {
         auto fbo = shared(fbos, v[0]);
         return toJS(store.addView({ "Fbo", [fbo] { return fbo->depthTexture ? &fbo->getDepthTexture() : nullptr; } }));
+    });
+    ctx.registerFunction("_ofxChoc_font_getTexture", [&store, &fonts](choc::javascript::ArgumentList v) -> choc::value::Value {
+        auto font = shared(fonts, v[0]);
+        return toJS(store.addView({ "Font", [font] { return font->texture(); } }));
     });
     ctx.registerFunction("_ofxChoc_videoplayer_getTexture", [&store, &players](choc::javascript::ArgumentList v) -> choc::value::Value {
         return toJS(store.addView(videoView<ofVideoPlayer>("VideoPlayer", shared(players, v[0]), [](ofVideoPlayer& o) { return o.getPlayer(); })));
@@ -66,6 +72,7 @@ inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofIma
     });
     ctx.run(R"(
 Image.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_image_getTexture(_ofImage_id(this))); };
+Font.prototype.getFontTexture = function() { return _ofTexture_wrap(_ofxChoc_font_getTexture(_ofFont_id(this))); };
 VideoPlayer.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videoplayer_getTexture(this._id)); };
 VideoGrabber.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videograbber_getTexture(this._id)); };
 Shader.prototype.setUniformTexture = function(name, source, location) {

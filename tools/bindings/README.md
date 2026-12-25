@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo` or `--module shader`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode` or `--module alphabet`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -464,6 +464,52 @@ Compute shaders, transform feedback, uniform blocks and raw OpenGL objects are n
 
 Run `ofJsRuntime -f ofJsRuntime/tests/shader.js` and look for `SHADER PASS`. The test logs
 the errors of its failed loads, one expected exception and warnings about open shaders.
+
+## Font
+
+The `font` module reads the `ofTrueTypeFont` class and generates `of.Font`. The `unicode`
+and `alphabet` modules generate the character ranges `of.Unicode` and `of.Alphabet`.
+
+```js
+const font = new of.Font();
+font.load({
+    fontName: of.TTF_SANS, fontSize: 40, contours: true,
+    ranges: [of.Unicode.Latin1Supplement, ...of.Alphabet.Greek]
+});
+const outlines = font.getStringAsPoints("Ω", true, false)[0].getOutline(); // of.Polyline objects
+
+function draw() {
+    font.drawString("Größe Ω", 40, 80);
+    const box = font.getStringBoundingBox("Größe Ω", 40, 80);
+    of.noFill();
+    of.drawRectangle(box.x, box.y, box.width, box.height);
+    font.drawStringAsShapes("Größe Ω", 40, 160);
+}
+```
+
+`load(name, size)` takes a file relative to the data folder, or the name of a system font.
+As in C++, it includes Latin characters with accents by default and leaves out characters
+that were not loaded. Shapes and outlines need `contours`. To read outlines, pass false for
+`filled`, because filled paths have none. `drawString()` with a font that is not loaded
+only logs an error, while measuring throws. The earlier names `getStringWidth()` and
+`getStringHeight()` still work.
+
+`getFontTexture()` returns a view, see Texture. `getStringTexture()` returns a new texture
+whose first baseline is at `getLineHeight() + getDescenderHeight()`. Create it once instead
+of in every frame.
+
+The module works around native problems in `fontAccess.h`. Fonts without outlines, such as
+color emoji, crash the native loader, as do shapes of text with tabs. Here loading returns
+false and logs the reason, and tabs are left blank. To check this, glyphs are loaded twice.
+System fonts are checked only on macOS, font files everywhere. Glyphs that reach over the
+edge of a string texture are complete, and `getStringAsPoints()` keeps `simplifyAmt`. Spaces
+are always loaded, because otherwise they have no width.
+
+Fonts that contain bitmaps for a size, such as Monaco with 9, need another size or no
+antialiasing. There is no `clone()`, because C++ copies share one texture.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/font.js` and look for `FONT PASS`. The test logs the
+errors of its failed loads.
 
 ## Object ownership
 

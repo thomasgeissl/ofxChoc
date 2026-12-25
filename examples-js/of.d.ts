@@ -253,16 +253,175 @@ interface OfSoundStream {
   destroy(): void;
 }
 
-interface OfFont {
-  load(path: string, size?: number, antiAlias?: boolean, fullCharSet?: boolean): boolean;
-  drawString(str: string, x: number, y: number): this;
-  drawStringAsShapes(str: string, x: number, y: number): this;
-  getStringWidth(str: string): number;
-  getStringHeight(str: string): number;
-  getLineHeight(): number;
-  isLoaded(): boolean;
-  destroy(): void;
+/** Code points from begin to end, both included. */
+interface OfUnicodeRange { readonly begin: number; readonly end: number }
+  // BEGIN generated ofUnicode
+interface OfUnicode {
+  readonly Space: OfUnicodeRange;
+  readonly IdeographicSpace: OfUnicodeRange;
+  readonly Latin: OfUnicodeRange;
+  readonly Latin1Supplement: OfUnicodeRange;
+  readonly LatinA: OfUnicodeRange;
+  readonly Greek: OfUnicodeRange;
+  readonly Cyrillic: OfUnicodeRange;
+  readonly Arabic: OfUnicodeRange;
+  readonly ArabicSupplement: OfUnicodeRange;
+  readonly ArabicExtendedA: OfUnicodeRange;
+  readonly Devanagari: OfUnicodeRange;
+  readonly HangulJamo: OfUnicodeRange;
+  readonly VedicExtensions: OfUnicodeRange;
+  readonly LatinExtendedAdditional: OfUnicodeRange;
+  readonly GreekExtended: OfUnicodeRange;
+  readonly GeneralPunctuation: OfUnicodeRange;
+  readonly SuperAndSubScripts: OfUnicodeRange;
+  readonly CurrencySymbols: OfUnicodeRange;
+  readonly LetterLikeSymbols: OfUnicodeRange;
+  readonly NumberForms: OfUnicodeRange;
+  readonly Arrows: OfUnicodeRange;
+  readonly MathOperators: OfUnicodeRange;
+  readonly MiscTechnical: OfUnicodeRange;
+  readonly BoxDrawing: OfUnicodeRange;
+  readonly BlockElement: OfUnicodeRange;
+  readonly GeometricShapes: OfUnicodeRange;
+  readonly MiscSymbols: OfUnicodeRange;
+  readonly Dingbats: OfUnicodeRange;
+  readonly CJKSymbolAndPunctuation: OfUnicodeRange;
+  readonly Hiragana: OfUnicodeRange;
+  readonly Katakana: OfUnicodeRange;
+  readonly HangulCompatJamo: OfUnicodeRange;
+  readonly KatakanaPhoneticExtensions: OfUnicodeRange;
+  readonly CJKLettersAndMonths: OfUnicodeRange;
+  readonly CJKUnified: OfUnicodeRange;
+  readonly DevanagariExtended: OfUnicodeRange;
+  readonly HangulExtendedA: OfUnicodeRange;
+  readonly HangulSyllables: OfUnicodeRange;
+  readonly HangulExtendedB: OfUnicodeRange;
+  readonly AlphabeticPresentationForms: OfUnicodeRange;
+  readonly ArabicPresFormsA: OfUnicodeRange;
+  readonly ArabicPresFormsB: OfUnicodeRange;
+  readonly KatakanaHalfAndFullwidthForms: OfUnicodeRange;
+  readonly KanaSupplement: OfUnicodeRange;
+  readonly RumiNumericalSymbols: OfUnicodeRange;
+  readonly ArabicMath: OfUnicodeRange;
+  readonly MiscSymbolsAndPictographs: OfUnicodeRange;
+  readonly Emoticons: OfUnicodeRange;
+  readonly TransportAndMap: OfUnicodeRange;
+  readonly EnclosedCharacters: OfUnicodeRange;
+  readonly Uncategorized: OfUnicodeRange;
+  readonly AdditionalEmoticons: OfUnicodeRange;
+  readonly AdditionalTransportAndMap: OfUnicodeRange;
+  readonly OtherAdditionalSymbols: OfUnicodeRange;
+  readonly Numbers: OfUnicodeRange;
+  readonly UppercaseLatin: OfUnicodeRange;
+  readonly LowercaseLatin: OfUnicodeRange;
+  readonly Braces: OfUnicodeRange;
+  readonly Symbols: OfUnicodeRange;
+  readonly GenericSymbols: OfUnicodeRange;
 }
+  // END generated ofUnicode
+  // BEGIN generated ofAlphabet
+interface OfAlphabet {
+  readonly Emoji: readonly OfUnicodeRange[];
+  readonly Japanese: readonly OfUnicodeRange[];
+  readonly Chinese: readonly OfUnicodeRange[];
+  readonly Korean: readonly OfUnicodeRange[];
+  readonly Arabic: readonly OfUnicodeRange[];
+  readonly Devanagari: readonly OfUnicodeRange[];
+  readonly Latin: readonly OfUnicodeRange[];
+  readonly Greek: readonly OfUnicodeRange[];
+  readonly Cyrillic: readonly OfUnicodeRange[];
+}
+  // END generated ofAlphabet
+
+interface OfFontSettings {
+  /** A file, a system font such as "Helvetica", or of.TTF_SANS, of.TTF_SERIF and of.TTF_MONO. */
+  fontName: string;
+  fontSize: number;
+  /** Default true. */
+  antialiased?: boolean;
+  /** Keep outlines for drawStringAsShapes() and getStringAsPoints(). */
+  contours?: boolean;
+  /** Tolerance for removing points of the outlines. Default 0. */
+  simplifyAmt?: number;
+  /** Default 96, see of.Font.setGlobalDpi(). */
+  dpi?: number;
+  /** Which font of a collection (.ttc) to use. Default 0. */
+  index?: number;
+  /** of.TTF_LEFT_TO_RIGHT (default) or of.TTF_RIGHT_TO_LEFT */
+  direction?: 0 | 1;
+  /** Such as [of.Unicode.Latin, ...of.Alphabet.Greek]. Default Latin1Supplement. Spaces are always included. */
+  ranges?: readonly OfUnicodeRange[];
+}
+  // BEGIN generated ofFont
+interface OfFont {
+  /** Loads the font specified by filename, allows you to control size, aliasing, and other parameters. */
+  load(filename: string, fontsize?: number, _bAntiAliased?: boolean, _bFullCharacterSet?: boolean, makeContours?: boolean, simplifyAmt?: number, dpi?: number): boolean;
+  load(settings: OfFontSettings): boolean;
+  /** Has the font been loaded successfully? */
+  isLoaded(): boolean;
+  /** Turns on or off the allocation and use of a texture. */
+  setUseTexture(bUse: boolean): this;
+  /** Returns whether the ofTrueTypeFont has a texture or not. */
+  isUsingTexture(): boolean;
+  /** Is the font anti-aliased? */
+  isAntiAliased(): boolean;
+  /** Get the number of characters in the loaded character set. */
+  getNumCharacters(): number;
+  /** Returns the size of the font. */
+  getSize(): number;
+  /** Computes line height based on font size. */
+  getLineHeight(): number;
+  /** Sets line height for text drawn on screen. */
+  setLineHeight(height: number): this;
+  /** Get the ascender distance for this font. */
+  getAscenderHeight(): number;
+  /** Get the descender distance for this font. */
+  getDescenderHeight(): number;
+  /** Get the global bounding box for this font. */
+  getGlyphBBox(): OfRect;
+  /** Returns letter spacing of font object. */
+  getLetterSpacing(): number;
+  /** Sets the letter spacing of the font object. */
+  setLetterSpacing(spacing: number): this;
+  /** Returns a variable that represents how wide spaces are. */
+  getSpaceSize(): number;
+  /** Sets the width for the whitespace character for this font. */
+  setSpaceSize(size: number): this;
+  /** Returns the string width. */
+  stringWidth(s: string | number): number;
+  /** Returns the string height. */
+  stringHeight(s: string | number): number;
+  /** Returns the bounding box of a string as a rectangle. */
+  getStringBoundingBox(s: string | number, x: number, y: number, vflip?: boolean): OfRect;
+  /** Draws a string s at position x,y. */
+  drawString(s: string | number, x: number, y: number): this;
+  /** Draws the string as if it was geometrical shapes. */
+  drawStringAsShapes(s: string | number, x: number, y: number): this;
+  getCharacterAsPoints(character: string | number, vflip?: boolean, filled?: boolean): OfPath;
+  getStringAsPoints(str: string | number, vflip?: boolean, filled?: boolean): OfPath[];
+  getStringMesh(s: string | number, x: number, y: number, vflip?: boolean): OfMesh;
+  /** A copy of the image that contains all glyphs. */
+  getFontAtlasPixels(): OfPixels;
+  getStringTexture(s: string | number): OfTexture;
+  isValidGlyph(arg: string | number): boolean;
+  setDirection(direction: 0 | 1): this;
+  getCharWidth(c: string | number): number;
+  getCharAdvance(c: string | number): number;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** The texture that contains all glyphs. */
+  getFontTexture(): OfTexture;
+  /** Same as stringWidth(). */
+  getStringWidth(s: string): number;
+  /** Same as stringHeight(). */
+  getStringHeight(s: string): number;
+}
+interface OfFontConstructor {
+  new(): OfFont;
+  /** Set the default dpi for all typefaces. */
+  setGlobalDpi(newDpi: number): this;
+}
+  // END generated ofFont
 
 interface OfCameraBase {
   begin(): this;
@@ -2170,7 +2329,14 @@ interface OfNamespace {
   VideoGrabber: new () => OfVideoGrabber;
   SoundPlayer: new () => OfSoundPlayer;
   SoundStream: new () => OfSoundStream;
-  Font: new () => OfFont;
+  Font: OfFontConstructor;
+  readonly Unicode: OfUnicode;
+  readonly Alphabet: OfAlphabet;
+  readonly TTF_SANS: "sans-serif";
+  readonly TTF_SERIF: "serif";
+  readonly TTF_MONO: "monospace";
+  readonly TTF_LEFT_TO_RIGHT: 0;
+  readonly TTF_RIGHT_TO_LEFT: 1;
   Camera: new () => OfCamera;
   EasyCam: new () => OfEasyCam;
   Serial: new () => OfSerial;

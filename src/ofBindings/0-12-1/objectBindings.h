@@ -3,7 +3,6 @@
 #include "registry.h"
 #include "video.h"
 #include "audio.h"
-#include "font.h"
 #include "camera.h"
 #include "serial.h"
 #include "mathBindings.h"
@@ -17,6 +16,9 @@
 #include "generatedTexture.h"
 #include "generatedFbo.h"
 #include "generatedShader.h"
+#include "generatedFont.h"
+#include "generatedUnicode.h"
+#include "generatedAlphabet.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -34,7 +36,7 @@ struct Registry {
     ObjectStore<ofVideoGrabber>     videoGrabbers;
     ObjectStore<ofSoundPlayer>      soundPlayers;
     ObjectStore<SoundStreamWrapper> soundStreams;
-    ObjectStore<ofTrueTypeFont>     fonts;
+    ObjectStore<ofxChocFonts::Font> fonts;
     ObjectStore<ofCamera>           cameras;
     ObjectStore<ofEasyCam>          easyCams;
     ObjectStore<ofSerial>           serials;
@@ -60,6 +62,7 @@ struct Registry {
         else if (kind == "image") images.remove(id);
         else if (kind == "fbo") fbos.remove(id);
         else if (kind == "shader") shaders.remove(id);
+        else if (kind == "font") fonts.remove(id);
         else if (kind == "texture") textures.remove(id);
     }
 
@@ -106,7 +109,6 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
 {
     registerOfVideoBindings  (ctx, reg.videoPlayers, reg.videoGrabbers);
     registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
-    registerOfFontBindings   (ctx, reg.fonts);
     registerOfCameraBindings (ctx, reg.cameras, reg.easyCams);
     registerOfSerialBindings (ctx, reg.serials);
     registerOfMathBindings   (ctx);
@@ -120,7 +122,10 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::texture::bind(ctx, reg.textures, reg.pixels, reg.buffers, reg.meshes);
     ofxChocGenerated::fbo::bind(ctx, reg.fbos, reg.pixels);
     ofxChocGenerated::shader::bind(ctx, reg.shaders);
-    ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders);
+    ofxChocGenerated::font::bind(ctx, reg.fonts, reg.paths, reg.meshes, reg.pixels, reg.textures);
+    registerGeneratedUnicode(ctx);
+    registerGeneratedAlphabet(ctx);
+    ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()
     try {
