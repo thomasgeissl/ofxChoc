@@ -62,6 +62,7 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
     ctx.registerFunction("_ofLight_setDirectional_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         auto& o = object(store, v[0]);
+        const ofxChocGLStateScope state;
         o.setDirectional();
         return {};
     });
@@ -73,18 +74,21 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
     ctx.registerFunction("_ofLight_setSpotlight_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         auto& o = object(store, v[0]);
+        const ofxChocGLStateScope state;
         o.setSpotlight();
         return {};
     });
     ctx.registerFunction("_ofLight_setSpotlight_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
+        const ofxChocGLStateScope state;
         o.setSpotlight(fromJS<float>(v[1]));
         return {};
     });
     ctx.registerFunction("_ofLight_setSpotlight_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 3) return {};
         auto& o = object(store, v[0]);
+        const ofxChocGLStateScope state;
         o.setSpotlight(fromJS<float>(v[1]), fromJS<float>(v[2]));
         return {};
     });
@@ -118,6 +122,7 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
     ctx.registerFunction("_ofLight_setPointLight_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         auto& o = object(store, v[0]);
+        const ofxChocGLStateScope state;
         o.setPointLight();
         return {};
     });
@@ -168,6 +173,7 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
     ctx.registerFunction("_ofLight_setAreaLight_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 3) return {};
         auto& o = object(store, v[0]);
+        const ofxChocGLStateScope state;
         o.setAreaLight(fromJS<float>(v[1]), fromJS<float>(v[2]));
         return {};
     });
@@ -218,6 +224,36 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
         if (v.size() != 1) return {};
         auto& o = object(store, v[0]);
         return toJS(o.getLightID());
+    });
+    ctx.registerFunction("_ofLight_shouldRenderShadowDepthPass_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 1) return {};
+        auto& o = object(store, v[0]);
+        return toJS(o.shouldRenderShadowDepthPass());
+    });
+    ctx.registerFunction("_ofLight_getNumShadowDepthPasses_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 1) return {};
+        auto& o = object(store, v[0]);
+        return toJS(o.getNumShadowDepthPasses());
+    });
+    ctx.registerFunction("_ofLight_beginShadowDepthPass_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 1) return {};
+        auto& o = object(store, v[0]);
+        return toJS(o.beginShadowDepthPass());
+    });
+    ctx.registerFunction("_ofLight_beginShadowDepthPass_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 2) return {};
+        auto& o = object(store, v[0]);
+        return toJS(o.beginShadowDepthPass(fromJS<int>(v[1])));
+    });
+    ctx.registerFunction("_ofLight_endShadowDepthPass_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 1) return {};
+        auto& o = object(store, v[0]);
+        return toJS(o.endShadowDepthPass());
+    });
+    ctx.registerFunction("_ofLight_endShadowDepthPass_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 2) return {};
+        auto& o = object(store, v[0]);
+        return toJS(o.endShadowDepthPass(fromJS<int>(v[1])));
     });
     ctx.run(R"light(var Light = (() => {
 const key = _ofNode_key;
@@ -366,12 +402,42 @@ class Light extends of.Node {
         if (a.length === 0) return _ofLight_getLightID_0_0(this.#id);
         throw new TypeError("Invalid arguments for Light.getLightID");
     }
+    shouldRenderShadowDepthPass(...a) {
+        if (a.length === 0) return _ofLight_shouldRenderShadowDepthPass_0_0(this.#id);
+        throw new TypeError("Invalid arguments for Light.shouldRenderShadowDepthPass");
+    }
+    getNumShadowDepthPasses(...a) {
+        if (a.length === 0) return _ofLight_getNumShadowDepthPasses_0_0(this.#id);
+        throw new TypeError("Invalid arguments for Light.getNumShadowDepthPasses");
+    }
+    beginShadowDepthPass(...a) {
+        if (a.length === 0) return _ofLight_beginShadowDepthPass_0_0(this.#id);
+        if (a.length === 1 && [0, 1, 2, 3, 4, 5].includes(a[0])) return _ofLight_beginShadowDepthPass_1_1(this.#id, a[0]);
+        throw new TypeError("Invalid arguments for Light.beginShadowDepthPass");
+    }
+    endShadowDepthPass(...a) {
+        if (a.length === 0) return _ofLight_endShadowDepthPass_0_0(this.#id);
+        if (a.length === 1 && [0, 1, 2, 3, 4, 5].includes(a[0])) return _ofLight_endShadowDepthPass_1_1(this.#id, a[0]);
+        throw new TypeError("Invalid arguments for Light.endShadowDepthPass");
+    }
     clone() {
         const copy = new Light(key, _ofLight_clone(this.#id)), parent = this.getParent();
         return parent ? copy.setParent(parent) : copy;
     }
     setParent(...a) { super.setParent(...a); _ofLight_refresh(this.#id); return this; }
     clearParent(...a) { super.clearParent(...a); _ofLight_refresh(this.#id); return this; }
+    #shadow;
+    getShadow() { return this.#shadow ??= _ofShadow_of(this); }
+    renderShadow(draw) {
+        if (typeof draw !== "function") throw new TypeError("Invalid arguments for Light.renderShadow");
+        const passes = this.shouldRenderShadowDepthPass() ? this.getNumShadowDepthPasses() : 0;
+        for (let i = 0; i < passes; i++) {
+            this.beginShadowDepthPass(i);
+            try { draw(); } finally { this.endShadowDepthPass(i); }
+        }
+        return this;
+    }
+    static #expose = globalThis._ofLight_id = light => light.#id;
 }
 return Light;
 })())light");

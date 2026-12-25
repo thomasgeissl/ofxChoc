@@ -75,6 +75,17 @@ inline void bind(choc::javascript::Context& ctx, ofxChocMaterials::Store& store)
         store.change(o, [&] { o.setShaderMain(fromJS<std::string>(v[1]), GLenum(fromJS<int>(v[2])), fromJS<std::string>(v[3])); });
         return {};
     });
+    ctx.registerFunction("_ofMaterial_setDepthShaderMain_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 3) return {};
+        auto& o = object(store, v[0]);
+        store.change(o, [&] { o.setDepthShaderMain(fromJS<std::string>(v[1]), fromJS<std::string>(v[2])); });
+        return {};
+    });
+    ctx.registerFunction("_ofMaterial_hasDepthShader_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
+        if (v.size() != 1) return {};
+        auto& o = object(store, v[0]);
+        return toJS(o.hasDepthShader());
+    });
     ctx.registerFunction("_ofMaterial_setColors_0_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 17) return {};
         auto& o = object(store, v[0]);
@@ -546,6 +557,14 @@ class Material {
         if (a.length === 3 && isText(a[0]) && [35633, 35632].includes(a[1]) && isText(a[2])) { _ofMaterial_setShaderMain_0_3(this.#id, a[0], a[1], a[2]); return this; }
         throw new TypeError("Invalid arguments for Material.setShaderMain");
     }
+    setDepthShaderMain(...a) {
+        if (a.length === 2 && isText(a[0]) && isText(a[1])) { _ofMaterial_setDepthShaderMain_0_2(this.#id, a[0], a[1]); return this; }
+        throw new TypeError("Invalid arguments for Material.setDepthShaderMain");
+    }
+    hasDepthShader(...a) {
+        if (a.length === 0) return _ofMaterial_hasDepthShader_0_0(this.#id);
+        throw new TypeError("Invalid arguments for Material.hasDepthShader");
+    }
     setColors(...a) {
         if (a.length === 4 && color(a[0]) && color(a[1]) && color(a[2]) && color(a[3])) { _ofMaterial_setColors_0_4(this.#id, a[0].r, a[0].g, a[0].b, a[0].a ?? 255, a[1].r, a[1].g, a[1].b, a[1].a ?? 255, a[2].r, a[2].g, a[2].b, a[2].a ?? 255, a[3].r, a[3].g, a[3].b, a[3].a ?? 255); return this; }
         throw new TypeError("Invalid arguments for Material.setColors");
@@ -661,6 +680,7 @@ class Material {
         throw new TypeError("Invalid arguments for Material.setClearCoatTexture");
     }
     setMetallic(...a) {
+)material" R"material(
         if (a.length === 1 && Number.isFinite(a[0])) { _ofMaterial_setMetallic_0_1(this.#id, a[0]); return this; }
         throw new TypeError("Invalid arguments for Material.setMetallic");
     }
@@ -669,7 +689,6 @@ class Material {
         throw new TypeError("Invalid arguments for Material.setRoughness");
     }
     setReflectance(...a) {
-)material" R"material(
         if (a.length === 1 && Number.isFinite(a[0])) { _ofMaterial_setReflectance_0_1(this.#id, a[0]); return this; }
         throw new TypeError("Invalid arguments for Material.setReflectance");
     }

@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light` or `--module material`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material` or `--module cubeMap`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -773,11 +773,68 @@ JavaScript returns.
 
 In the PBR shader of openFrameworks, the direction of a light is its position as seen from the
 world origin. Point lights and spotlights therefore look wrong on objects far from the origin.
-Phong materials do not have this problem. Shadows and environment maps are not exposed yet.
-Without an environment map, metallic materials look dark.
+Phong materials do not have this problem. Metallic materials look dark without a cube map.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/material.js` and look for `MATERIAL PASS`. The test logs
 errors for a missing file and warnings for the materials that it leaves open.
+
+## Shadows and cube maps
+
+The `shadow` module reads `ofShadow`, and the `cubeMap` module `ofCubeMap`. Both need the
+default renderer.
+
+```js
+const light = new of.Light().setPosition(0, 500, 300).lookAt(0, 0, 0).setSpotlight(35).enable();
+light.getShadow().setEnabled(true).setNearClip(100).setFarClip(1200);
+const sky = new of.CubeMap();
+sky.load("panorama.hdr", 512);
+
+function draw() {
+    light.renderShadow(scene); // draws the scene as seen from the light
+    cam.begin();
+    scene();
+    sky.draw();
+    cam.end();
+}
+```
+
+A shadow belongs to its light, so `of.Shadow` has no constructor for scripts. It keeps the
+light alive. `renderShadow()` calls the function once for every pass of the depth map, which
+is six times for point lights, and not at all while the shadow is off. The native functions
+`beginShadowDepthPass()` and `endShadowDepthPass()` also exist. Render the shadows in every
+frame, because other lights that come or go may clear the depth maps. Only things between
+`begin()` and `end()` of a material receive shadows.
+
+The shadow of a directional light covers an area around the position of the light.
+`setDirectionalBounds()` sets its size. Below OpenGL 4, which includes the default window,
+only one point light can have a shadow. Other types of lights can have up to 64 each.
+Materials that move vertices need `setDepthShaderMain()`, whose `main()` passes the position
+to `sendShadowDepthWorldPosition()`.
+
+A cube map comes from a panorama with a ratio of 2:1. It lights all PBR materials while it is
+enabled. If there are several, the first enabled one is used. Only `.hdr` and `.exr` files
+contain enough information for light and reflections. With other images, materials get a
+neutral light, and `draw()` shows them darker. `useCache` stores the calculated maps as files.
+
+`lightAccess.h`, `cubeMapAccess.h` and `cubeMapStore.h` work around native problems:
+
+- Lights and shadows get their numbers at different times, so a shadow could belong to another
+  light. A light now takes both numbers in its constructor. A light that was never enabled
+  therefore ends the full brightness that materials have without any light.
+- Several shadows of one type shared a depth map in the first frame.
+- A light that points straight down had no valid view matrix.
+- Passes ended in the framebuffer of the window, and needed `of.enableDepthTest()`.
+- Any cube map changed the look of PBR materials, even an empty or destroyed one. Shaders did
+  not notice a cube map that was loaded later.
+- `setup()` of a material with a depth shader could crash the next pass. Changed definitions
+  and sources did not reach the depth shader.
+- Destroyed lights still counted, so materials stayed black after a hot reload without lights.
+
+`setUseBrdfLutTexture()` is skipped, because the native PBR shader does not compile with it.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/shadow.js` and look for `SHADOW PASS`. The test uses a
+panorama from the examples of openFrameworks. It logs errors for a missing file, and a warning
+for a pass that it leaves open.
 
 ## Object ownership
 

@@ -119,7 +119,9 @@ All bindings live on the global `of` object:
 - `new of.Node()` — `.setPosition(x,y,z)`, `.rotateDeg(deg,x,y,z)`, `.setParent(node)`, `.lookAt(pointOrNode)`, `.getGlobalPosition()`, `.transformGL()`, `.restoreTransformGL()`, `.draw()`
 - `new of.Camera()` — everything from `of.Node`, plus `.begin()`, `.end()`, `.setFov(deg)`, `.enableOrtho()`, `.worldToScreen(point)`, `.screenToWorld(point)`, `.drawFrustum()`
 - `new of.EasyCam()` — everything from `of.Camera`, plus `.setDistance(d)`, `.setTarget(pointOrNode)`, `.enableInertia()`, `.setControlArea(rect)`, `.addInteraction(type,button,key)`, `.disableMouseInput()`
-- `new of.Light()` — everything from `of.Node`, plus `.enable()`, `.disable()`, `.setDirectional()`, `.setSpotlight(degrees, exponent)`, `.setPointLight()`, `.setDiffuseColor(color)`, `.setAttenuation(constant, linear, quadratic)`
+- `new of.Light()` — everything from `of.Node`, plus `.enable()`, `.disable()`, `.setDirectional()`, `.setSpotlight(degrees, exponent)`, `.setPointLight()`, `.setDiffuseColor(color)`, `.setAttenuation(constant, linear, quadratic)`, `.getShadow()`, `.renderShadow(draw)`
+- `light.getShadow()` — `.setEnabled(bool)`, `.setStrength(s)`, `.setNearClip(d)`, `.setFarClip(d)`, `.setBias(b)`, `.setShadowType(of.SHADOW_TYPE_PCF_HIGH)`, `.setSampleRadius(r)`, `.setDirectionalBounds(w, h)`, `.drawFrustum()`; for all lights: `of.Shadow.enableAllShadows()`, `of.Shadow.setAllShadowTypes(type)`; see [shadows.js](3d/shadows.js)
+- `new of.CubeMap()` — `.load(path, resolution)`, `.load({ filePath, resolution, useCache, ... })`, `.draw()`, `.setEnabled(bool)`, `.setExposure(0..1)`, `.hasCubeMap()`; lights and reflects in all PBR materials
 - `new of.Material()` — `.setup({ diffuse, metallic, roughness, ... })`, `.begin()`, `.end()`, `.setDiffuseColor(color)`, `.setShininess(n)`, `.setDiffuseTexture(texture)`, `.setNormalTexture(texture)`, `.loadTexture(of.MATERIAL_TEXTURE_DIFFUSE, path)`, `.setCustomUniform1f(name, value)`; see [lights.js](3d/lights.js)
 - `new of.Serial()` — `.getDeviceList()`, `.setup(device, baud=9600)`, `.isInitialized()`, `.available()`, `.readLine()`, `.readString(max=256)`, `.readBytes(max)`, `.readByte()`, `.writeString(text)`, `.writeBytes(data)`, `.writeByte(byte)`, `.flush()`, `.drain()`, `.close()`
 
@@ -284,5 +286,7 @@ Press **I** in the sender to transmit the logo as an OSC blob on `/image`. Mouse
 | `3d/ribbon.js` | Port of cameraRibbonExample — mouse trail becomes a tapered 3D ribbon; Space to orbit the sculpture |
 | `3d/primitives.js` | Port of 3DPrimitivesExample — sphere, box, and mesh-built torus/cylinder/cone/plane; auto-spin + wireframe toggle |
 | `3d/advanced3d.js` | Port of advanced3dExample — 100-particle swarm with Simple Harmonic Motion; springs to origin + light attractor |
+| `3d/lights.js` | Two moving lights on Phong and PBR materials; `1`, `2` toggle the lights |
+| `3d/shadows.js` | Spotlight with shadows, and a panorama that lights and reflects in metal; `s`, `t`, `e`, `b` change the settings |
 | `chocons/oscSender.js` | Port of oscSenderExample — sends mouse position, button events, and image blobs to localhost:12345 (requires chocon; see **Chocons** above) |
 | `chocons/oscReceiver.js` | Port of oscReceiveExample — listens on port 12345, displays remote mouse and received image blobs |

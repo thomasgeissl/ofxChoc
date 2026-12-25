@@ -53,8 +53,6 @@ def policy(f):
         return "skip: deprecated"
     if name == "getSettings":
         return "skip: written by hand"
-    if "epthShader" in name:
-        return "skip: shadows are not exposed"
     if name == "uploadMatrices":
         return "skip: called by the renderer"
     if name == "setCustomUniformTexture" and "int" in sig:

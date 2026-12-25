@@ -892,8 +892,18 @@ interface OfLight extends OfNode {
   getDiffuseColor(): OfColor;
   getSpecularColor(): OfColor;
   getLightID(): number;
+  shouldRenderShadowDepthPass(): boolean;
+  getNumShadowDepthPasses(): number;
+  beginShadowDepthPass(): boolean;
+  beginShadowDepthPass(aPassIndex: number): boolean;
+  endShadowDepthPass(): boolean;
+  endShadowDepthPass(aPassIndex: number): boolean;
   /** Another light with the same settings, transform and parent. */
   clone(): OfLight;
+  /** The settings of the shadow, which is off by default. */
+  getShadow(): OfShadow;
+  /** Calls draw() for every pass of the depth map, or not at all if there is no shadow. */
+  renderShadow(draw: () => void): this;
 }
 interface OfLightConstructor {
   new(): OfLight;
@@ -939,6 +949,10 @@ interface OfMaterial {
   setup(settings: OfMaterialSettings): this;
   /** override the default main shader functions for vert or frag shader. (PBR) */
   setShaderMain(aShaderSrc: string, atype: 35633 | 35632, skey: string): this;
+  /** override the default depth main shader functions for vertex, ie for correct shadows if */
+  setDepthShaderMain(aShaderSrc: string, skey: string): this;
+  /** used by shadows to determine if this material has a unique depth shader. */
+  hasDepthShader(): boolean;
   /** Set all material colors: reflectance type */
   setColors(oDiffuse: { r: number; g: number; b: number; a?: number }, oAmbient: { r: number; g: number; b: number; a?: number }, oSpecular: { r: number; g: number; b: number; a?: number }, emissive: { r: number; g: number; b: number; a?: number }): this;
   /** Set the diffuse reflectance. (Phong, PBR) */
@@ -1075,6 +1089,141 @@ interface OfMaterialConstants {
   readonly MATERIAL_TEXTURE_CLEARCOAT_NORMAL: 15;
 }
   // END generated ofMaterial
+
+  // BEGIN generated ofShadow
+interface OfShadow {
+  /** Get the enabled state. */
+  getIsEnabled(): boolean;
+  /** Set the enabled state. */
+  setEnabled(ab: boolean): this;
+  /** Get the near clip. */
+  getNearClip(): number;
+  /** Get the far clip. */
+  getFarClip(): number;
+  /** Set the near clip. */
+  setNearClip(anear: number): this;
+  /** Set the far clip. */
+  setFarClip(afar: number): this;
+  /** Is multi pass rendering enabled for point lights. */
+  isMultiCubeFacePass(): boolean;
+  isSingleOmniPass(): boolean;
+  /** Set omni pass render for point lights. Cube maps are rendered for point lights. */
+  setSingleOmniPass(ab: boolean): this;
+  /** Get number of shadow depth pases, 1 or 6 point lights without single omni pass. */
+  getNumShadowDepthPasses(): number;
+  /** Get the depth map width for this shadow type. */
+  getDepthMapWidth(): number;
+  /** Get the depth map height for this shadow type. */
+  getDepthMapHeight(): number;
+  /** Set the shadow type, the fidelity of the shadow. */
+  setDirectionalBounds(aWorldWidth: number, aWorldHeight: number): this;
+  /** Set the shadow type, the fidelity of the shadow. */
+  setShadowType(atype: 0 | 1 | 2 | 3): this;
+  /** Is culling of triangles enabled. Change the winding order using setFrontFaceWindingOrder() */
+  isCullingEnabled(): boolean;
+  /** Is culling of triangles enabled. Change the winding order using setFrontFaceWindingOrder() */
+  setCullingEnabled(ab: boolean): this;
+  /** Get winding order of front faces used for culling. */
+  getFrontFaceWindingOrder(): number;
+  /** Set winding order of front faces used for culling. */
+  setFrontFaceWindingOrder(aw: 2304 | 2305): this;
+  /** Get the strength of the shadow. */
+  getStrength(): number;
+  /** Set the strength of the shadow, higher values yield darker results. */
+  setStrength(astrength: number): this;
+  /** Get the bias of the shadow depth sampling. */
+  getBias(): number;
+  /** Set the bias of the shadow depth sampling, helpful for reducing shadow acne. */
+  setBias(abias: number): this;
+  /** Get the bias the shadow depth sampling along the normal by this amount. */
+  getNormalBias(): number;
+  /** Bias the shadow depth sampling along the normal by this amount. */
+  setNormalBias(abias: number): this;
+  /** Get the sample radius which the shadow is sampled around a disk. */
+  getSampleRadius(): number;
+  /** Set the sample radius which the shadow is sampled around a disk. */
+  setSampleRadius(aradius: number): this;
+  /** Draw the bounds of the shadow. Helpful for determing if the area of interest */
+  drawFrustum(): this;
+  /** Get the ofShadowType as a string representation. */
+  getShadowTypeAsString(): string;
+}
+interface OfShadowConstructor {
+  getNumTotalPossibleShadows(aLightType: 0 | 1 | 2 | 3): number;
+  /** Set the depth map resolution, default is 1024 and 512 for OPENGL_ES. */
+  setDepthMapResolution(aLightType: 0 | 1 | 2 | 3, ares: number): this;
+  setDepthMapResolution(aLightType: 0 | 1 | 2 | 3, awidth: number, aheight: number): this;
+  /** Determine if any shadow is active. */
+  hasActiveShadows(): boolean;
+  enableAllShadows(): this;
+  disableAllShadows(): this;
+  setAllShadowTypes(atype: 0 | 1 | 2 | 3): this;
+  setAllShadowDepthResolutions(awidth: number, aheight: number): this;
+  setAllShadowBias(bias: number): this;
+  setAllShadowNormalBias(normalBias: number): this;
+  setAllShadowSampleRadius(sampleRadius: number): this;
+  areShadowsSupported(): boolean;
+}
+interface OfShadowConstants {
+  readonly SHADOW_TYPE_HARD: 0;
+  readonly SHADOW_TYPE_PCF_LOW: 1;
+  readonly SHADOW_TYPE_PCF_MED: 2;
+  readonly SHADOW_TYPE_PCF_HIGH: 3;
+  readonly GL_CW: 2304;
+  readonly GL_CCW: 2305;
+}
+  // END generated ofShadow
+
+  // BEGIN generated ofCubeMap
+interface OfCubeMapSettings {
+  /** A panorama with a ratio of 2:1. Only .hdr and .exr files light materials. */
+  filePath: string;
+  cacheDirectory?: string;
+  overwriteCache?: boolean;
+  useCache?: boolean;
+  flipVertically?: boolean;
+  useMaximumPrecision?: boolean;
+  resolution?: number;
+  irradianceRes?: number;
+  preFilterRes?: number;
+}
+interface OfCubeMap {
+  load(apath: string, aFaceResolution: number, aBFlipY?: boolean): boolean;
+  load(apath: string, aFaceResolution: number, aBFlipY: boolean, aIrradianceRes: number, aPreFilterRes: number): boolean;
+  load(aSettings: OfCubeMapSettings): boolean;
+  /** Clear the GL textures. */
+  clear(): this;
+  /** Calls drawCubeMap(); */
+  draw(): this;
+  /** Render the cube map. */
+  drawCubeMap(): this;
+  /** Render the irradiance map. */
+  drawIrradiance(): this;
+  /** Render prefilted map. */
+  drawPrefilteredCube(aRoughness: number): this;
+  isEnabled(): boolean;
+  setEnabled(ab: boolean): this;
+  hasCubeMap(): boolean;
+  hasPrefilteredMap(): boolean;
+  hasIrradianceMap(): boolean;
+  getFaceResolution(): number;
+  /** Does this platform support HDR. */
+  doesSupportHdr(): boolean;
+  /** Is this cube map HDR. */
+  isHdr(): boolean;
+  /** Are the textures GL_RGB16F. */
+  isMediumPrecision(): boolean;
+  /** Set the exposure of the cube map. */
+  setExposure(aExposure: number): this;
+  /** Get the exposure of the cube map. */
+  getExposure(): number;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+}
+interface OfCubeMapConstructor {
+  new(): OfCubeMap;
+}
+  // END generated ofCubeMap
 
   // BEGIN generated ofSerial
 interface OfSerial {
@@ -2444,7 +2593,7 @@ interface OfRectConstructor {
 
 // ── The global `of` object ────────────────────────────────────────────────────
 
-interface OfNamespace extends OfRectConstants, OfMaterialConstants {
+interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowConstants {
   // BEGIN generated ofGraphics
   readonly OUTLINE: 0;
   readonly FILLED: 1;
@@ -3348,7 +3497,9 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants {
   Camera: OfCameraConstructor;
   EasyCam: OfEasyCamConstructor;
   Light: OfLightConstructor;
+  Shadow: OfShadowConstructor;
   Material: OfMaterialConstructor;
+  CubeMap: OfCubeMapConstructor;
   Serial: OfSerialConstructor;
   readonly SERIAL_NO_DATA: -2;
   readonly SERIAL_ERROR: -1;

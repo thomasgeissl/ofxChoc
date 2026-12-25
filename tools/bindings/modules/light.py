@@ -25,8 +25,23 @@ EXTRA_JS = """    clone() {
         return parent ? copy.setParent(parent) : copy;
     }
     setParent(...a) { super.setParent(...a); _ofLight_refresh(this.#id); return this; }
-    clearParent(...a) { super.clearParent(...a); _ofLight_refresh(this.#id); return this; }""".split("\n")
-EXTRA_TYPES = ["  /** Another light with the same settings, transform and parent. */", "  clone(): OfLight;"]
+    clearParent(...a) { super.clearParent(...a); _ofLight_refresh(this.#id); return this; }
+    #shadow;
+    getShadow() { return this.#shadow ??= _ofShadow_of(this); }
+    renderShadow(draw) {
+        if (typeof draw !== "function") throw new TypeError("Invalid arguments for Light.renderShadow");
+        const passes = this.shouldRenderShadowDepthPass() ? this.getNumShadowDepthPasses() : 0;
+        for (let i = 0; i < passes; i++) {
+            this.beginShadowDepthPass(i);
+            try { draw(); } finally { this.endShadowDepthPass(i); }
+        }
+        return this;
+    }
+    static #expose = globalThis._ofLight_id = light => light.#id;""".split("\n")
+EXTRA_TYPES = ["  /** Another light with the same settings, transform and parent. */", "  clone(): OfLight;",
+               "  /** The settings of the shadow, which is off by default. */", "  getShadow(): OfShadow;",
+               "  /** Calls draw() for every pass of the depth map, or not at all if there is no shadow. */",
+               "  renderShadow(draw: () => void): this;"]
 
 
 def color(var, offset):
@@ -37,14 +52,16 @@ def color(var, offset):
 
 
 def policy(f):
-    if "ShadowDepthPass" in f["name"] or f["name"] == "getShadow":
-        return "skip: shadows are not exposed"
+    if f["name"] == "getShadow":
+        return "skip: written by hand"
     return "native method"
 
 
 def argument(param, var, offset, enums):
     if "ofFloatColor" in param["type"]:
         return color(var, offset)
+    if param["type"] == "GLenum":
+        return Argument("number", f"[0, 1, 2, 3, 4, 5].includes({var})", [var], f"fromJS<int>(v[{offset}])")
     return None
 
 
@@ -65,7 +82,9 @@ def check(f, param, var):
 
 
 def before(f):
-    return []
+    # Lights with a shadow allocate another depth map, which binds the framebuffer of the window.
+    changes = ("setPointLight", "setDirectional", "setSpotlight", "setAreaLight")
+    return ["const ofxChocGLStateScope state;"] if f["name"] in changes else []
 
 
 def after(f):

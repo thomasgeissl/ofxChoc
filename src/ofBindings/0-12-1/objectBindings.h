@@ -21,7 +21,9 @@
 #include "generatedCamera.h"
 #include "generatedEasyCam.h"
 #include "generatedLight.h"
+#include "generatedShadow.h"
 #include "generatedMaterial.h"
+#include "generatedCubeMap.h"
 #include "generatedVideoPlayer.h"
 #include "generatedVideoGrabber.h"
 #include "generatedSoundPlayer.h"
@@ -53,17 +55,21 @@ struct Registry {
     ObjectStore<ofBuffer>           buffers;
     ofxChocTextures::Store          textures;
     ofxChocMaterials::Store         materials;
+    ofxChocCubeMaps::Store          cubeMaps;
 
     Registry() {
         materials.textures = &textures;
         materials.shaders = &shaders;
+        cubeMaps.materials = &materials;
+        cubeMaps.shaders = &shaders;
     }
     Registry(const Registry&) = delete;
     Registry& operator=(const Registry&) = delete;
 
-    // Closes the materials, shaders, cameras and FBOs that a call into JavaScript leaves open.
+    // Closes the materials, shaders, cameras, shadow passes and FBOs that a call into JavaScript leaves open.
     struct Scope {
         ofxChocFbos::Scope fbos;
+        ofxChocLights::Scope shadows;
         ofxChocNodes::Scope nodes;
         ofxChocShaders::Scope shaders;
         ofxChocMaterials::Scope materials; // destroyed first
@@ -88,6 +94,7 @@ struct Registry {
         else if (kind == "serial") serials.remove(id);
         else if (kind == "texture") textures.remove(id);
         else if (kind == "material") materials.remove(id);
+        else if (kind == "cubemap") cubeMaps.remove(id);
     }
 
     // Memory that scripts may copy through typed arrays, see ownership.h.
@@ -105,6 +112,7 @@ struct Registry {
 
     void clear() {
         materials.clear();
+        cubeMaps.clear();
         shaders.clear();
         nodes.clear();
         textures.clear();
@@ -149,7 +157,9 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ctx.run("of.Camera = Camera;"); // the base class of EasyCam
     ofxChocGenerated::easycam::bind(ctx, reg.nodes);
     ofxChocGenerated::light::bind(ctx, reg.nodes);
+    ofxChocGenerated::shadow::bind(ctx, reg.nodes);
     ofxChocGenerated::material::bind(ctx, reg.materials);
+    ofxChocGenerated::cubemap::bind(ctx, reg.cubeMaps);
     ofxChocGenerated::videoplayer::bind(ctx, reg.videoPlayers, reg.pixels);
     ofxChocGenerated::videograbber::bind(ctx, reg.videoGrabbers, reg.pixels);
     ofxChocGenerated::soundplayer::bind(ctx, reg.soundPlayers);
@@ -173,7 +183,9 @@ of.SoundStream  = SoundStream;
 of.Font         = Font;
 of.EasyCam      = EasyCam;
 of.Light        = Light;
+of.Shadow       = Shadow;
 of.Material     = Material;
+of.CubeMap      = CubeMap;
 of.Serial       = Serial;
 of.Vec2         = Vec2;
 of.Vec3         = Vec3;

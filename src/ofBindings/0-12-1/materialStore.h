@@ -2,6 +2,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "lightAccess.h"
+#include "cubeMapAccess.h"
 #include "registry.h"
 #include "shaderStore.h"
 #include "textureStore.h"
@@ -19,12 +20,15 @@ using Source = ofxChocTextures::Store::View;
 /// keeps the sources and looks up their textures in begin().
 struct Material : ofMaterial {
     Material() = default;
-    Material(const Material& other) : ofMaterial(other), textures(other.textures), defines(other.defines), uniforms(other.uniforms) { mBound = false; }
+    Material(const Material& other) : ofMaterial(other), textures(other.textures), defines(other.defines), uniforms(other.uniforms),
+        environment(other.environment), depthSource(other.depthSource), depthKey(other.depthKey), depthId(other.depthId) { mBound = false; }
     Material& operator=(const Material&) = delete;
 
     void begin() {
         updateTextures(false);
         ofxChocLights::Light::refreshAll();
+        updateEnvironment();
+        updateDepthShader();
         ofMaterial::begin();
     }
 
@@ -35,6 +39,10 @@ struct Material : ofMaterial {
         for (auto& d : defines) removeDefine(d.first, d.second);
         for (auto& u : uniforms) ofMaterial::removeShaderDefine(u);
         removeShaderDefine("HAS_CLEAR_COAT");
+        ofMaterial::removeShaderDefine(environment);
+        environment.clear();
+        if (!depthKey.empty()) setPBR(true);
+        clearDepthShader(); // the native class crashes in the next shadow pass otherwise
         ofMaterial::setup(settings);
         setPBR(settings.isPbr);
         for (auto& u : uniforms) ofMaterial::addShaderDefine(u, "1");
@@ -87,6 +95,15 @@ struct Material : ofMaterial {
         return true;
     }
 
+    /// The native class only compares the keys, and does not notice other changes.
+    void setDepthShaderMain(const std::string& source, const std::string& key) {
+        if (key.empty()) return clearDepthShader();
+        if (!isPBR()) return ofMaterial::setDepthShaderMain(source, key); // logs a warning
+        depthSource = source;
+        depthKey = key;
+        updateDepthShader();
+    }
+
     Source getLoadedTexture(ofMaterialTextureType type) const { return textures.at(getUniformName(type)).source; }
 
     /// Native shader variants differ by the names of definitions, but not by their values.
@@ -122,6 +139,33 @@ private:
     std::map<std::string, Texture> textures; // by the name of the uniform
     std::map<std::string, std::string> defines;
     std::set<std::string> uniforms;
+    std::string environment;
+    std::string depthSource, depthKey, depthId;
+
+    void updateEnvironment() {
+        const auto variant = isPBR() ? ofxChocCubeMaps::CubeMap::variant() : "";
+        if (variant == environment) return;
+        ofMaterial::removeShaderDefine(environment);
+        environment = variant;
+        ofMaterial::addShaderDefine(environment, "1");
+    }
+
+    void updateDepthShader() {
+        if (depthKey.empty() || !isPBR()) return;
+        const auto id = depthKey + "_" + ofToString(std::hash<std::string>()(depthSource + getDefinesString()));
+        if (id == depthId) return;
+        depthId = id;
+        ofMaterial::setDepthShaderMain(depthSource, id);
+    }
+
+    void clearDepthShader() {
+        if (depthKey.empty()) return;
+        const bool pbr = isPBR();
+        setPBR(true); // required by the native function
+        ofMaterial::setDepthShaderMain("", "");
+        setPBR(pbr);
+        depthKey = depthId = depthSource = "";
+    }
 
     static std::string marker(const std::string& name, const std::string& value) {
         return "OFXCHOC_" + name + "_" + ofToString(std::hash<std::string>()(value));

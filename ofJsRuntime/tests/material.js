@@ -228,7 +228,7 @@ function shaders() {
     check(shader.setup(sources("0.0, 1.0, 0.0")), "shader");
     const custom = matte(red).setCustomShader(shader);
     check(rgb(render(custom), 0, 255, 0), "custom shader");
-    check(rgb(render(custom.setCustomShader(null)), 0, 0, 0), "no custom shader");
+    check(rgb(render(custom.setCustomShader(null)), 255, 0, 0), "no custom shader " + show(render(custom)));
     shader.begin();
     const plain = matte(red).begin().end();
     fbo.begin();

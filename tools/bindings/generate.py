@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from parser import declarations, class_members
-from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect, events, lighting, light, material
+from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect, events, lighting, light, shadow, material, cube_map
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
@@ -22,7 +22,8 @@ MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d, "utils"
            "serial": serial,
            "vec2": vec2, "vec3": vec3, "rect": rect,
            "events": events,
-           "lighting": lighting, "light": light, "material": material}
+           "lighting": lighting, "light": light, "shadow": shadow,
+           "material": material, "cubeMap": cube_map}
 
 
 def main():
