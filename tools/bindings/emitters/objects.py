@@ -3,6 +3,7 @@
 The wrapper holds an ownership token, so the native object is released when
 JavaScript drops the wrapper. Methods returning void return `this`. A module with
 BASE emits a subclass, whose native object lives in the store of the base class.
+BASE_KEY, BASE_OBJECT and BASE_TS name it if it is not a class of `of` derived from Node.
 A module with PART_OF emits the class of a native member, whose wrapper keeps the
 wrapper of its owner alive. STATIC names the native class of static functions.
 """
@@ -80,7 +81,7 @@ def stores(module):
 def register(target, count, body, names=("store",)):
     code = "\n".join(body)
     capture = ", ".join("&" + name for name in names
-                        if name + "." in code or name + "," in code)
+                        if any(name + end in code for end in (".", ",", " }")))
     return [f'    ctx.registerFunction("{target}", [{capture}](choc::javascript::ArgumentList v) -> choc::value::Value {{',
             f"        if (v.size() != {count}) return {{}};", *("        " + line for line in body), "    });"]
 
@@ -182,7 +183,7 @@ def render(module, model, enums):
     tag = kind
     prelude = "".join("\n" + line for line in getattr(module, "PRELUDE", ()))
     js = [f"""    ctx.run(R"{tag}({getattr(module, "TARGET", f"var {name}")} = (() => {{
-const key = {"_ofNode_key" if base else "Symbol()"};{prelude}
+const key = {getattr(module, "BASE_KEY", "_ofNode_key") if base else "Symbol()"};{prelude}
 const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.z === undefined || Number.isFinite(p.z));
 const points = p => Array.isArray(p) && Array.from(p).every(point);
 const flat = p => p.flatMap(q => [q.x, q.y, q.z ?? 0]);
@@ -200,7 +201,7 @@ const wrap = id => new {name}(key, id);
 const create = a => {{
     while (a.length && a[a.length-1] === undefined) a.pop();"""]
     js = js[0].split("\n")
-    instance = [f"interface {module.TS} {f'extends Of{base} ' if base else ''}{{"]
+    instance = [f"interface {module.TS} {f'extends {getattr(module, "BASE_TS", f"Of{base}")} ' if base else ''}{{"]
     static = [f"interface {module.TS}Constructor {{"]
     groups = grouped(model)
     for i, f in enumerate(groups.pop("constructor", [])):
@@ -218,7 +219,7 @@ const create = a => {{
                *("    " + line for line in getattr(module, "PRIVATE", ()))]
               if not base else
               # The base class owns the native object.
-              [f'    throw new TypeError("Invalid arguments for {name}");', '};', f'class {name} extends of.{base} {{',
+              [f'    throw new TypeError("Invalid arguments for {name}");', '};', f'class {name} extends {getattr(module, "BASE_OBJECT", f"of.{base}")} {{',
                '    #id;', '    constructor(...a) {', '        const id = a[0] === key ? a[1] : create(a);',
                '        super(key, id, a[2]);', '        this.#id = id;', '    }'])
     for js_name, overloads in groups.items():

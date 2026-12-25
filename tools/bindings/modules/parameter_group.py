@@ -65,7 +65,7 @@ EXTRA_TYPES = f"""  /** Add parameters and other groups. Their names must differ
   removeListener(listener: (parameter: OfParameter, group: OfParameterGroup) => void): this;""".split("\n")
 
 EPILOGUE = """globalThis._ofParameterGroup_wrap = wrap;
-groupId = ParameterGroup.idOf;
+groupId = globalThis._ofParameterGroup_id = ParameterGroup.idOf;
 delete ParameterGroup.idOf;
 const save = (json, item) => {
     if (!item.isSerializable()) return;

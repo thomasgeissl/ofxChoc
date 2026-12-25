@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file`, `--module directory`, `--module parameter` or `--module parameterGroup`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file`, `--module directory`, `--module parameter`, `--module parameterGroup`, `--module baseGui`, `--module guiGroup`, `--module panel` or `--module gui`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -930,6 +930,60 @@ does not allow it. A group that was removed from another group cannot be renamed
 Run `ofJsRuntime -f ofJsRuntime/tests/parameter.js` and look for `PARAMETER PASS`. The test logs
 expected errors from failing and endless listeners.
 
+## Panels
+
+The `baseGui`, `guiGroup`, `panel` and `gui` modules read the headers of ofxGui and generate
+`ofx.BaseGui`, `ofx.GuiGroup`, `ofx.Panel` and functions such as `ofx.guiSetDefaultWidth()`. They
+are compiled if the app lists ofxGui in `addons.make`, as `ofJsRuntime` does.
+
+```js
+const radius = new of.Parameter("radius", 20, 1, 100);
+const settings = new of.ParameterGroup("settings", radius, new of.Parameter("reset"));
+settings.get("reset").addListener(() => settings.reInit());
+const panel = new ofx.Panel(settings, "settings.json", 10, 10);
+
+function draw() {
+    of.drawCircle(300, 200, radius.get());
+    panel.draw();
+}
+```
+
+`add()` takes parameters and groups, and chooses the control by the type of the value.
+`addLabel()`, `addInputField()` and `addColorPicker()` choose another. As in C++, a panel made
+from a group shares it, so `panel.add()` also adds to the group. Parameters added to the group
+later do not appear in the panel. Numbers without limits get a slider from 0 to 1, and whole
+numbers without limits an input field. Sliders have the precision of 32-bit numbers.
+
+`getControl()` returns a new object for a control, or null. It keeps the whole panel alive. Colors
+set on a panel do not apply to its controls. Set them on each control, or use
+`ofx.guiSetFillColor()` and others before creating the panel. A hot reload resets these.
+
+Panels react while they are drawn in every frame. They handle the mouse before the sketch, whose
+`mousePressed()` and others are not called for events on a panel. Draw them with the depth test
+disabled.
+
+The icons in the header call `saveToFile()` and `loadFromFile()`. The default file is
+`settings.json` in the data folder, not `settings.xml` as in C++. Files have the same format as in
+C++. XML files cannot restore rectangles.
+
+`guiAccess.h` works around native problems:
+
+- `getIntSlider()` and others added a new control for a missing name. Use `getControl()`.
+- Creating a panel cut the link between a group and the groups inside it, so that listeners of the
+  outer group missed changes.
+- Destroying a panel while it handles the mouse was undefined. Its removal now waits until the listeners have returned.
+- The sliders of a color named "g", "b" or "a" changed the wrong channel. A warning remains.
+- `clear()` forgot the name of the panel, and a second `minimize()` the header colors of a color.
+- A font that failed to load was used anyway, and some files crashed. `ofx.guiSetFont()` returns
+  false. With OpenGL 2.1, it throws an error if panels exist, because drawing them would crash.
+
+`clear()` and `setup()` release the old controls together with the panel. To rebuild a panel
+often, create a new one. `add()` throws an error in listeners. Sliders of `ofxGui` cannot be
+created without a parameter.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/gui.js` and look for `GUI PASS`. The test logs expected
+errors. It does not simulate the mouse.
+
 ## Object ownership
 
 `emitters/objects.py` emits classes whose native objects live in an
@@ -938,7 +992,8 @@ expected errors from failing and endless listeners.
 removes the native object. Temporaries are released at once, and `destroy()`
 releases an object early. To add a class, define its policy, add its store to
 `Registry` and handle its kind in `Registry::release()`. A module with `BASE` emits a
-subclass and shares the store and token of its base class.
+subclass and shares the store and token of its base class. `BASE_KEY`, `BASE_OBJECT` and
+`BASE_TS` name base classes that do not derive from `of.Node`.
 
 For bulk data, `Registry::access()` exposes native memory by kind.
 `_ofxChoc_read()` and `_ofxChoc_write()` copy it to and from an `ArrayBuffer`.

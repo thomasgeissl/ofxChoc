@@ -73,7 +73,7 @@ def declarations(database, clang, header, enums):
             continue
         if node["kind"] == "FunctionTemplateDecl":
             node = next(n for n in node["inner"] if n["kind"] == "FunctionDecl")
-        if node["kind"] != "FunctionDecl" or not re.match(r"of[A-Z]", node["name"]):
+        if node["kind"] != "FunctionDecl" or not re.match(r"ofx?[A-Z]", node["name"]):
             continue
         name = node["name"]
         signature = node["type"]["qualType"]
@@ -84,7 +84,8 @@ def declarations(database, clang, header, enums):
         params = [dict(name=p.get("name", "arg"), type=p["type"]["qualType"], optional="init" in p)
                   for p in children if p["kind"] == "ParmVarDecl"]
         brief = brief_comment(children)
-        yield dict(brief=brief, name=name, js=name[2].lower()+name[3:], signature=signature,
+        short = re.sub(r"^ofx?", "", name)
+        yield dict(brief=brief, name=name, js=short[0].lower()+short[1:], signature=signature,
                    result=signature.split(" (")[0], params=params,
                    deprecated=any(p["kind"] == "DeprecatedAttr" for p in children))
 

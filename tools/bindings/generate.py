@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from parser import declarations, class_members
-from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect, events, lighting, light, shadow, material, cube_map, files, file_path, file, directory, parameter, parameter_group
+from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect, events, lighting, light, shadow, material, cube_map, files, file_path, file, directory, parameter, parameter_group, base_gui, gui_group, panel, gui
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
@@ -25,7 +25,8 @@ MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d, "utils"
            "lighting": lighting, "light": light, "shadow": shadow,
            "material": material, "cubeMap": cube_map,
            "files": files, "filePath": file_path, "file": file, "directory": directory,
-           "parameter": parameter, "parameterGroup": parameter_group}
+           "parameter": parameter, "parameterGroup": parameter_group,
+           "baseGui": base_gui, "guiGroup": gui_group, "panel": panel, "gui": gui}
 
 
 def main():
@@ -46,7 +47,7 @@ def main():
         enums = {}
         model = []
         for relative in (module.HEADER, *getattr(module, "EXTRA_HEADERS", ())):
-            header = ROOT.parents[1] / "libs/openFrameworks" / relative
+            header = ROOT.parents[1] / ("" if relative.startswith("addons/") else "libs/openFrameworks") / relative
             args = (opts.build / "compile_commands.json", opts.clang, header)
             if hasattr(module, "CLASS"):
                 functions = list(class_members(*args, enums, module.CLASS))

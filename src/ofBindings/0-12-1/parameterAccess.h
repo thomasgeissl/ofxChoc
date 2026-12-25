@@ -260,13 +260,16 @@ struct Group {
     explicit Group(const std::string& name = "") : reference(std::make_shared<ofParameterGroup>(name)) {}
 
     /// The native function accepts parameters that it can neither find nor remove later.
-    void add(ofAbstractParameter& p) {
+    void check(const ofAbstractParameter& p) const {
         if (Listeners::running()) throw std::logic_error("Add parameters outside of listeners");
         if (reference->contains(p.getName().empty() ? p.getEscapedName() : p.getName()))
             throw std::invalid_argument("The ParameterGroup already has a parameter named " + p.getEscapedName());
         const auto* group = dynamic_cast<const ofParameterGroup*>(&p);
         if (group && (group->isReferenceTo(*reference) || holds(*group, *reference)))
             throw std::invalid_argument("A ParameterGroup cannot contain itself");
+    }
+    void add(ofAbstractParameter& p) {
+        check(p);
         reference->add(p);
     }
 

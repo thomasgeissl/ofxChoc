@@ -2827,6 +2827,117 @@ interface OfRectConstructor {
 
 // ── The global `of` object ────────────────────────────────────────────────────
 
+// ── ofxGui ──
+
+  // BEGIN generated ofBaseGui
+interface OfxBaseGui {
+  draw(): this;
+  getName(): string;
+  setName(name: string): this;
+  setPosition(p: { x: number; y: number; z?: number }): this;
+  setPosition(x: number, y: number): this;
+  setSize(w: number, h: number): this;
+  setShape(r: { x: number; y: number; width: number; height: number }): this;
+  setShape(x: number, y: number, w: number, h: number): this;
+  getPosition(): OfVec3;
+  getShape(): OfRect;
+  getWidth(): number;
+  getHeight(): number;
+  getHeaderBackgroundColor(): OfColor;
+  getBackgroundColor(): OfColor;
+  getBorderColor(): OfColor;
+  getTextColor(): OfColor;
+  getFillColor(): OfColor;
+  setHeaderBackgroundColor(color: { r: number; g: number; b: number; a?: number }): this;
+  setBackgroundColor(color: { r: number; g: number; b: number; a?: number }): this;
+  setBorderColor(color: { r: number; g: number; b: number; a?: number }): this;
+  setTextColor(color: { r: number; g: number; b: number; a?: number }): this;
+  setFillColor(color: { r: number; g: number; b: number; a?: number }): this;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** The parameter or group behind this control, or null for a part of a vector, rectangle or color. */
+  getParameter(): any;
+  /** The group that contains this control, or null. */
+  getParent(): OfxGuiGroup | null;
+  /** Save the values to a .json or .xml file in the data folder. Returns false if that fails. */
+  saveToFile(path: string): boolean;
+  /** Load values from a .json or .xml file. Returns false if the file is missing or invalid. */
+  loadFromFile(path: string): boolean;
+}
+interface OfxBaseGuiConstructor extends Function {
+  readonly prototype: OfxBaseGui;
+  isHiDpiEnabled(): boolean;
+}
+  // END generated ofBaseGui
+
+  // BEGIN generated ofGuiGroup
+interface OfxGuiGroup extends OfxBaseGui {
+  minimize(): this;
+  maximize(): this;
+  minimizeAll(): this;
+  maximizeAll(): this;
+  isMinimized(): boolean;
+  setWidthElements(w: number): this;
+  clear(): this;
+  getControlNames(): string[];
+  getNumControls(): number;
+  getControl(name: string): any;
+  getControl(num: number): any;
+  enableHeader(): this;
+  disableHeader(): this;
+  isHeaderEnabled(): boolean;
+  /** Add controls for parameters and groups, also to the group behind this one. Their names must differ. */
+  add(...items: (OfParameter | OfParameterGroup)[]): this;
+  /** Show strings that the user cannot change. */
+  addLabel(...items: OfParameter<string>[]): this;
+  /** Add fields to type numbers, instead of sliders. */
+  addInputField(...items: (OfParameter<number> | OfParameter<string>)[]): this;
+  /** Add color wheels, instead of sliders. */
+  addColorPicker(...items: OfParameter<OfColor>[]): this;
+}
+interface OfxGuiGroupConstructor extends Function {
+  readonly prototype: OfxGuiGroup;
+}
+  // END generated ofGuiGroup
+
+  // BEGIN generated ofPanel
+interface OfxPanel extends OfxGuiGroup {
+  /** Replace all controls. The icons in the header load and save the .json or .xml file. */
+  setup(nameOrGroup?: string | OfParameterGroup, filename?: string, x?: number, y?: number): this;
+}
+interface OfxPanelConstructor {
+  new(nameOrGroup?: string | OfParameterGroup, filename?: string, x?: number, y?: number): OfxPanel;
+}
+  // END generated ofPanel
+
+interface OfxNamespace {
+  readonly BaseGui: OfxBaseGuiConstructor;
+  readonly GuiGroup: OfxGuiGroupConstructor;
+  readonly Panel: OfxPanelConstructor;
+  /** From the ofxOsc chocon. */
+  readonly osc: any;
+  // BEGIN generated ofGui
+  readonly EVENT_ORDER_BEFORE_APP: 0;
+  readonly EVENT_ORDER_APP: 100;
+  readonly EVENT_ORDER_AFTER_APP: 200;
+  guiSetHeaderColor(color: { r: number; g: number; b: number; a?: number }): void;
+  guiSetBackgroundColor(color: { r: number; g: number; b: number; a?: number }): void;
+  guiSetBorderColor(color: { r: number; g: number; b: number; a?: number }): void;
+  guiSetTextColor(color: { r: number; g: number; b: number; a?: number }): void;
+  guiSetFillColor(color: { r: number; g: number; b: number; a?: number }): void;
+  guiSetTextPadding(padding: number): void;
+  guiSetDefaultWidth(width: number): void;
+  guiSetDefaultHeight(height: number): void;
+  guiSetDefaultEventsPriority(eventsPriority: 0 | 100 | 200): void;
+  guiEnableHiResDisplay(): void;
+  guiDisableHiResDisplay(): void;
+  /** Use a font for all panels. Returns false and uses the bitmap font if it cannot be loaded. */
+  guiSetFont(path: string, size: number, antialiased?: boolean, fullCharacterSet?: boolean, dpi?: number): boolean;
+  /** Use the default font again. */
+  guiSetBitmapFont(): void;
+  // END generated ofGui
+}
+
 interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowConstants {
   // BEGIN generated ofGraphics
   readonly OUTLINE: 0;
@@ -3788,6 +3899,9 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
 }
 
 declare var of: OfNamespace;
+
+/** Bindings of addons, also of chocons such as `ofx.osc`. */
+declare var ofx: OfxNamespace;
 
 // ── Globals injected by the runtime ──────────────────────────────────────────
 

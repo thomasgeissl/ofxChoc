@@ -38,6 +38,8 @@ The JS runtime embeds [QuickJS](https://bellard.org/quickjs/) via choc and expos
 ### Built-in `of.*` bindings
 A subset of the oF API is available out of the box, e.g. `of.getWidth()`, `of.background()`, `of.drawCircle()`, `new of.Fbo()`, `new of.Shader()`, `new of.Vec2()`. See `src/ofBindings/` for the full list.
 
+Apps with ofxGui in `addons.make`, such as `ofJsRuntime`, also get panels (`new ofx.Panel()`), see `examples-js/gui.js`.
+
 `examples-js/` includes an `of.d.ts` type definitions file and a `jsconfig.json` — open the folder in VS Code to get autocompletion for the `of.*` API.
 
 ### Custom bindings

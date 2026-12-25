@@ -160,7 +160,7 @@ def render(module, model, enums):
     for enum in getattr(module, "ENUMS", ()):
         for key, value in enums[enum].items():
             prop = getattr(module, "ENUM_NAMES", {}).get(key, key.removeprefix("OF_"))
-            js.append(f"of.{prop} = {value};")
+            js.append(f"{target}.{prop} = {value};")
             types.append(f"  readonly {prop}: {value};")
     for method, overloads in grouped(model).items():
         js.append(f"{target}.{method} = (...a) => {{")

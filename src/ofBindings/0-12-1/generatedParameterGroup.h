@@ -278,7 +278,7 @@ class ParameterGroup {
     }
 }
 globalThis._ofParameterGroup_wrap = wrap;
-groupId = ParameterGroup.idOf;
+groupId = globalThis._ofParameterGroup_id = ParameterGroup.idOf;
 delete ParameterGroup.idOf;
 const save = (json, item) => {
     if (!item.isSerializable()) return;

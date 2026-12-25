@@ -35,6 +35,13 @@
 #include "generatedParameterGroup.h"
 #include "textureAccess.h"
 #include "ownership.h"
+#if __has_include("ofxGui.h")
+#define OFXCHOC_GUI 1
+#include "generatedBaseGui.h"
+#include "generatedGuiGroup.h"
+#include "generatedPanel.h"
+#include "generatedGui.h"
+#endif
 
 // ── Registry ─────────────────────────────────────────────────────────────────
 // Holds all C++ objects created from JavaScript.
@@ -58,6 +65,9 @@ struct Registry {
     ObjectStore<ofxChocParameters::Parameter> parameters;
     ObjectStore<ofxChocParameters::Group> parameterGroups;
     ofxChocParameters::Listeners    parameterListeners;
+#ifdef OFXCHOC_GUI
+    ofxChocGui::Store               guis;
+#endif
     ObjectStore<ofPolyline>         polylines;
     ObjectStore<ofPath>             paths;
     ObjectStore<ofPixels>           pixels;
@@ -105,6 +115,9 @@ struct Registry {
         else if (kind == "directory") directories.remove(id);
         else if (kind == "parameter") parameters.remove(id);
         else if (kind == "parametergroup") parameterGroups.remove(id);
+#ifdef OFXCHOC_GUI
+        else if (kind == "basegui") guis.remove(id);
+#endif
         else if (kind == "texture") textures.remove(id);
         else if (kind == "material") materials.remove(id);
         else if (kind == "cubemap") cubeMaps.remove(id);
@@ -140,6 +153,9 @@ struct Registry {
         serials.clear();
         files.clear();
         directories.clear();
+#ifdef OFXCHOC_GUI
+        guis.clear();
+#endif
         parameterListeners.clear();
         parameters.clear();
         parameterGroups.clear();
@@ -197,6 +213,21 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     };
     ofxChocGenerated::parameter::bind(ctx, reg.parameters, reg.parameterGroups);
     ofxChocGenerated::parametergroup::bind(ctx, reg.parameterGroups);
+#ifdef OFXCHOC_GUI
+    ofxChocGui::bind(ctx, reg.guis);
+    reg.guis.icon = [&ctx, &reg](int panel, const std::string& file, bool saving) {
+        Registry::Scope scope(reg);
+        try {
+            ctx.evaluateExpression("_ofxGui_icon(" + ofToString(panel) + "," + ofJson(file).dump() + "," + (saving ? "true" : "false") + ")");
+        } catch (choc::javascript::Error& e) {
+            ofLogError("ofJsRuntime") << e.what();
+        }
+    };
+    ofxChocGenerated::basegui::bind(ctx, reg.guis, reg.parameters, reg.parameterGroups);
+    ofxChocGenerated::guigroup::bind(ctx, reg.guis, reg.parameters, reg.parameterGroups);
+    ofxChocGenerated::panel::bind(ctx, reg.guis, reg.parameterGroups);
+    registerGeneratedGui(ctx);
+#endif
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);
