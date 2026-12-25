@@ -230,8 +230,7 @@ Large blobs are base64-encoded for JS interop. Keep images small (same caveat as
 ### Running the OSC examples
 
 1. Build the chocon (see above) and copy it to `examples-js/chocons/chocons/`.
-2. Add a PNG at `examples-js/chocons/data/of-logo.png` (same asset used by the C++ `oscSenderExample`).
-3. Run receiver and sender in two terminals:
+2. Run receiver and sender in two terminals:
 
 ```bash
 # terminal 1 — from ofJsRuntime/

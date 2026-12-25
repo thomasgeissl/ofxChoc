@@ -128,5 +128,3 @@ function keyPressed(key) {
     else if (key === 100) bDebug  = !bDebug;
     else if (key === 102) of.toggleFullscreen();
 }
-
-setup();

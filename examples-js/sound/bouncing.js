@@ -15,7 +15,7 @@
 //   ./bin/ofJsRuntime.app/Contents/MacOS/ofJsRuntime \
 //     -f ../examples-js/sound/bouncing.js
 
-var DATA = "/Users/thomas/projects/of_v0.12.1_osx_release/examples/sound/soundPlayerFFTExample/bin/data/";
+var DATA = __dirname + "/../../../../examples/sound/soundPlayerFFTExample/bin/data/";
 
 var beat    = new of.SoundPlayer();
 var ow      = new of.SoundPlayer();
@@ -133,5 +133,3 @@ function mousePressed(x, y, button) {
     prevMouseX = x;
     prevMouseY = y;
 }
-
-setup();

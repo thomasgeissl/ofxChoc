@@ -9,14 +9,14 @@
 //   mouse move  → /mouse/position (normalized x, y)
 //   mouse down/up → /mouse/button
 //   A           → /test 1 3.5 hello <time>
-//   I           → /image blob (PNG from data/of-logo.png)
+//   I           → /image blob (PNG from the OF oscSenderExample)
 
 var HOST = "localhost";
 var PORT = 12345;
 
 var sender;
 var img;
-var logoPath = __dirname + "/data/of-logo.png";
+var logoPath = __dirname + "/../../../../examples/communication/oscSenderExample/bin/data/of-logo.png";
 
 function setup() {
     if (typeof ofx === "undefined" || !ofx.osc) {

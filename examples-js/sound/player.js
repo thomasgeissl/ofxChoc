@@ -12,7 +12,7 @@
 //   ./bin/ofJsRuntime.app/Contents/MacOS/ofJsRuntime \
 //     -f ../examples-js/sound/player.js
 
-var DATA = "/Users/thomas/projects/of_v0.12.1_osx_release/examples/sound/soundPlayerExample/bin/data/";
+var DATA = __dirname + "/../../../../examples/sound/soundPlayerExample/bin/data/";
 
 var synth  = new of.SoundPlayer();
 var beats  = new of.SoundPlayer();
@@ -127,5 +127,3 @@ function mousePressed(x, y, button) {
         vocals.play();
     }
 }
-
-setup();

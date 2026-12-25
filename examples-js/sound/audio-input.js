@@ -157,5 +157,3 @@ function keyPressed(key) {
     if (key === 115) soundStream.start();  // s
     if (key === 101) soundStream.stop();   // e
 }
-
-setup();

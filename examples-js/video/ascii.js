@@ -75,5 +75,3 @@ function keyPressed(key) {
     if (key === 115 || key === 83)  // 's' / 'S'
         grabber.videoSettings();
 }
-
-setup();

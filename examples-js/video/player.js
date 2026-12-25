@@ -21,7 +21,7 @@
 var OF_KEY_LEFT  = 57356;
 var OF_KEY_RIGHT = 57358;
 
-var moviePath = "/Users/thomas/projects/of_v0.12.1_osx_release/examples/video/videoPlayerExample/bin/data/movies/fingers.mp4";
+var moviePath = __dirname + "/../../../../examples/video/videoPlayerExample/bin/data/movies/fingers.mp4";
 
 var movie        = new of.VideoPlayer();
 var frameByframe = false;
@@ -52,7 +52,7 @@ function draw() {
     movie.draw(20, 20);
 
     // Sample pixel brightness every 8 pixels and draw scaled circles
-    if (movie.isLoaded() && movie.isFrameNew()) {
+    if (movie.isLoaded()) {
         var vidW = movie.getWidth();
         var vidH = movie.getHeight();
         of.setColor(0, 0, 0, 180);
@@ -132,5 +132,3 @@ function mousePressed(x, y, button) {
 function mouseReleased(x, y, button) {
     if (!frameByframe) movie.pause(false);
 }
-
-setup();

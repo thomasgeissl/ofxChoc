@@ -107,5 +107,3 @@ function draw() {
     var info = "Hold 1: slow fade   2: medium   3: fast   c: clear";
     of.drawBitmapString(info, 10, fboH + 20);
 }
-
-setup();

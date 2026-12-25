@@ -93,5 +93,3 @@ function draw() {
         of.endShape();
     }
 }
-
-setup();
