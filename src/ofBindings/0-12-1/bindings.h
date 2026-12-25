@@ -9,6 +9,8 @@
 #include "./generated3dGraphics.h"
 #include "./generatedEvents.h"
 #include "./generatedLighting.h"
+#include "./generatedFiles.h"
+#include "./generatedFilePath.h"
 
 inline void registerOfBindings(choc::javascript::Context &context)
 {
@@ -21,4 +23,6 @@ inline void registerOfBindings(choc::javascript::Context &context)
     registerGenerated3dGraphics(context);
     registerGeneratedTextureSettings(context);
     registerGeneratedLighting(context);
+    registerGeneratedFiles(context);
+    registerGeneratedFilePath(context);
 }

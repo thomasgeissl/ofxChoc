@@ -38,6 +38,10 @@ def convert(t, index, offset, enums, module):
         if base == "ofFloatColor":
             cpp = f"ofFloatColor({cpp})"
         return Argument(ts, f"{test}({var})", inputs, cpp)
+    if base == "of::filesystem::path":
+        # CHOC cuts strings at NUL characters, which would name another file.
+        return Argument("string", f'typeof {var} === "string" && !{var}.includes("\\0")', [var],
+                        f"of::filesystem::path(fromJS<std::string>({slot}))")
     if base in enums:
         values = list(enums[base].values())
         return Argument(" | ".join(map(str, values)), f"{values}.includes({var})", [var],
@@ -47,7 +51,7 @@ def convert(t, index, offset, enums, module):
     if base == "uint64_t":
         return Argument("number", f"Number.isSafeInteger({var}) && {var} > 0",
                         [var], f"fromJS<uint64_t>({slot})")
-    if module in ("Utils", "AppRunner", "Events"):
+    if module in ("Utils", "AppRunner", "Events", "Directory"):
         if base == "std::vector<std::string>":
             check = f'Array.isArray({var}) && Array.from({var}).every(s => typeof s === "string")'
             return Argument("readonly string[]", check, [var], "strings")

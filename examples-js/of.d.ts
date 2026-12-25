@@ -1225,6 +1225,142 @@ interface OfCubeMapConstructor {
 }
   // END generated ofCubeMap
 
+  // BEGIN generated ofFile
+interface OfFile {
+  open(path: string, mode?: 0 | 1 | 2 | 3 | 4, binary?: boolean): boolean;
+  openFromCWD(path: string, mode?: 0 | 1 | 2 | 3 | 4, binary?: boolean): boolean;
+  changeMode(mode: 0 | 1 | 2 | 3 | 4, binary?: boolean): boolean;
+  close(): this;
+  create(): boolean;
+  create(path: string): boolean;
+  exists(): boolean;
+  path(): string;
+  getExtension(): string;
+  getFileName(): string;
+  getBaseName(): string;
+  getEnclosingDirectory(): string;
+  getAbsolutePath(): string;
+  canRead(): boolean;
+  canWrite(): boolean;
+  canExecute(): boolean;
+  isFile(): boolean;
+  isLink(): boolean;
+  isDirectory(): boolean;
+  isDevice(): boolean;
+  isHidden(): boolean;
+  setWriteable(writeable?: boolean): this;
+  setReadable(readable?: boolean): this;
+  setExecutable(executable?: boolean): this;
+  copyTo(path: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  moveTo(path: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  renameTo(path: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  remove(recursive?: boolean): boolean;
+  getSize(): number;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** Read the bytes from the current position to the end, or null if the file is not open for reading. */
+  readToBuffer(): Uint8Array | null;
+  /** Read UTF-8 text from the current position to the end, or null if the file is not open for reading. */
+  readString(): string | null;
+  /** Read a line without its line ending, or null at the end of the file. */
+  readLine(): string | null;
+  /** Write bytes or UTF-8 text at the current position. */
+  writeFromBuffer(data: string | Uint8Array | Uint8ClampedArray | ArrayBuffer): boolean;
+}
+interface OfFileConstructor {
+  new(): OfFile;
+  new(path: string, mode?: 0 | 1 | 2 | 3 | 4, binary?: boolean): OfFile;
+  copyFromTo(from: string, to: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  moveFromTo(from: string, to: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  doesFileExist(path: string, relativeToData?: boolean): boolean;
+  removeFile(path: string, relativeToData?: boolean): boolean;
+  readonly Reference: 0;
+  readonly ReadOnly: 1;
+  readonly WriteOnly: 2;
+  readonly ReadWrite: 3;
+  readonly Append: 4;
+}
+  // END generated ofFile
+
+  // BEGIN generated ofDirectory
+interface OfDirectory {
+  open(path: string): this;
+  openFromCWD(path: string): this;
+  close(): this;
+  create(recursive?: boolean): boolean;
+  exists(): boolean;
+  path(): string;
+  getAbsolutePath(): string;
+  canRead(): boolean;
+  canWrite(): boolean;
+  canExecute(): boolean;
+  isDirectory(): boolean;
+  isHidden(): boolean;
+  setWriteable(writeable?: boolean): this;
+  setReadable(readable?: boolean): this;
+  setExecutable(executable?: boolean): this;
+  setShowHidden(showHidden: boolean): this;
+  copyTo(path: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  moveTo(path: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  renameTo(path: string, relativeToData?: boolean, overwrite?: boolean): boolean;
+  remove(recursive: boolean): boolean;
+  allowExt(extension: string): this;
+  listDir(path: string): number;
+  listDir(): number;
+  getOriginalDirectory(): string;
+  getName(position: number): string;
+  getPath(position: number): string;
+  getFile(position: number, mode?: 0 | 1 | 2 | 3 | 4, binary?: boolean): OfFile;
+  getFiles(): OfFile[];
+  getShowHidden(): boolean;
+  reset(): this;
+  sort(mode?: 0 | 1 | 2): this;
+  sortByDate(): this;
+  getSorted(): OfDirectory;
+  size(): number;
+  clone(): OfDirectory;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** Iterate over getFiles(). */
+  [Symbol.iterator](): Iterator<OfFile>;
+}
+interface OfDirectoryConstructor {
+  new(): OfDirectory;
+  new(path: string): OfDirectory;
+  createDirectory(dirPath: string, relativeToData?: boolean, recursive?: boolean): boolean;
+  isDirectoryEmpty(dirPath: string, relativeToData?: boolean): boolean;
+  doesDirectoryExist(dirPath: string, relativeToData?: boolean): boolean;
+  removeDirectory(path: string, deleteIfNotEmpty: boolean, relativeToData?: boolean): boolean;
+  readonly SORT_FAST: 0;
+  readonly SORT_NATURAL: 1;
+  readonly SORT_BY_DATE: 2;
+}
+  // END generated ofDirectory
+
+interface OfFilePath {
+  // BEGIN generated ofFilePath
+  getFileExt(filename: string): string;
+  removeExt(filename: string): string;
+  addLeadingSlash(path: string): string;
+  addTrailingSlash(path: string): string;
+  removeTrailingSlash(path: string): string;
+  getPathForDirectory(path: string): string;
+  getAbsolutePath(path: string, relativeToData?: boolean): string;
+  isAbsolute(path: string): boolean;
+  getFileName(filePath: string): string;
+  getBaseName(filePath: string): string;
+  getEnclosingDirectory(filePath: string, relativeToData?: boolean): string;
+  createEnclosingDirectory(filePath: string, relativeToData?: boolean, recursive?: boolean): boolean;
+  getCurrentWorkingDirectory(): string;
+  join(path1: string, path2: string): string;
+  getCurrentExePath(): string;
+  getCurrentExeDir(): string;
+  getAppName(strip_debug?: boolean): string;
+  getUserHomeDir(): string;
+  makeRelative(from: string, to: string): string;
+  // END generated ofFilePath
+}
+
   // BEGIN generated ofSerial
 interface OfSerial {
   /** Returns a vector of ofSerialDeviceInfo instances with the */
@@ -3323,6 +3459,25 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   toString(): string;
   // END generated ofUtils
 
+  // BEGIN generated ofFiles
+  /** Enable the use of the data path. */
+  enableDataPath(): void;
+  /** Disable the use of the data path. */
+  disableDataPath(): void;
+  toDataPath(path: string, absolute?: boolean): string;
+  /** Reset the working directory to the platform default. */
+  restoreWorkingDirectoryToDefault(): boolean;
+  /** Set the relative path to the data/ folder from the executable. */
+  setDataPathRoot(root: string): void;
+  getExtensionLower(path: string): string;
+  // END generated ofFiles
+  /** Read a file as bytes, or null if that fails. */
+  bufferFromFile(path: string, binary?: boolean): Uint8Array | null;
+  /** Read a file as UTF-8 text, or null if that fails. */
+  stringFromFile(path: string): string | null;
+  /** Write bytes or UTF-8 text to a file. Replaces an existing file and creates missing folders. */
+  bufferToFile(path: string, data: string | Uint8Array | Uint8ClampedArray | ArrayBuffer, binary?: boolean): boolean;
+
   // BEGIN generated ofMath
   /** Get a uniform random floating point number between 0 and max. */
   random(max?: number): number;
@@ -3500,6 +3655,10 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   Shadow: OfShadowConstructor;
   Material: OfMaterialConstructor;
   CubeMap: OfCubeMapConstructor;
+  File: OfFileConstructor;
+  Directory: OfDirectoryConstructor;
+  /** Functions for paths. Those with relativeToData start in the data folder unless it is false. */
+  readonly FilePath: OfFilePath;
   Serial: OfSerialConstructor;
   readonly SERIAL_NO_DATA: -2;
   readonly SERIAL_ERROR: -1;

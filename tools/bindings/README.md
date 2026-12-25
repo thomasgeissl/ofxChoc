@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material` or `--module cubeMap`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file` or `--module directory`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -835,6 +835,51 @@ neutral light, and `draw()` shows them darker. `useCache` stores the calculated 
 Run `ofJsRuntime -f ofJsRuntime/tests/shadow.js` and look for `SHADOW PASS`. The test uses a
 panorama from the examples of openFrameworks. It logs errors for a missing file, and a warning
 for a pass that it leaves open.
+
+## Files and folders
+
+Four modules read `ofFileUtils.h`. `file` and `directory` generate `of.File` and
+`of.Directory`, `filePath` the functions of `of.FilePath`, and `files` the functions for the
+data path.
+
+```js
+of.bufferToFile("settings.json", JSON.stringify({ speed: 3 }));
+const settings = JSON.parse(of.stringFromFile("settings.json") ?? "{}");
+
+const folder = new of.Directory("images").allowExt("png");
+folder.listDir();
+folder.sort();
+for (const file of folder) console.log(file.getFileName(), file.getSize());
+```
+
+Relative paths start in the data folder. A script can reach every file that the user of the
+application can, so only run scripts that you trust.
+
+`ofBuffer` has no class of its own. Reading returns a `Uint8Array` or a string, or null if it
+fails. Writing takes both and returns false if it fails, also when the disk is full. Text is
+UTF-8. `readLine()` reads long files in steps. Bytes and text pass through
+`_ofxChoc_read()`, `_ofxChoc_decode()` and their counterparts in `ownership.h`, because CHOC
+cuts strings at NUL characters. Paths with a NUL character are rejected.
+
+`fileAccess.h` works around native problems:
+
+- `moveTo()` without `overwrite` replaced an existing file. Copying or moving a file onto
+  itself with `overwrite` deleted it, and a folder could be copied into itself.
+- Opening a missing file for reading returned true. Failed writes were not reported.
+- Moving a file that is open for writing emptied it. It is now closed, and `changeMode()`
+  opens it again.
+- `create(path)` emptied the file that was open before.
+- An absolute path to a link stood for its target, so `remove()` deleted the target.
+- `exists()` and `create()` of a closed folder returned true.
+- `createEnclosingDirectory()` returned false for new folders.
+- `SORT_NATURAL` only sorted names that are pure numbers. Now "frame2" precedes "frame10".
+
+Scripts cannot remove, move or replace the data folder or a folder that contains it, also not
+through an empty path. `listDir()` returns the files in no particular order until `sort()` is
+called. `of.setDataPathRoot()` and `of.disableDataPath()` stay in effect after a hot reload.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/files.js` and look for `FILES PASS`. The test logs many
+expected errors.
 
 ## Object ownership
 

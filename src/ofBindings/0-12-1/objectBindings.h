@@ -29,6 +29,8 @@
 #include "generatedSoundPlayer.h"
 #include "generatedSoundStream.h"
 #include "generatedSerial.h"
+#include "generatedFile.h"
+#include "generatedDirectory.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -49,6 +51,8 @@ struct Registry {
     ObjectStore<ofxChocFonts::Font> fonts;
     ofxChocNodes::Store             nodes;
     ObjectStore<ofxChocSerial::Port> serials;
+    ObjectStore<ofxChocFiles::File> files;
+    ObjectStore<ofxChocFiles::Directory> directories;
     ObjectStore<ofPolyline>         polylines;
     ObjectStore<ofPath>             paths;
     ObjectStore<ofPixels>           pixels;
@@ -92,6 +96,8 @@ struct Registry {
         else if (kind == "soundplayer") soundPlayers.remove(id);
         else if (kind == "soundstream") soundStreams.remove(id);
         else if (kind == "serial") serials.remove(id);
+        else if (kind == "file") files.remove(id);
+        else if (kind == "directory") directories.remove(id);
         else if (kind == "texture") textures.remove(id);
         else if (kind == "material") materials.remove(id);
         else if (kind == "cubemap") cubeMaps.remove(id);
@@ -125,6 +131,8 @@ struct Registry {
         soundStreams.clear();
         fonts.clear();
         serials.clear();
+        files.clear();
+        directories.clear();
         polylines.clear();
         paths.clear();
         pixels.clear();
@@ -165,6 +173,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::soundplayer::bind(ctx, reg.soundPlayers);
     ofxChocGenerated::soundstream::bind(ctx, reg.soundStreams);
     ofxChocGenerated::serial::bind(ctx, reg.serials);
+    ofxChocGenerated::file::bind(ctx, reg.files, reg.buffers);
+    ofxChocGenerated::directory::bind(ctx, reg.directories, reg.files);
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);

@@ -124,6 +124,15 @@ All bindings live on the global `of` object:
 - `new of.CubeMap()` — `.load(path, resolution)`, `.load({ filePath, resolution, useCache, ... })`, `.draw()`, `.setEnabled(bool)`, `.setExposure(0..1)`, `.hasCubeMap()`; lights and reflects in all PBR materials
 - `new of.Material()` — `.setup({ diffuse, metallic, roughness, ... })`, `.begin()`, `.end()`, `.setDiffuseColor(color)`, `.setShininess(n)`, `.setDiffuseTexture(texture)`, `.setNormalTexture(texture)`, `.loadTexture(of.MATERIAL_TEXTURE_DIFFUSE, path)`, `.setCustomUniform1f(name, value)`; see [lights.js](3d/lights.js)
 - `new of.Serial()` — `.getDeviceList()`, `.setup(device, baud=9600)`, `.isInitialized()`, `.available()`, `.readLine()`, `.readString(max=256)`, `.readBytes(max)`, `.readByte()`, `.writeString(text)`, `.writeBytes(data)`, `.writeByte(byte)`, `.flush()`, `.drain()`, `.close()`
+- `new of.File(path, mode=of.File.ReadOnly)` — `.readString()`, `.readLine()`, `.readToBuffer()`, `.writeFromBuffer(textOrBytes)`, `.close()`, `.exists()`, `.getSize()`, `.copyTo(path)`, `.moveTo(path)`, `.remove()`; other modes are `WriteOnly`, `ReadWrite`, `Append` and `Reference`
+- `new of.Directory(path)` — `.allowExt(ext)`, `.listDir()`, `.sort()`, `.size()`, `.getName(i)`, `.getPath(i)`, `.getFile(i)`, `for (const file of directory)`, `.create()`, `.remove(recursive)`
+
+**Files**
+- `of.stringFromFile(path)`, `of.bufferFromFile(path)` — text or bytes, or null
+- `of.bufferToFile(path, textOrBytes)`
+- `of.toDataPath(path, absolute=false)`
+- `of.FilePath.join(a, b)`, `.getFileName(path)`, `.getBaseName(path)`, `.getFileExt(path)`, `.getAbsolutePath(path)`, ...
+- see [files.js](files.js)
 
 **Pure JS math helpers**
 - `new of.Vec2(x,y)` / `new of.Vec3(x,y,z)` — `.add(v)`, `.sub(v)`, `.mul(s)`, `.div(s)`, `.dot(v)`, `.length()`, `.normalize()`, `.distance(v)`, `.lerp(v,t)`, `.getLimited(max)`, `.getScaled(length)`, `.getRotated(...)`, `.angle(v)`, `.set(x,y)`
