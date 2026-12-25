@@ -157,7 +157,7 @@ function draw() {
         }
     }
     if (step < steps.length && steps[step]()) step++;
-    check(frames < 3000, "step " + step + " takes too long");
+    check(of.getElapsedTimef() < 50, "step " + step + " takes too long");
     if (step < steps.length) return;
     console.log("SOUND PASS");
     of.exit();

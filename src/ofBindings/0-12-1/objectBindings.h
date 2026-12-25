@@ -20,6 +20,8 @@
 #include "generatedNode.h"
 #include "generatedCamera.h"
 #include "generatedEasyCam.h"
+#include "generatedLight.h"
+#include "generatedMaterial.h"
 #include "generatedVideoPlayer.h"
 #include "generatedVideoGrabber.h"
 #include "generatedSoundPlayer.h"
@@ -50,13 +52,22 @@ struct Registry {
     ObjectStore<ofPixels>           pixels;
     ObjectStore<ofBuffer>           buffers;
     ofxChocTextures::Store          textures;
+    ofxChocMaterials::Store         materials;
 
-    // Closes the shaders, cameras and FBOs that a call into JavaScript leaves open.
+    Registry() {
+        materials.textures = &textures;
+        materials.shaders = &shaders;
+    }
+    Registry(const Registry&) = delete;
+    Registry& operator=(const Registry&) = delete;
+
+    // Closes the materials, shaders, cameras and FBOs that a call into JavaScript leaves open.
     struct Scope {
         ofxChocFbos::Scope fbos;
         ofxChocNodes::Scope nodes;
-        ofxChocShaders::Scope shaders; // destroyed first
-        explicit Scope(Registry& r) : fbos(r.fbos), nodes(r.nodes), shaders(r.shaders) {}
+        ofxChocShaders::Scope shaders;
+        ofxChocMaterials::Scope materials; // destroyed first
+        explicit Scope(Registry& r) : fbos(r.fbos), nodes(r.nodes), shaders(r.shaders), materials(r.materials) {}
     };
 
     // Objects whose wrappers hold an ownership token, see ownership.h.
@@ -76,6 +87,7 @@ struct Registry {
         else if (kind == "soundstream") soundStreams.remove(id);
         else if (kind == "serial") serials.remove(id);
         else if (kind == "texture") textures.remove(id);
+        else if (kind == "material") materials.remove(id);
     }
 
     // Memory that scripts may copy through typed arrays, see ownership.h.
@@ -92,6 +104,7 @@ struct Registry {
     }
 
     void clear() {
+        materials.clear();
         shaders.clear();
         nodes.clear();
         textures.clear();
@@ -135,6 +148,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::camera::bind(ctx, reg.nodes);
     ctx.run("of.Camera = Camera;"); // the base class of EasyCam
     ofxChocGenerated::easycam::bind(ctx, reg.nodes);
+    ofxChocGenerated::light::bind(ctx, reg.nodes);
+    ofxChocGenerated::material::bind(ctx, reg.materials);
     ofxChocGenerated::videoplayer::bind(ctx, reg.videoPlayers, reg.pixels);
     ofxChocGenerated::videograbber::bind(ctx, reg.videoGrabbers, reg.pixels);
     ofxChocGenerated::soundplayer::bind(ctx, reg.soundPlayers);
@@ -157,6 +172,8 @@ of.SoundPlayer  = SoundPlayer;
 of.SoundStream  = SoundStream;
 of.Font         = Font;
 of.EasyCam      = EasyCam;
+of.Light        = Light;
+of.Material     = Material;
 of.Serial       = Serial;
 of.Vec2         = Vec2;
 of.Vec3         = Vec3;

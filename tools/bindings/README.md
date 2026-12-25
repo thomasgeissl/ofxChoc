@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect` or `--module events`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light` or `--module material`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -727,6 +727,57 @@ character is rejected. C++ code must send messages from the main thread.
 The generator excludes `ofEvents()` and the listener registration templates.
 Run `ofJsRuntime -f ofJsRuntime/tests/events.js` and look for `EVENTS PASS`.
 The test logs two expected errors, from a failing and an endless callback.
+
+## Lights and materials
+
+The `light` and `material` modules read `ofLight` and `ofMaterial` and generate `of.Light`
+and `of.Material`. The `lighting` module adds the functions of `ofLight.h`. A light is a
+node, so it has all functions of `of.Node`.
+
+```js
+const light = new of.Light().setPosition(200, 300, 400).enable();
+const material = new of.Material().setup({ diffuse: new of.Color(200, 40, 40), roughness: 0.3 });
+
+function draw() {
+    cam.begin();
+    material.begin();
+    of.drawSphere(0, 0, 0, 100);
+    material.end();
+    cam.end();
+}
+```
+
+With the default renderer, lights only affect what is drawn between `begin()` and `end()` of
+a material. The fixed renderer of OpenGL 2.1 also needs `of.enableLighting()`, and has neither
+PBR nor material textures nor area lights. A light goes out when a script drops it, so keep it
+in a global variable.
+
+Colors use 0 to 255 with fractions. Lights accept higher values to be brighter than white.
+`setup()` takes the settings of `ofMaterialSettings`, resets all others to their defaults and
+keeps the textures. A material uses PBR if a setting such as `metallic` or `roughness` is
+present, unless `isPbr` is false. Settings, textures and uniforms may change between
+`begin()` and `end()`.
+
+Texture functions take an `of.Texture`, or an image, FBO or video. The material looks up the
+texture in every `begin()`, so videos and reallocated FBOs work, and ignores it until it is
+allocated. Materials need `GL_TEXTURE_2D`, so call `of.disableArbTex()` before creating
+textures. `loadTexture()` does this itself. `postFragment` and `setShaderMain()` add GLSL
+code, which reads the values of `setCustomUniform1f()` and its relatives.
+
+`lightAccess.h` and `materialStore.h` work around native problems. `setup()` no longer turns
+every material into PBR. A changed shader definition or a new uniform recompiles the shader.
+Spotlights below 45 degrees reach PBR materials, and
+directional lights have the same direction in both renderers. A light follows all ancestors, not only its
+parent. Materials nest, and those that a script leaves open are closed when the call into
+JavaScript returns.
+
+In the PBR shader of openFrameworks, the direction of a light is its position as seen from the
+world origin. Point lights and spotlights therefore look wrong on objects far from the origin.
+Phong materials do not have this problem. Shadows and environment maps are not exposed yet.
+Without an environment map, metallic materials look dark.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/material.js` and look for `MATERIAL PASS`. The test logs
+errors for a missing file and warnings for the materials that it leaves open.
 
 ## Object ownership
 

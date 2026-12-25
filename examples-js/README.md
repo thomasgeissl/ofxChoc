@@ -119,6 +119,8 @@ All bindings live on the global `of` object:
 - `new of.Node()` — `.setPosition(x,y,z)`, `.rotateDeg(deg,x,y,z)`, `.setParent(node)`, `.lookAt(pointOrNode)`, `.getGlobalPosition()`, `.transformGL()`, `.restoreTransformGL()`, `.draw()`
 - `new of.Camera()` — everything from `of.Node`, plus `.begin()`, `.end()`, `.setFov(deg)`, `.enableOrtho()`, `.worldToScreen(point)`, `.screenToWorld(point)`, `.drawFrustum()`
 - `new of.EasyCam()` — everything from `of.Camera`, plus `.setDistance(d)`, `.setTarget(pointOrNode)`, `.enableInertia()`, `.setControlArea(rect)`, `.addInteraction(type,button,key)`, `.disableMouseInput()`
+- `new of.Light()` — everything from `of.Node`, plus `.enable()`, `.disable()`, `.setDirectional()`, `.setSpotlight(degrees, exponent)`, `.setPointLight()`, `.setDiffuseColor(color)`, `.setAttenuation(constant, linear, quadratic)`
+- `new of.Material()` — `.setup({ diffuse, metallic, roughness, ... })`, `.begin()`, `.end()`, `.setDiffuseColor(color)`, `.setShininess(n)`, `.setDiffuseTexture(texture)`, `.setNormalTexture(texture)`, `.loadTexture(of.MATERIAL_TEXTURE_DIFFUSE, path)`, `.setCustomUniform1f(name, value)`; see [lights.js](3d/lights.js)
 - `new of.Serial()` — `.getDeviceList()`, `.setup(device, baud=9600)`, `.isInitialized()`, `.available()`, `.readLine()`, `.readString(max=256)`, `.readBytes(max)`, `.readByte()`, `.writeString(text)`, `.writeBytes(data)`, `.writeByte(byte)`, `.flush()`, `.drain()`, `.close()`
 
 **Pure JS math helpers**

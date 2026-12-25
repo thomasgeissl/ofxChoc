@@ -862,6 +862,220 @@ interface OfEasyCamConstructor {
 }
   // END generated ofEasyCam
 
+  // BEGIN generated ofLight
+interface OfLight extends OfNode {
+  setup(): this;
+  enable(): this;
+  disable(): this;
+  getIsEnabled(): boolean;
+  setDirectional(): this;
+  getIsDirectional(): boolean;
+  setSpotlight(spotCutOff?: number, exponent?: number): this;
+  getIsSpotlight(): boolean;
+  setSpotlightCutOff(spotCutOff: number): this;
+  getSpotlightCutOff(): number;
+  setSpotConcentration(exponent: number): this;
+  getSpotConcentration(): number;
+  setPointLight(): this;
+  getIsPointLight(): boolean;
+  setAttenuation(constant?: number, linear?: number, quadratic?: number): this;
+  getAttenuationConstant(): number;
+  getAttenuationLinear(): number;
+  getAttenuationQuadratic(): number;
+  setAreaLight(width: number, height: number): this;
+  getIsAreaLight(): boolean;
+  getType(): number;
+  setAmbientColor(c: { r: number; g: number; b: number; a?: number }): this;
+  setDiffuseColor(c: { r: number; g: number; b: number; a?: number }): this;
+  setSpecularColor(c: { r: number; g: number; b: number; a?: number }): this;
+  getAmbientColor(): OfColor;
+  getDiffuseColor(): OfColor;
+  getSpecularColor(): OfColor;
+  getLightID(): number;
+  /** Another light with the same settings, transform and parent. */
+  clone(): OfLight;
+}
+interface OfLightConstructor {
+  new(): OfLight;
+}
+  // END generated ofLight
+
+/** Colors use 0 to 255. Higher values are possible, such as for bright emissive colors. */
+interface OfMaterialSettings {
+  diffuse?: { r: number; g: number; b: number; a?: number };
+  /** Not for PBR. */
+  ambient?: { r: number; g: number; b: number; a?: number };
+  /** Not for PBR. */
+  specular?: { r: number; g: number; b: number; a?: number };
+  emissive?: { r: number; g: number; b: number; a?: number };
+  /** Not for PBR. */
+  shininess?: number;
+  /** Default true if there is a setting that only PBR materials use, otherwise false. */
+  isPbr?: boolean;
+  /** From 0 to 1. */
+  metallic?: number;
+  /** From 0 to 1. */
+  roughness?: number;
+  /** From 0 to 1. */
+  reflectance?: number;
+  clearCoatEnabled?: boolean;
+  clearCoatStrength?: number;
+  clearCoatRoughness?: number;
+  displacementStrength?: number;
+  displacementNormalsStrength?: number;
+  normalGeomToNormalMapMix?: number;
+  texCoordScale?: { x: number; y: number };
+  /** GLSL code with a function vec4 postFragment(vec4 localColor) that returns the final color. */
+  postFragment?: string;
+}
+
+  // BEGIN generated ofMaterial
+interface OfMaterial {
+  /** is this material pbr. Setting PBR functions or textures will automatically set the material to pbr. */
+  isPBR(): boolean;
+  /** enable or disable PBR for this material. Default is disabled. */
+  setPBR(ab: boolean): this;
+  /** setup using settings struct */
+  setup(settings: OfMaterialSettings): this;
+  /** override the default main shader functions for vert or frag shader. (PBR) */
+  setShaderMain(aShaderSrc: string, atype: 35633 | 35632, skey: string): this;
+  /** Set all material colors: reflectance type */
+  setColors(oDiffuse: { r: number; g: number; b: number; a?: number }, oAmbient: { r: number; g: number; b: number; a?: number }, oSpecular: { r: number; g: number; b: number; a?: number }, emissive: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the diffuse reflectance. (Phong, PBR) */
+  setDiffuseColor(oDiffuse: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the ambient reflectance. (Phong) */
+  setAmbientColor(oAmbient: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the specular reflectance. (Phong) */
+  setSpecularColor(oSpecular: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the emitted light intensity. (Phong, PBR) */
+  setEmissiveColor(oEmmisive: { r: number; g: number; b: number; a?: number }): this;
+  /** Set the specular exponent. (Phong) */
+  setShininess(nShininess: number): this;
+  /** set the tex coord scale used in the shader. (Phong, PBR) */
+  setTexCoordScale(xscale: number, yscale: number): this;
+  /** load a texture that is stored in the material. Check which textures are PBR using isPBRTexture(ofMaterialTextureType) */
+  loadTexture(aMaterialTextureType: number, apath: string): boolean;
+  loadTexture(aMaterialTextureType: number, apath: string, mirrorY: boolean): boolean;
+  /** retrieve if a texture is available and valid internally, created using the loadTexture() function. */
+  hasLoadedTexture(aMaterialTextureType: number): boolean;
+  /** retrieve a texture that was loaded with loadTexture. */
+  getLoadedTexture(aMaterialTextureType: number): OfTexture | null;
+  /** check if texture is PBR only. */
+  isPBRTexture(aMaterialTextureType: number): boolean;
+  /** set additonal textures to use in the shader. If texture is PBR only, will set material to PBR. */
+  setTexture(aMaterialTextureType: number, aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a diffuse texture. (Phong, PBR). */
+  setDiffuseTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a specular map texture. (Phong) */
+  setSpecularTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set an ambient light texture. (Phong) */
+  setAmbientTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set an emissive texture. (Phong, PBR) */
+  setEmissiveTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a normal texture. (Phong, PBR) */
+  setNormalTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set an occlusion texture. (Phong, PBR) */
+  setOcclusionTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** remove texture to use in the shader. */
+  removeTexture(aMaterialTextureType: number): this;
+  /** set an occlusion, roughness, metallic texture. (PBR) */
+  setAoRoughnessMetallicTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a roughness, metallic texture. (PBR) */
+  setRoughnessMetallicTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a roughness texture. (PBR) */
+  setRoughnessTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a metallic texture. (PBR) */
+  setMetallicTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a vertex displacement texture. (PBR) */
+  setDisplacementTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set a clear coat texture. (PBR) */
+  setClearCoatTexture(aTex: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  /** set metalness. (PBR) */
+  setMetallic(ametallic: number): this;
+  /** set roughness. (PBR) */
+  setRoughness(aroughness: number): this;
+  /** set reflectance - only applies to dielectrics, ie, non metals. (PBR) */
+  setReflectance(areflectance: number): this;
+  /** set clear coat. Disabled by default. (PBR) */
+  setClearCoatEnabled(ab: boolean): this;
+  /** set clear coat strength. Must call setClearCoatEnabled(true) to take effect. (PBR) */
+  setClearCoatStrength(astrength: number): this;
+  /** set clear coat roughness. Must call setClearCoatEnabled(true) to take effect. (PBR) */
+  setClearCoatRoughness(aroughness: number): this;
+  /** amount of vertex displacement. Must have set OF_MATERIAL_TEXTURE_DISPLACEMENT to take effect. (PBR) */
+  setDisplacementStrength(astrength: number): this;
+  /** offset strength to calculate normals for vertex displacement. (PBR) */
+  setDisplacementNormalsStrength(astrength: number): this;
+  /** percent to mix between geometry normal and normal map normal / displacement normal. (PBR) */
+  setNormalGeomToNormalMapMix(astrength: number): this;
+  getDiffuseColor(): OfColor;
+  getAmbientColor(): OfColor;
+  getSpecularColor(): OfColor;
+  getEmissiveColor(): OfColor;
+  getShininess(): number;
+  getMetallic(): number;
+  getRoughness(): number;
+  getReflectance(): number;
+  isClearCoatEnabled(): boolean;
+  getClearCoatStrength(): number;
+  getClearCoatRoughness(): number;
+  getDisplacementStrength(): number;
+  getDisplacementNormalsStrength(): number;
+  getNormalGeomToNormalMapMix(): number;
+  begin(): this;
+  end(): this;
+  /** set custom uniforms to be used by the shader. as of 0.12.0 onwards these are added to the fragment shader header */
+  setCustomUniform1f(name: string, value: number): this;
+  setCustomUniform2f(name: string, value: { x: number; y: number }): this;
+  setCustomUniform3f(name: string, value: { x: number; y: number; z: number }): this;
+  setCustomUniform4f(name: string, value: { x: number; y: number; z: number; w: number }): this;
+  setCustomUniformMatrix4f(name: string, value: readonly number[] | Float32Array): this;
+  setCustomUniformMatrix3f(name: string, value: readonly number[] | Float32Array): this;
+  setCustomUniform1i(name: string, value: number): this;
+  setCustomUniform2i(name: string, value: { x: number; y: number }): this;
+  setCustomUniform3i(name: string, value: { x: number; y: number; z: number }): this;
+  setCustomUniform4i(name: string, value: { x: number; y: number; z: number; w: number }): this;
+  setCustomUniformTexture(name: string, value: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber): this;
+  removeCustomUniformTexture(name: string): boolean;
+  hasTexture(aMaterialTextureType: number): boolean;
+  addShaderDefine(aDefineName: string): this;
+  addShaderDefine(aDefineName: string, aDefineValue: string): this;
+  removeShaderDefine(aDefineName: string): boolean;
+  /** string holding all of the defines added to the shader. (Phong, PBR) */
+  getDefinesString(): string;
+  setCustomShader(aCustomShader: OfShader | null): this;
+  clone(): OfMaterial;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** The current settings, which setup() accepts. */
+  getSettings(): Required<OfMaterialSettings>;
+}
+interface OfMaterialConstructor {
+  new(): OfMaterial;
+  /** get the shader uniform name for the material texture type. */
+  getUniformName(aMaterialTextureType: number): string;
+  getTextureTypeAsString(aMaterialTextureType: number): string;
+  isPBRSupported(): boolean;
+}
+interface OfMaterialConstants {
+  readonly MATERIAL_TEXTURE_DIFFUSE: 1;
+  readonly MATERIAL_TEXTURE_SPECULAR: 2;
+  readonly MATERIAL_TEXTURE_AMBIENT: 3;
+  readonly MATERIAL_TEXTURE_EMISSIVE: 4;
+  readonly MATERIAL_TEXTURE_NORMAL: 5;
+  readonly MATERIAL_TEXTURE_OCCLUSION: 6;
+  readonly MATERIAL_TEXTURE_AO_ROUGHNESS_METALLIC: 7;
+  readonly MATERIAL_TEXTURE_ROUGHNESS_METALLIC: 8;
+  readonly MATERIAL_TEXTURE_ROUGHNESS: 9;
+  readonly MATERIAL_TEXTURE_METALLIC: 10;
+  readonly MATERIAL_TEXTURE_DISPLACEMENT: 11;
+  readonly MATERIAL_TEXTURE_CLEARCOAT: 12;
+  readonly MATERIAL_TEXTURE_CLEARCOAT_ROUGHNESS: 13;
+  readonly MATERIAL_TEXTURE_CLEARCOAT_INTENSITY_ROUGHNESS: 14;
+  readonly MATERIAL_TEXTURE_CLEARCOAT_NORMAL: 15;
+}
+  // END generated ofMaterial
+
   // BEGIN generated ofSerial
 interface OfSerial {
   /** Returns a vector of ofSerialDeviceInfo instances with the */
@@ -2230,7 +2444,7 @@ interface OfRectConstructor {
 
 // ── The global `of` object ────────────────────────────────────────────────────
 
-interface OfNamespace extends OfRectConstants {
+interface OfNamespace extends OfRectConstants, OfMaterialConstants {
   // BEGIN generated ofGraphics
   readonly OUTLINE: 0;
   readonly FILLED: 1;
@@ -2753,6 +2967,21 @@ interface OfNamespace extends OfRectConstants {
   sendMessage(messageString: string): boolean;
   // END generated ofEvents
 
+  // BEGIN generated ofLighting
+  readonly LIGHT_POINT: 0;
+  readonly LIGHT_DIRECTIONAL: 1;
+  readonly LIGHT_SPOT: 2;
+  readonly LIGHT_AREA: 3;
+  enableLighting(): void;
+  disableLighting(): void;
+  enableSeparateSpecularLight(): void;
+  disableSeparateSpecularLight(): void;
+  getLightingEnabled(): boolean;
+  setSmoothLighting(b: boolean): void;
+  setGlobalAmbientColor(c: { r: number; g: number; b: number; a?: number }): void;
+  getGlobalAmbientColor(): OfColor;
+  // END generated ofLighting
+
   // BEGIN generated ofAppRunner
   readonly WINDOW: 0;
   readonly FULLSCREEN: 1;
@@ -3118,6 +3347,8 @@ interface OfNamespace extends OfRectConstants {
   Node: OfNodeConstructor;
   Camera: OfCameraConstructor;
   EasyCam: OfEasyCamConstructor;
+  Light: OfLightConstructor;
+  Material: OfMaterialConstructor;
   Serial: OfSerialConstructor;
   readonly SERIAL_NO_DATA: -2;
   readonly SERIAL_ERROR: -1;
