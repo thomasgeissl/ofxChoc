@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer` or `--module videoGrabber`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer` or `--module soundStream`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -594,6 +594,51 @@ channels of other formats. Seeking takes some frames, so `getPosition()` changes
 Run `ofJsRuntime -f ofJsRuntime/tests/video.js` and look for `VIDEO PASS`. The test logs the
 errors of its failed loads. It lists cameras but does not open one, so test the grabber with
 `examples-js/video/grabber.js`.
+
+## Sound player and stream
+
+The `soundPlayer` and `soundStream` modules generate `of.SoundPlayer` and `of.SoundStream`.
+They replace the handwritten wrappers in `audio.h`.
+
+```js
+const beat = new of.SoundPlayer();
+beat.setVolume(0.5).setLoop();
+beat.load("sounds/beat.wav");
+beat.play().setPosition(0.25);
+
+const output = new of.SoundStream();
+output.setup({ numOutputChannels: 2, bufferSize: 512 });
+output.pushOutputSamples([0.1, -0.1]); // left, right
+```
+
+`setup()` takes the fields of `ofSoundStreamSettings`. `inDevice` and `outDevice` are devices
+from `getDeviceList()` or their `deviceID`. The earlier `setupInput()` and `setupOutput()`
+still work. Sounds and streams stop when their wrapper becomes unreachable, so keep them in a
+variable.
+
+Scripts cannot run on the audio thread, so there are no audio callbacks. `soundAccess.h`
+queues the samples from `pushOutputSamples()` for the audio thread, which plays silence when
+the queue is empty. The queue holds at least 32768 samples and drops what does not fit.
+`setup()` and `close()` clear it. `getInputSamples()` returns only the latest buffer, so
+scripts miss input when buffers are shorter than a frame.
+
+`soundAccess.h` also works around native problems. `setup()` returns true after most errors.
+Here it returns false. It finds missing devices and channels at once, but waits three seconds
+for other errors, such as an unsupported sample rate. Volume, pan, speed, loop and multi play
+can be set before `load()` and are kept for later sounds.
+
+On macOS, the native player restarts the sound in `setPosition()`, plays it once more after a
+pause, and stays silent after the audio device or its sample rate changes. Here seeking and
+pausing work, and a sound continues on the changed device. Seeking has no effect on a stopped
+sound. With `setMultiPlay()`, pausing, seeking and settings affect only the first copy, but
+`stop()` stops all.
+
+Global functions such as `ofSoundStopAll()` and `ofSoundGetSpectrum()` are not generated,
+because they do nothing on macOS.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/sound.js` and look for `SOUND PASS`. The test logs the
+errors of its failed loads and setups. It does not open a microphone, so test input with
+`examples-js/sound/audio-input.js`.
 
 ## Object ownership
 

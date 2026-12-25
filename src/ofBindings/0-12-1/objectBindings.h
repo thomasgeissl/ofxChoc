@@ -1,7 +1,6 @@
 #pragma once
 #include "ofMain.h"
 #include "registry.h"
-#include "audio.h"
 #include "serial.h"
 #include "mathBindings.h"
 #include "generatedColor.h"
@@ -22,6 +21,8 @@
 #include "generatedEasyCam.h"
 #include "generatedVideoPlayer.h"
 #include "generatedVideoGrabber.h"
+#include "generatedSoundPlayer.h"
+#include "generatedSoundStream.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -37,8 +38,8 @@ struct Registry {
     ObjectStore<ofMesh>             meshes;
     ObjectStore<ofxChocVideo::Player> videoPlayers;
     ObjectStore<ofxChocVideo::Grabber> videoGrabbers;
-    ObjectStore<ofSoundPlayer>      soundPlayers;
-    ObjectStore<SoundStreamWrapper> soundStreams;
+    ObjectStore<ofxChocSound::Player> soundPlayers;
+    ObjectStore<ofxChocSound::Stream> soundStreams;
     ObjectStore<ofxChocFonts::Font> fonts;
     ofxChocNodes::Store             nodes;
     ObjectStore<ofSerial>           serials;
@@ -69,6 +70,8 @@ struct Registry {
         else if (kind == "node") nodes.remove(id);
         else if (kind == "videoplayer") videoPlayers.remove(id);
         else if (kind == "videograbber") videoGrabbers.remove(id);
+        else if (kind == "soundplayer") soundPlayers.remove(id);
+        else if (kind == "soundstream") soundStreams.remove(id);
         else if (kind == "texture") textures.remove(id);
     }
 
@@ -112,7 +115,6 @@ struct Registry {
 
 inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
 {
-    registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
     registerOfSerialBindings (ctx, reg.serials);
     registerOfMathBindings   (ctx);
     ofxChocGenerated::registerColor(ctx);
@@ -131,6 +133,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::easycam::bind(ctx, reg.nodes);
     ofxChocGenerated::videoplayer::bind(ctx, reg.videoPlayers, reg.pixels);
     ofxChocGenerated::videograbber::bind(ctx, reg.videoGrabbers, reg.pixels);
+    ofxChocGenerated::soundplayer::bind(ctx, reg.soundPlayers);
+    ofxChocGenerated::soundstream::bind(ctx, reg.soundStreams);
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);

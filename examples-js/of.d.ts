@@ -272,41 +272,130 @@ interface OfVideoGrabberConstructor {
 }
   // END generated ofVideoGrabber
 
+  // BEGIN generated ofSoundPlayer
 interface OfSoundPlayer {
-  load(path: string, stream?: boolean): boolean;
+  /** Tells the sound player which file to play. */
+  load(fileName: string, stream?: boolean): boolean;
+  /** Stops and unloads the current sound. */
   unload(): this;
+  /** Starts playback. */
   play(): this;
+  /** Stops playback. */
   stop(): this;
-  setVolume(v: number): this;
-  setPan(p: number): this;
-  setSpeed(s: number): this;
-  setLoop(l?: boolean): this;
-  setMultiPlay(m?: boolean): this;
-  isLoaded(): boolean;
-  isPlaying(): boolean;
+  /** Sets playback volume. */
+  setVolume(vol: number): this;
+  /** Sets stereo pan. */
+  setPan(pan: number): this;
+  /** Sets playback speed. */
+  setSpeed(speed: number): this;
+  /** Enables pause / resume. */
+  setPaused(paused: boolean): this;
+  /** Sets whether to loop once the end of the file is reached. */
+  setLoop(loop: boolean): this;
+  /** Enables playing multiple simultaneous copies of the sound. */
+  setMultiPlay(multiplay: boolean): this;
+  /** Sets position of the playhead within the file (aka "seeking"). */
+  setPosition(percent: number): this;
+  /** Sets position of the playhead within the file (aka "seeking"). */
+  setPositionMS(ms: number): this;
+  /** Gets position of the playhead. */
+  getPositionMS(): number;
+  /** Gets position of the playhead. */
   getPosition(): number;
-  setPosition(pct: number): this;
+  /** Gets current playback state. */
+  isPlaying(): boolean;
+  /** Gets playback speed. */
+  getSpeed(): number;
+  /** Gets stereo pan. */
+  getPan(): number;
+  /** Gets current volume. */
+  getVolume(): number;
+  /** Queries the player to see if its file was loaded successfully. */
+  isLoaded(): boolean;
+  /** Gets duration in seconds. */
+  getDuration(): number;
+  /** Gets duration in milliseconds. */
+  getDurationMS(): number;
+  /** Release the native object now instead of when it becomes unreachable. */
   destroy(): void;
+  setLoop(): this;
+  setMultiPlay(): this;
 }
+interface OfSoundPlayerConstructor {
+  new(): OfSoundPlayer;
+}
+  // END generated ofSoundPlayer
 
+type OfSoundApi = "unspecified" | "default" | "alsa" | "pulse" | "oss" | "jack" | "osx_core" | "ms_wasapi" | "ms_asio" | "ms_ds";
+interface OfSoundDevice {
+  api: OfSoundApi;
+  deviceID: number;
+  name: string;
+  inputChannels: number;
+  outputChannels: number;
+  isDefaultInput: boolean;
+  isDefaultOutput: boolean;
+  sampleRates: number[];
+}
+/** At least one channel is required. */
+interface OfSoundStreamSettings {
+  /** Default 44100. */
+  sampleRate?: number;
+  /** Frames per buffer, rounded up to a power of two. Default 256. */
+  bufferSize?: number;
+  /** Default 4. */
+  numBuffers?: number;
+  numInputChannels?: number;
+  numOutputChannels?: number;
+  /** A device from getDeviceList() or its deviceID. */
+  inDevice?: OfSoundDevice | number;
+  outDevice?: OfSoundDevice | number;
+  api?: OfSoundApi;
+}
+  // BEGIN generated ofSoundStream
 interface OfSoundStream {
-  setupInput(sampleRate: number, bufferSize: number, numChannels: number): boolean;
-  setupOutput(sampleRate: number, bufferSize: number, numChannels: number): boolean;
+  /** Prints a list of available audio devices to the console */
+  printDeviceList(): this;
+  /** Retrieves a list of available audio devices */
+  getDeviceList(api?: OfSoundApi): OfSoundDevice[];
+  /** Get all devices which match the arguments (name can be a partial match) */
+  getMatchingDevices(name: string, inChannels?: number, outChannels?: number, api?: OfSoundApi): OfSoundDevice[];
+  setup(settings: OfSoundStreamSettings): boolean;
+  /** Starts a stream (note that setup() will start the stream on its own). */
   start(): this;
+  /** Stops the stream. */
   stop(): this;
-  getSampleRate(): number;
-  getBufferSize(): number;
+  /** stops the stream and cleans up its resources. */
+  close(): this;
+  /** Queries the number of "ticks" passed since the stream started. */
+  getTickCount(): number;
+  /** Queries the stream's number of input channels. */
   getNumInputChannels(): number;
+  /** Queries the stream's number of output channels. */
   getNumOutputChannels(): number;
-  /** Returns a Float64 array of the latest input buffer (interleaved channels). */
+  /** Queries the stream's sample rate */
+  getSampleRate(): number;
+  /** Queries the stream's buffer size. */
+  getBufferSize(): number;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** Same as setup() with numInputChannels. The defaults are 44100, 512 and 1. */
+  setupInput(sampleRate?: number, bufferSize?: number, numChannels?: number): boolean;
+  /** Same as setup() with numOutputChannels. The defaults are 44100, 512 and 2. */
+  setupOutput(sampleRate?: number, bufferSize?: number, numChannels?: number): boolean;
+  /** Queue interleaved samples for the output. Samples that do not fit are dropped. */
+  pushOutputSamples(samples: readonly number[] | Float32Array | Float64Array): this;
+  /** The latest input buffer with interleaved channels. */
   getInputSamples(): number[];
   getInputRMS(): number;
-  /** Push an array of floats into the output ring buffer. */
-  pushOutputSamples(arr: number[]): this;
+  /** The buffer that was played last, with interleaved channels. */
   getLastOutputSamples(): number[];
   getLastOutputRMS(): number;
-  destroy(): void;
 }
+interface OfSoundStreamConstructor {
+  new(): OfSoundStream;
+}
+  // END generated ofSoundStream
 
 /** Code points from begin to end, both included. */
 interface OfUnicodeRange { readonly begin: number; readonly end: number }
@@ -2654,8 +2743,8 @@ interface OfNamespace {
   readonly LOOP_NONE: 1;
   readonly LOOP_PALINDROME: 2;
   readonly LOOP_NORMAL: 3;
-  SoundPlayer: new () => OfSoundPlayer;
-  SoundStream: new () => OfSoundStream;
+  SoundPlayer: OfSoundPlayerConstructor;
+  SoundStream: OfSoundStreamConstructor;
   Font: OfFontConstructor;
   readonly Unicode: OfUnicode;
   readonly Alphabet: OfAlphabet;

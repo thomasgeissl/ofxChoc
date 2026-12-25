@@ -89,7 +89,7 @@ function draw() {
         of.setLineWidth(3);
         of.beginShape();
         for (var i = 0; i < left.length; i++)
-            of.vertex(i * 2, 100 - left[i] * 180);
+            of.vertex(i * 512 / left.length, 100 - left[i] * 180);
         of.endShape();
     }
 
@@ -111,7 +111,7 @@ function draw() {
         of.setLineWidth(3);
         of.beginShape();
         for (var i = 0; i < right.length; i++)
-            of.vertex(i * 2, 100 - right[i] * 180);
+            of.vertex(i * 512 / right.length, 100 - right[i] * 180);
         of.endShape();
     }
 
