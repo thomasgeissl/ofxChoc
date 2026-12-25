@@ -126,6 +126,8 @@ All bindings live on the global `of` object:
 - `new of.Serial()` — `.getDeviceList()`, `.setup(device, baud=9600)`, `.isInitialized()`, `.available()`, `.readLine()`, `.readString(max=256)`, `.readBytes(max)`, `.readByte()`, `.writeString(text)`, `.writeBytes(data)`, `.writeByte(byte)`, `.flush()`, `.drain()`, `.close()`
 - `new of.File(path, mode=of.File.ReadOnly)` — `.readString()`, `.readLine()`, `.readToBuffer()`, `.writeFromBuffer(textOrBytes)`, `.close()`, `.exists()`, `.getSize()`, `.copyTo(path)`, `.moveTo(path)`, `.remove()`; other modes are `WriteOnly`, `ReadWrite`, `Append` and `Reference`
 - `new of.Directory(path)` — `.allowExt(ext)`, `.listDir()`, `.sort()`, `.size()`, `.getName(i)`, `.getPath(i)`, `.getFile(i)`, `for (const file of directory)`, `.create()`, `.remove(recursive)`
+- `new of.Parameter(name, value, min, max)` — `.get()`, `.set(value)`, `.getMin()`, `.getMax()`, `.addListener(value => ...)`, `.reInit()`; numbers work directly as in `radius * 2`; `of.Parameter.int(...)` for whole numbers, `new of.Parameter(name)` with `.trigger()` for buttons
+- `new of.ParameterGroup(name, ...parameters)` — `.add(...)`, `.get(nameOrIndex)`, `.remove(nameOrIndex)`, `.addListener(parameter => ...)`, `for (const parameter of group)`; `of.serialize(group)` and `of.deserialize(json, group)` save and load all values; see [parameters.js](parameters.js)
 
 **Files**
 - `of.stringFromFile(path)`, `of.bufferFromFile(path)` — text or bytes, or null

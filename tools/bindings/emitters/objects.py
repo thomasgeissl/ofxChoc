@@ -205,6 +205,7 @@ const create = a => {{
     groups = grouped(model)
     for i, f in enumerate(groups.pop("constructor", [])):
         method(module, f, i, native, js, static, enums)
+    js.extend(getattr(module, "CREATE", ()))
     js.extend([f'    throw new TypeError("Use the {name} of a {owner}");', '};', f'class {name} {{',
                '    #id;', '    #owner;', '    constructor(...a) {', '        if (a[0] !== key) create(a);',
                '        this.#owner = a[1];', f'        this.#id = _of{owner}_id(a[1]);', '    }']

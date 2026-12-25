@@ -31,6 +31,8 @@
 #include "generatedSerial.h"
 #include "generatedFile.h"
 #include "generatedDirectory.h"
+#include "generatedParameter.h"
+#include "generatedParameterGroup.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -53,6 +55,9 @@ struct Registry {
     ObjectStore<ofxChocSerial::Port> serials;
     ObjectStore<ofxChocFiles::File> files;
     ObjectStore<ofxChocFiles::Directory> directories;
+    ObjectStore<ofxChocParameters::Parameter> parameters;
+    ObjectStore<ofxChocParameters::Group> parameterGroups;
+    ofxChocParameters::Listeners    parameterListeners;
     ObjectStore<ofPolyline>         polylines;
     ObjectStore<ofPath>             paths;
     ObjectStore<ofPixels>           pixels;
@@ -98,6 +103,8 @@ struct Registry {
         else if (kind == "serial") serials.remove(id);
         else if (kind == "file") files.remove(id);
         else if (kind == "directory") directories.remove(id);
+        else if (kind == "parameter") parameters.remove(id);
+        else if (kind == "parametergroup") parameterGroups.remove(id);
         else if (kind == "texture") textures.remove(id);
         else if (kind == "material") materials.remove(id);
         else if (kind == "cubemap") cubeMaps.remove(id);
@@ -133,6 +140,9 @@ struct Registry {
         serials.clear();
         files.clear();
         directories.clear();
+        parameterListeners.clear();
+        parameters.clear();
+        parameterGroups.clear();
         polylines.clear();
         paths.clear();
         pixels.clear();
@@ -175,6 +185,18 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::serial::bind(ctx, reg.serials);
     ofxChocGenerated::file::bind(ctx, reg.files, reg.buffers);
     ofxChocGenerated::directory::bind(ctx, reg.directories, reg.files);
+    ofxChocParameters::bindListeners(ctx, reg.parameters, reg.parameterGroups, reg.parameterListeners);
+    reg.parameterListeners.call = [&ctx, &reg](int listener, const ofAbstractParameter* changed) {
+        const int id = changed ? reg.parameters.add(std::make_shared<ofxChocParameters::Parameter>(changed->newReference())) : -1;
+        Registry::Scope scope(reg);
+        try {
+            ctx.evaluateExpression("_ofParameter_notify(" + ofToString(listener) + "," + ofToString(id) + ")");
+        } catch (choc::javascript::Error& e) {
+            ofLogError("ofJsRuntime") << e.what();
+        }
+    };
+    ofxChocGenerated::parameter::bind(ctx, reg.parameters, reg.parameterGroups);
+    ofxChocGenerated::parametergroup::bind(ctx, reg.parameterGroups);
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);

@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from parser import declarations, class_members
-from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect, events, lighting, light, shadow, material, cube_map, files, file_path, file, directory
+from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect, events, lighting, light, shadow, material, cube_map, files, file_path, file, directory, parameter, parameter_group
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
@@ -24,7 +24,8 @@ MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d, "utils"
            "events": events,
            "lighting": lighting, "light": light, "shadow": shadow,
            "material": material, "cubeMap": cube_map,
-           "files": files, "filePath": file_path, "file": file, "directory": directory}
+           "files": files, "filePath": file_path, "file": file, "directory": directory,
+           "parameter": parameter, "parameterGroup": parameter_group}
 
 
 def main():
@@ -49,6 +50,9 @@ def main():
             args = (opts.build / "compile_commands.json", opts.clang, header)
             if hasattr(module, "CLASS"):
                 functions = list(class_members(*args, enums, module.CLASS))
+                for base in getattr(module, "INHERITED", ()):
+                    names = {f["name"] for f in functions}
+                    functions += [f for f in class_members(*args, enums, base) if f["name"] not in names]
             else:
                 functions = list(declarations(*args, enums))
             if not functions:

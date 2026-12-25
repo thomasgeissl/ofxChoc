@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file` or `--module directory`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file`, `--module directory`, `--module parameter` or `--module parameterGroup`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -880,6 +880,55 @@ called. `of.setDataPathRoot()` and `of.disableDataPath()` stay in effect after a
 
 Run `ofJsRuntime -f ofJsRuntime/tests/files.js` and look for `FILES PASS`. The test logs many
 expected errors.
+
+## Parameters
+
+The `parameter` and `parameterGroup` modules read `ofParameter.h` and generate `of.Parameter`
+and `of.ParameterGroup`.
+
+```js
+const radius = new of.Parameter("radius", 20, 1, 100);
+const fill = new of.Parameter("fill", new of.Color(255, 0, 0));
+const settings = new of.ParameterGroup("settings", radius, fill);
+settings.addListener(parameter => console.log(`${parameter.getName()} is ${parameter}`));
+
+radius.set(30);
+of.drawCircle(100, 100, radius * 2);
+of.bufferToFile("settings.json", JSON.stringify(of.serialize(settings)));
+```
+
+The first value sets the type, which cannot change later. Types are number, boolean, string,
+`of.Color`, `of.Vec2`, `of.Vec3` and `of.Rect`. `of.Parameter.int()` creates one for whole
+numbers. Without a value, the parameter only has `trigger()`. Numbers are `double` in C++, and
+colors whole numbers from 0 to 255. `getMin()` and `getMax()` describe the range for user
+interfaces. As in C++, `set()` does not enforce it.
+
+`group.get()` returns a new object for the same parameter, so compare with `isReferenceTo()`.
+A change calls the listeners before `set()` returns. Errors in listeners are logged. A listener
+that changes its own parameter does not run again. `disableEvents()` affects the changes made
+through one object only, except for parameters without a value. A listener keeps its parameter
+alive until `removeListener()` or a hot reload.
+
+`of.serialize()` writes the same text values as `ofSerialize()` in C++, with all digits.
+`of.deserialize()` also accepts numbers and booleans, and skips invalid values with a warning.
+
+`parameterAccess.h` works around native problems:
+
+- Reading a missing name or position of a group was undefined.
+- Groups lost track of parameters with equal names, and of those renamed later. `add()` and
+  `setName()` now throw an error in these cases. Names are equal if only spaces or punctuation
+  that become underscores differ.
+- A group that contains itself caused endless recursion. `add()` throws an error.
+- `clear()` only emptied one reference of the group.
+- A group still reported parameters that were removed from it.
+- Invalid text was read as 0, and the text of rectangles could not be read again.
+
+`add()` throws an error in listeners, because the native loop over the groups of a parameter
+does not allow it. A group that was removed from another group cannot be renamed. The types
+`char`, `vec4`, `ofShortColor` and `ofFloatColor` and `ofReadOnlyParameter` are missing.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/parameter.js` and look for `PARAMETER PASS`. The test logs
+expected errors from failing and endless listeners.
 
 ## Object ownership
 

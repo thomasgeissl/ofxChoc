@@ -1361,6 +1361,104 @@ interface OfFilePath {
   // END generated ofFilePath
 }
 
+  // BEGIN generated ofParameter
+/** What scripts may pass to set a value of type T. */
+type OfParameterInput<T> = T extends OfColor ? { r: number; g: number; b: number; a?: number } : T extends OfRect ? { x: number; y: number; width: number; height: number } :
+  T extends OfVec3 ? { x: number; y: number; z?: number } : T extends OfVec2 ? { x: number; y: number } : T;
+interface OfParameter<T = any> {
+  get(): T;
+  setName(name: string): this;
+  getName(): string;
+  getMin(): T;
+  getMax(): T;
+  getInit(): T;
+  enableEvents(): this;
+  disableEvents(): this;
+  isSerializable(): boolean;
+  isReadOnly(): boolean;
+  valueType(): string;
+  set(value: OfParameterInput<T>): this;
+  set(name: string, value: OfParameterInput<T>): this;
+  set(name: string, value: OfParameterInput<T>, min: OfParameterInput<T>, max: OfParameterInput<T>): this;
+  setWithoutEventNotifications(value: OfParameterInput<T>): this;
+  setMin(min: OfParameterInput<T>): this;
+  setMax(max: OfParameterInput<T>): this;
+  setInit(init: OfParameterInput<T>): this;
+  isInit(): boolean;
+  reInit(): this;
+  setSerializable(serializable: boolean): this;
+  getFirstParent(): OfParameterGroup | null;
+  getNumListeners(): number;
+  getEscapedName(): string;
+  getGroupHierarchyNames(): string[];
+  isReferenceTo(other: OfParameter<any>): boolean;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** The value, so that `radius * 2` works. */
+  valueOf(): T;
+  /** Call the listeners of a parameter without a value. */
+  trigger(): this;
+  toString(): string;
+  /** Set the value from the text of toString(). */
+  fromString(text: string): this;
+  /** Call a function after every change, also by a user interface. It keeps the parameter alive. */
+  addListener(listener: (value: T, parameter: OfParameter<T>) => void): this;
+  removeListener(listener: (value: T, parameter: OfParameter<T>) => void): this;
+}
+interface OfParameterConstructor {
+  /** A parameter without a value, such as a button. */
+  new(name: string): OfParameter<void>;
+  new(name: string, value: number, min?: number, max?: number): OfParameter<number>;
+  new(name: string, value: boolean): OfParameter<boolean>;
+  new(name: string, value: string): OfParameter<string>;
+  new(name: string, value: { r: number; g: number; b: number; a?: number }, min?: { r: number; g: number; b: number; a?: number }, max?: { r: number; g: number; b: number; a?: number }): OfParameter<OfColor>;
+  new(name: string, value: { x: number; y: number; width: number; height: number }, min?: { x: number; y: number; width: number; height: number }, max?: { x: number; y: number; width: number; height: number }): OfParameter<OfRect>;
+  new(name: string, value: { x: number; y: number; z: number }, min?: { x: number; y: number; z: number }, max?: { x: number; y: number; z: number }): OfParameter<OfVec3>;
+  new(name: string, value: { x: number; y: number }, min?: { x: number; y: number }, max?: { x: number; y: number }): OfParameter<OfVec2>;
+  /** A parameter for whole numbers. */
+  int(name: string, value?: number, min?: number, max?: number): OfParameter<number>;
+}
+  // END generated ofParameter
+
+  // BEGIN generated ofParameterGroup
+interface OfParameterGroup {
+  valueType(): string;
+  remove(index: number): this;
+  remove(name: string): this;
+  clear(): this;
+  isInit(): boolean;
+  reInit(): this;
+  size(): number;
+  getName(position: number): string;
+  getName(): string;
+  getType(position: number): string;
+  getPosition(name: string): number;
+  setName(name: string): this;
+  getEscapedName(): string;
+  toString(): string;
+  contains(name: string): boolean;
+  setSerializable(serializable: boolean): this;
+  isSerializable(): boolean;
+  isReadOnly(): boolean;
+  getGroupHierarchyNames(): string[];
+  isReferenceTo(other: OfParameterGroup): boolean;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** Add parameters and other groups. Their names must differ. */
+  add(...items: (OfParameter | OfParameterGroup)[]): this;
+  remove(item: OfParameter | OfParameterGroup): this;
+  /** Get a parameter or group by name or position, or null. */
+  get(item: string | number): any;
+  [Symbol.iterator](): Iterator<OfParameter | OfParameterGroup>;
+  /** Call a function after every change of a parameter in this group or a group inside it. */
+  addListener(listener: (parameter: OfParameter, group: OfParameterGroup) => void): this;
+  removeListener(listener: (parameter: OfParameter, group: OfParameterGroup) => void): this;
+}
+interface OfParameterGroupConstructor {
+  new(name?: string, ...items: (OfParameter | OfParameterGroup)[]): OfParameterGroup;
+}
+  // END generated ofParameterGroup
+
   // BEGIN generated ofSerial
 interface OfSerial {
   /** Returns a vector of ofSerialDeviceInfo instances with the */
@@ -3655,6 +3753,12 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   Shadow: OfShadowConstructor;
   Material: OfMaterialConstructor;
   CubeMap: OfCubeMapConstructor;
+  Parameter: OfParameterConstructor;
+  ParameterGroup: OfParameterGroupConstructor;
+  /** Get the values of a parameter or group as an object for JSON.stringify(). */
+  serialize(item: OfParameter | OfParameterGroup): Record<string, any>;
+  /** Set the values from an object of serialize(). Missing and invalid values stay unchanged. */
+  deserialize(json: object, item: OfParameter | OfParameterGroup): void;
   File: OfFileConstructor;
   Directory: OfDirectoryConstructor;
   /** Functions for paths. Those with relativeToData start in the data folder unless it is false. */
