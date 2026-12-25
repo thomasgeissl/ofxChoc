@@ -1046,10 +1046,11 @@ response. Response headers are not available. `of.loadURL()` and `of.saveURLTo()
 but stop the sketch until the response arrives.
 
 Callbacks run on the main thread before `update()`. As in C++, a function named `urlResponse()`
-gets every response in the background. There are no promises, because the runtime does not
-continue functions after `await`. Up to six requests run at the same time. A hot reload drops all
+gets every response in the background. The functions also return a promise, so
+`const response = await of.loadURLAsync(url)` works in `async` functions. It is never rejected,
+check `response.ok` instead. Its `id` is the number that C++ returns. Up to six requests run at the same time. A hot reload drops all
 requests. `of.removeURLRequest()` and `of.removeAllURLRequests()` ignore the responses, but
-cannot stop transfers that have started. Requests end after 30 seconds, and saving a file after
+cannot stop transfers that have started. Functions that await them do not continue. Requests end after 30 seconds, and saving a file after
 600, unless `timeoutSeconds` says otherwise.
 
 Saving keeps the data in memory and replaces an existing file only after a successful response.
@@ -1067,6 +1068,27 @@ to any server that the computer can reach.
 
 Run `python3 ofJsRuntime/tests/url_loader.py /path/to/ofJsRuntime` and look for `URL LOADER PASS`.
 It starts a local server and needs no internet connection.
+
+## Promises
+
+`Context` in `ownership.h` continues promises after each call from C++ to JavaScript, such as
+`draw()` or an event. CHOC does not do this. If JavaScript calls a C++ function that calls
+JavaScript again, promises wait until the outer call has ended. Rejected promises that nothing
+handles are logged with their stack.
+
+```js
+async function setup() {
+    const response = await of.loadURLAsync("https://example.com/image.jpg");
+    if (response.ok) image.load(response.data);
+}
+```
+
+`update()` and `draw()` run while `setup()` waits. Code after `await` may run outside of `draw()`,
+so prepare data there and draw it in `draw()`. `await` does not work outside of functions, because
+sketches are not modules. A hot reload drops functions that wait. There is no `setTimeout()`.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/promise.js` and look for `PROMISE PASS`. The test logs three
+expected errors.
 
 ## Object ownership
 

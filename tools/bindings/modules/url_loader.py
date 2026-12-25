@@ -62,16 +62,20 @@ const send = (request, path, call) => {
 const pending = new Map();
 const start = (request, path, callback) => {
     const id = send(request, path, _ofURL_start);
-    pending.set(id, { request, callback });
-    return id;
+    // Stays open if the request is removed.
+    const promise = new Promise(resolve => pending.set(id, { request, callback, resolve }));
+    return Object.defineProperty(promise, "id", { value: id });
 };
 globalThis._ofURL_progress = (id, value) => pending.get(id)?.request.progress(value);
 globalThis._ofURL_respond = id => {
-    const { request, callback } = pending.get(id);
+    const { request, callback, resolve } = pending.get(id);
     pending.delete(id);
     const response = new HttpResponse(request, _ofURL_take(id));
     try { callback?.(response); }
-    finally { if (typeof urlResponse === "function") urlResponse(response); }
+    finally {
+        resolve(response);
+        if (typeof urlResponse === "function") urlResponse(response);
+    }
 };
 const isPath = p => isText(p) && p !== "";
 const optional = (f, kind) => f === undefined || typeof f === kind;
@@ -99,9 +103,10 @@ of.saveURLAsync = (input, path, callback) => {
     return start(parse("saveURLAsync", input, SAVE_SECONDS), path, callback);
 };
 of.removeURLRequest = (...a) => {
-    if (a.length !== 1 || !Number.isInteger(a[0])) throw new TypeError("Invalid arguments for of.removeURLRequest");
-    pending.delete(a[0]);
-    _ofURL_remove(a[0]);
+    const id = a[0] instanceof Promise ? a[0].id : a[0];
+    if (a.length !== 1 || !Number.isInteger(id)) throw new TypeError("Invalid arguments for of.removeURLRequest");
+    pending.delete(id);
+    _ofURL_remove(id);
 };
 of.removeAllURLRequests = () => {
     pending.clear();
@@ -111,15 +116,15 @@ REQUEST = "string | OfHttpRequest"
 CALLBACK = "(response: OfHttpResponse) => void"
 EXTRA_TYPES = f"""  /** Make an HTTP request and wait for the response. This stops the sketch meanwhile. */
   loadURL(request: {REQUEST}): OfHttpResponse;
-  /** Make an HTTP request in the background. Calls the callback and `urlResponse()` with the response. Returns the id of the request. */
-  loadURLAsync(request: {REQUEST}, callback?: {CALLBACK}): number;
-  loadURLAsync(request: {REQUEST}, name: string | undefined, callback?: {CALLBACK}): number;
+  /** Make an HTTP request in the background. Calls the callback and `urlResponse()` with the response. Use `await` to get it instead. */
+  loadURLAsync(request: {REQUEST}, callback?: {CALLBACK}): OfURLRequest;
+  loadURLAsync(request: {REQUEST}, name: string | undefined, callback?: {CALLBACK}): OfURLRequest;
   /** Save a response to a file and wait for it. Only successful responses replace an existing file. */
   saveURLTo(request: {REQUEST}, path: string): OfHttpResponse;
-  /** Save a response to a file in the background. Returns the id of the request. */
-  saveURLAsync(request: {REQUEST}, path: string, callback?: {CALLBACK}): number;
-  /** Ignore the response of a request and do not save it. */
-  removeURLRequest(id: number): void;
+  /** Save a response to a file in the background. */
+  saveURLAsync(request: {REQUEST}, path: string, callback?: {CALLBACK}): OfURLRequest;
+  /** Ignore the response of a request and do not save it. Code that awaits it does not continue. */
+  removeURLRequest(request: OfURLRequest | number): void;
   removeAllURLRequests(): void;""".split("\n")
 
 

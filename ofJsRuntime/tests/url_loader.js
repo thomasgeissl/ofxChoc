@@ -75,9 +75,10 @@ function urlResponse(response) { notified.push(response.id); }
 function background() {
     started = of.getElapsedTimef();
     const ids = [1, 2, 3, 4].map(i => of.loadURLAsync(`${SERVER}/slow${i}`, response => seen.push(response.text())));
-    check(new Set(ids).size === 4 && of.getElapsedTimef() - started < 0.3, "does not wait");
+    check(new Set(ids.map(request => request.id)).size === 4 && of.getElapsedTimef() - started < 0.3, "does not wait");
     of.removeURLRequest(of.loadURLAsync(`${SERVER}/slow-removed`, () => seen.push("removed")));
     of.removeURLRequest(12345678);
+    of.removeURLRequest(of.loadURLAsync(`${SERVER}/slow-removed`, () => seen.push("removed")).id);
     of.removeURLRequest(of.saveURLAsync(`${SERVER}/slow-file`, at("removed"), () => seen.push("removed")));
     of.saveURLAsync({ url: `${SERVER}/large`, progress: p => progress.push(p) }, at("large"), response => {
         check(response.ok && response.request.url.endsWith("/large") && new of.File(at("large")).getSize() === 1 << 22, "saved in the background");
@@ -93,18 +94,32 @@ function background() {
     });
     of.loadURLAsync(`${SERVER}/json`, () => { throw Error("expected error in a callback"); });
     of.loadURLAsync(`${SERVER}/drop`);
+    waiting();
 }
 
-const expected = ["/slow1", "/slow2", "/slow3", "/slow4", "large", "nested"];
+async function waiting() {
+    const response = await of.loadURLAsync(`${SERVER}/json`);
+    check(response.ok && response.json().list[1] === 2, "await");
+    const all = await Promise.all(["/text", "/missing"].map(path => of.loadURLAsync(SERVER + path)));
+    check(all[0].ok && all[1].status === 404, "await several");
+    check((await of.saveURLAsync(`${SERVER}/json`, at("awaited"))).ok && of.File.doesFileExist(at("awaited")), "await a file");
+    seen.push("awaited");
+    const removed = of.loadURLAsync(`${SERVER}/slow-awaited`);
+    of.removeURLRequest(removed);
+    await removed;
+    seen.push("removed");
+}
+
+const expected = ["/slow1", "/slow2", "/slow3", "/slow4", "awaited", "large", "nested"];
 function update() {
     const time = of.getElapsedTimef() - started;
-    if (step === 0 && (seen.length >= expected.length && notified.length >= 9 || time > 10)) {
+    if (step === 0 && (seen.length >= expected.length && notified.length >= 13 || time > 10)) {
         check(same([...seen].sort(), expected), `responses ${seen}`);
         check(time < 2.5, `requests run at the same time, ${time} s`);
         stopped = of.getElapsedTimef();
         step = 1;
     } else if (step === 1 && of.getElapsedTimef() - stopped > 1.5) {
-        check(failures === 1 && notified.length === 9 && seen.length === expected.length && !of.File.doesFileExist(at("removed")), "one response for each request");
+        check(failures === 1 && notified.length === 13 && seen.length === expected.length && !of.File.doesFileExist(at("removed")), "one response for each request");
         check(progress.length > 0 && progress[progress.length - 1] === 1 && progress.every((p, i) => p >= 0 && (!i || p > progress[i - 1])), `progress ${progress}`);
         const counts = of.loadURL(`${SERVER}/counts`).json();
         check(counts["/drop"] === 3, "failed requests are not repeated");

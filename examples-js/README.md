@@ -143,8 +143,9 @@ All bindings live on the global `of` object:
 - `of.loadURLAsync(url, response => ...)`, `of.saveURLAsync(url, path, response => ...)` — in the background
 - `of.loadURL(url)`, `of.saveURLTo(url, path)` — stop the sketch until the response arrives
 - instead of the URL also `{ url, method: "POST", body, contentType, headers, timeoutSeconds, progress }`
+- or wait for the response in `async` functions: `const response = await of.loadURLAsync(url)`
 - `response.ok`, `.status`, `.error`, `.data` (bytes), `.text()`, `.json()`
-- `of.removeURLRequest(id)`, `of.removeAllURLRequests()`
+- `of.removeURLRequest(request)`, `of.removeAllURLRequests()`
 - see [url-loader.js](url-loader.js)
 
 **Pure JS math helpers**

@@ -2999,6 +2999,10 @@ interface OfHttpRequest {
   /** Called with values from 0 to 1, if the server sends the size. Only for requests in the background. */
   progress?: (progress: number) => void;
 }
+/** Fulfilled with the response, also after an error. Never rejected. */
+interface OfURLRequest extends Promise<OfHttpResponse> {
+  readonly id: number;
+}
 interface OfHttpResponse {
   readonly request: OfHttpRequest;
   readonly id: number;
@@ -3570,15 +3574,15 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   // BEGIN generated ofURLLoader
   /** Make an HTTP request and wait for the response. This stops the sketch meanwhile. */
   loadURL(request: string | OfHttpRequest): OfHttpResponse;
-  /** Make an HTTP request in the background. Calls the callback and `urlResponse()` with the response. Returns the id of the request. */
-  loadURLAsync(request: string | OfHttpRequest, callback?: (response: OfHttpResponse) => void): number;
-  loadURLAsync(request: string | OfHttpRequest, name: string | undefined, callback?: (response: OfHttpResponse) => void): number;
+  /** Make an HTTP request in the background. Calls the callback and `urlResponse()` with the response. Use `await` to get it instead. */
+  loadURLAsync(request: string | OfHttpRequest, callback?: (response: OfHttpResponse) => void): OfURLRequest;
+  loadURLAsync(request: string | OfHttpRequest, name: string | undefined, callback?: (response: OfHttpResponse) => void): OfURLRequest;
   /** Save a response to a file and wait for it. Only successful responses replace an existing file. */
   saveURLTo(request: string | OfHttpRequest, path: string): OfHttpResponse;
-  /** Save a response to a file in the background. Returns the id of the request. */
-  saveURLAsync(request: string | OfHttpRequest, path: string, callback?: (response: OfHttpResponse) => void): number;
-  /** Ignore the response of a request and do not save it. */
-  removeURLRequest(id: number): void;
+  /** Save a response to a file in the background. */
+  saveURLAsync(request: string | OfHttpRequest, path: string, callback?: (response: OfHttpResponse) => void): OfURLRequest;
+  /** Ignore the response of a request and do not save it. Code that awaits it does not continue. */
+  removeURLRequest(request: OfURLRequest | number): void;
   removeAllURLRequests(): void;
   // END generated ofURLLoader
 

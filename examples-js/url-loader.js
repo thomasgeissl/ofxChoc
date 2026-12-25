@@ -22,14 +22,13 @@ function setup() {
     load();
 }
 
-function keyPressed(key) {
+async function keyPressed(key) {
     const name = String.fromCharCode(key);
     if (name === " ") load();
     if (name === "s") {
         message = "saving";
-        of.saveURLAsync(URLS[0], "from-the-web.jpg", response => {
-            message = response.ok ? "saved from-the-web.jpg" : response.error;
-        });
+        const response = await of.saveURLAsync(URLS[0], "from-the-web.jpg");
+        message = response.ok ? "saved from-the-web.jpg" : response.error;
     }
 }
 

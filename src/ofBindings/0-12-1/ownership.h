@@ -1,9 +1,12 @@
 #pragma once
+#include "ofLog.h"
 #include "../../libs/choc/javascript/choc_javascript_QuickJS.h"
 #include <cstring>
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace ofxChocOwnership {
 
@@ -29,6 +32,9 @@ namespace js = choc::javascript::quickjs;
 ///
 /// CHOC also cuts strings at NUL characters. `_ofxChoc_decode(kind, id)` turns native
 /// UTF-8 into a string, and `_ofxChoc_encode(text)` turns a string into an ArrayBuffer.
+///
+/// CHOC never continues promises. This does so after each call from C++ to JavaScript,
+/// and logs rejected promises that nothing handles.
 struct Context : js::QuickJSContext {
     Context(Release r, Access a) : release(std::move(r)), access(std::move(a)) {
         js::JS_NewClassID(&classId());
@@ -50,10 +56,30 @@ struct Context : js::QuickJSContext {
         js::JS_SetPropertyStr(context, global, "_ofxChoc_encode",
                               js::JS_NewCFunction(context, encode, "_ofxChoc_encode", 1));
         js::JS_FreeValue(context, global);
+        js::JS_SetHostPromiseRejectionTracker(runtime, trackRejection, this);
     }
 
     // Run the remaining finalizers while `release` still exists.
-    ~Context() override { freeContext(); }
+    ~Context() override {
+        for (auto& rejection : rejections) free(rejection);
+        freeContext();
+    }
+
+    choc::value::Value evaluateExpression(const std::string& code) override {
+        Call call(*this);
+        return QuickJSContext::evaluateExpression(code);
+    }
+
+    void run(const std::string& code, choc::javascript::Context::ReadModuleContentFn* resolveModule,
+             choc::javascript::Context::CompletionHandler handleResult) override {
+        Call call(*this);
+        QuickJSContext::run(code, resolveModule, std::move(handleResult));
+    }
+
+    choc::value::Value performCall() override {
+        Call call(*this);
+        return QuickJSContext::performCall();
+    }
 
 private:
     struct Token {
@@ -62,8 +88,82 @@ private:
         int id;
     };
 
+    struct Rejection {
+        js::JSValue promise, reason;
+    };
+
+    /// Continues promises after the outermost call, when no other JavaScript is running.
+    struct Call {
+        Context& owner;
+        explicit Call(Context& c) : owner(c) { ++owner.depth; }
+        Call(const Call&) = delete;
+        ~Call() {
+            // Still counted, because a promise can call C++ functions that call JavaScript.
+            if (owner.depth == 1) owner.continuePromises();
+            --owner.depth;
+        }
+    };
+
     Release release;
     Access access;
+    int depth = 0;
+    std::vector<Rejection> rejections;
+
+    void continuePromises() {
+        js::JSContext* source = nullptr;
+        int result = 0;
+        while ((result = js::JS_ExecutePendingJob(runtime, &source)) != 0) {
+            if (result > 0) continue;
+            auto exception = js::JS_GetException(source);
+            ofLogError("ofJsRuntime") << describe(exception);
+            js::JS_FreeValue(source, exception);
+        }
+        for (auto& rejection : std::exchange(rejections, {})) {
+            ofLogError("ofJsRuntime") << "Unhandled promise rejection: " << describe(rejection.reason);
+            free(rejection);
+        }
+    }
+
+    void free(Rejection& rejection) {
+        js::JS_FreeValue(context, rejection.promise);
+        js::JS_FreeValue(context, rejection.reason);
+    }
+
+    static void trackRejection(js::JSContext* ctx, js::JSValue promise, js::JSValue reason, js::JS_BOOL handled, void* opaque) {
+        auto& list = static_cast<Context*>(opaque)->rejections;
+        if (!handled) {
+            list.push_back({ js::JS_DupValue(ctx, promise), js::JS_DupValue(ctx, reason) });
+            return;
+        }
+        for (auto it = list.begin(); it != list.end(); ++it) {
+            if (JS_VALUE_GET_PTR(it->promise) != JS_VALUE_GET_PTR(promise)) continue;
+            auto rejection = *it;
+            list.erase(it);
+            static_cast<Context*>(opaque)->free(rejection);
+            return;
+        }
+    }
+
+    std::string text(js::JSValue value) {
+        size_t size = 0;
+        const char* characters = js::JS_ToCStringLen(context, &size, value);
+        if (!characters) {
+            js::JS_FreeValue(context, js::JS_GetException(context));
+            return "value without a text";
+        }
+        std::string result(characters, size);
+        js::JS_FreeCString(context, characters);
+        return result;
+    }
+
+    std::string describe(js::JSValue value) {
+        auto result = text(value);
+        if (!js::JS_IsError(context, value)) return result;
+        auto stack = js::JS_GetPropertyStr(context, value, "stack");
+        if (js::JS_IsString(stack)) result += "\n" + text(stack);
+        js::JS_FreeValue(context, stack);
+        return result;
+    }
 
     static Context* self(js::JSContext* ctx) {
         return static_cast<Context*>(static_cast<js::QuickJSContext*>(js::JS_GetContextOpaque(ctx)));
