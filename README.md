@@ -82,6 +82,23 @@ make -j8 && ./bin/ofJsRuntime -f ../examples-js/follow-mouse.js --watch
 ```
 Pass `--watch` to hot-reload the script on every save.
 
+### Plans: TypeScript
+
+`ofJsRuntime` only runs JavaScript for now. TypeScript sketches have to be compiled first:
+
+```bash
+esbuild sketch.ts --target=es2020 --outfile=sketch.js --watch
+```
+
+Planned:
+
+- Run `.ts` files directly with `ofJsRuntime -f sketch.ts --watch`. The runtime removes the types before evaluating the script, without Node. [Sucrase](https://github.com/alangpierce/sucrase) is the first candidate, and the TypeScript compiler, which works in QuickJS but is a 9 MB file, the fallback.
+- Leave type checking to the editor and `tsc --noEmit`, so that sketches with type errors still run.
+- Add a `tsconfig.json` with `"moduleDetection": "force"` to `examples-js/`, so that functions such as `draw()` do not conflict with `of.d.ts` or other sketches, and declare `console` in `of.d.ts`.
+- Add a TypeScript example and a test.
+
+`import` is not part of this, because sketches run as scripts and not as modules.
+
 ### Sending a texture to a webview
 
 Call this on the desktop GL thread after drawing into the FBO and calling its `end()` method.
