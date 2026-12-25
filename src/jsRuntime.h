@@ -234,7 +234,7 @@ namespace ofxChoc
                 )js");
                 _engine->evaluateFile(_files.main, source.value_or(""), exposeCallbacks());
                 _context.run("__ofFinishHooks(); delete globalThis.__ofFinishHooks;");
-            }catch(choc::javascript::Error& e){
+            }catch(const std::exception& e){
                 ofLogError("ofJsRuntime") << "JS error in " << path << ": " << e.what();
                 _gameLoopActive = false;
                 return false;

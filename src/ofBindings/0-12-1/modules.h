@@ -1,4 +1,5 @@
 #pragma once
+#include "bundler.h"
 #include "webModules.h"
 #include <cctype>
 #include <chrono>
@@ -7,9 +8,11 @@
 #include <iterator>
 #include <map>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 // The files of a sketch that consists of several modules, see "Modules" in tools/bindings/README.md.
 namespace ofxChocModules {
@@ -41,22 +44,36 @@ public:
     /// Finds the module that a file imports.
     std::string resolve(const std::string& importer, const std::string& name) {
         if (Address::isAddress(name) || Address::isAddress(importer)) return Web::resolve(importer, name);
-        const fs::path path(name);
-        if (name.rfind("./", 0) != 0 && name.rfind("../", 0) != 0 && !path.is_absolute())
-            throw std::runtime_error("Cannot find module '" + name + "', use a path such as './" + name + "' or an address such as 'https://esm.sh/" + name + "'");
-        const auto file = path.is_absolute() ? path : fs::path(importer.empty() ? main : importer).parent_path() / path;
-        auto withExtension = file;
-        withExtension += ".js";
-        for (const auto& candidate : { file, withExtension })
-            if (fs::is_regular_file(candidate)) return nameOf(candidate);
-        // Load the sketch again when the file appears.
-        watch(nameOf(file));
-        watch(nameOf(withExtension));
-        throw std::runtime_error("Cannot find module '" + name + "', imported by " + (importer.empty() ? main : importer));
+        const auto folder = fs::path(main).parent_path();
+        // These get here without esbuild only.
+        if (Bundler::isPackage(name)) throw std::runtime_error("Cannot find module '" + name + "'. " + Bundler::advice(folder, name));
+        const auto result = find(importer, name);
+        if (Bundler::isTypeScript(result)) throw std::runtime_error("Cannot load module '" + name + "'. " + Bundler::advice(folder, ""));
+        return result;
     }
+
+    /// Returns the sketch and all it imports as one module, if esbuild is necessary and installed.
+    std::optional<std::string> bundle(const std::string& source, const std::string& epilogue) {
+        std::set<std::string> seen { main };
+        if (!needsBundler(main, source, seen)) return {};
+        const auto folder = fs::path(main).parent_path();
+        for (const auto& file : Bundler::installations(folder)) watch(file.generic_string());
+        const auto esbuild = Bundler::find(folder);
+        if (!esbuild && Bundler::isTypeScript(main)) throw std::runtime_error(Bundler::advice(folder, ""));
+        if (!esbuild) return {}; // resolve() explains it, if the sketch does import a package
+        auto result = Bundler::run(*esbuild, main, source, epilogue);
+        positions = std::move(result.positions);
+        for (const auto& file : result.files) // packages only change when npm installs them
+            if (!stamps.count(file) && file.find("/node_modules/") == std::string::npos) watch(file);
+        return result.code;
+    }
+
+    /// Replaces positions in a bundle with those in the files of the user.
+    std::string describe(const std::string& error) const { return positions.original(error); }
 
     void clear() {
         stamps.clear();
+        positions = {};
         web.clear();
     }
 
@@ -76,6 +93,45 @@ private:
     using Stamp = std::optional<std::pair<fs::file_time_type, uintmax_t>>;
     std::map<std::string, Stamp> stamps;
     std::chrono::steady_clock::time_point checked;
+
+    Positions positions;
+
+    std::string find(const std::string& importer, const std::string& name) {
+        const fs::path path(name);
+        const auto file = path.is_absolute() ? path : fs::path(importer.empty() ? main : importer).parent_path() / path;
+        std::vector<fs::path> candidates;
+        for (const char* extension : { "", ".js", ".ts" }) {
+            candidates.push_back(file);
+            candidates.back() += extension;
+            if (fs::is_regular_file(candidates.back())) return nameOf(candidates.back());
+        }
+        // Load the sketch again when the file appears.
+        for (const auto& candidate : candidates) watch(nameOf(candidate));
+        throw std::runtime_error("Cannot find module '" + name + "', imported by " + (importer.empty() ? main : importer));
+    }
+
+    /// Whether the files contain TypeScript or import packages. Comments can cause a wrong yes.
+    /// Also watches the files, because esbuild does not list them after errors.
+    bool needsBundler(const std::string& name, const std::string& source, std::set<std::string>& seen) {
+        bool result = Bundler::isTypeScript(name);
+        for (const auto& import : importsOf(source, true)) {
+            if (Address::isAddress(import)) continue;
+            if (Bundler::isPackage(import)) {
+                result = true;
+                continue;
+            }
+            try {
+                const auto file = find(name, import);
+                if (!seen.insert(file).second) continue;
+                if (file.find("/node_modules/") != std::string::npos) {
+                    result = true;
+                    continue;
+                }
+                if (const auto content = read(file)) result = needsBundler(file, *content, seen) || result;
+            } catch (const std::exception&) {} // reported when the sketch runs
+        }
+        return result;
+    }
 
     void watch(const std::string& name) { stamps[name] = stampOf(name); }
 

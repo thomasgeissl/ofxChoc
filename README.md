@@ -83,21 +83,17 @@ make -j8 && ./bin/ofJsRuntime -f ../examples-js/follow-mouse.js --watch
 Pass `--watch` to hot-reload the script on every save, also of files that it imports.
 Scripts can import packages from web addresses, see `examples-js/web-import.js`. Pass `--reload` to download them again.
 
-### Plans: TypeScript
+### TypeScript and npm packages
 
-`ofJsRuntime` only runs JavaScript for now. TypeScript sketches have to be compiled first:
+TypeScript files and packages in `node_modules` need [esbuild](https://esbuild.github.io), which is not included. Install it in the folder of the sketch or a folder above:
 
 ```bash
-esbuild sketch.ts --target=es2020 --outfile=sketch.js --watch
+npm install --save-dev esbuild
+npm install simplex-noise
+ofJsRuntime -f sketch.ts --watch
 ```
 
-Planned:
-
-- Run `.ts` files directly with `ofJsRuntime -f sketch.ts --watch`. The runtime removes the types before evaluating the script, without Node. [Sucrase](https://github.com/alangpierce/sucrase) is the first candidate, and the TypeScript compiler, which works in QuickJS but is a 9 MB file, the fallback.
-- Leave type checking to the editor and `tsc --noEmit`, so that sketches with type errors still run.
-- Add a `tsconfig.json` with `"moduleDetection": "force"` to `examples-js/`, so that functions such as `draw()` do not conflict with `of.d.ts` or other sketches, and declare `console` in `of.d.ts`.
-- Add a TypeScript example and a test.
-- Import `.ts` files from other files, as `.js` files already do.
+Other sketches, also with several files or packages from web addresses, do not need esbuild. If it is missing, `ofJsRuntime` logs what to install. It does not check types, so run `tsc` for that. See `examples-js/typescript/`.
 
 ### Sending a texture to a webview
 

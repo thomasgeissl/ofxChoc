@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "check": "tsc"
+  },
+  "dependencies": {
+    "simplex-noise": "^4.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

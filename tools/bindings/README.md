@@ -1124,8 +1124,8 @@ import { Particle } from "./particle.js";
 const { extra } = await import("./extra.js"); // in an async function
 ```
 
-Paths start with `./`, `../` or `/`, and `.js` may be left out. Packages in
-`node_modules` are not found, see the next section for packages from the web.
+Paths start with `./`, `../` or `/`, and `.js` may be left out. See below for
+packages.
 Files run in the order of the imports, and each only once. `import.meta.filename` and
 `import.meta.dirname` contain the place of a file. `__dirname` is the folder of the sketch.
 
@@ -1167,6 +1167,31 @@ except on `localhost`.
 - `import.meta.url` contains the address of a module.
 
 Run `python3 ofJsRuntime/tests/web_modules.py /path/to/ofJsRuntime` and look for `WEB MODULES PASS`.
+
+### Packages and TypeScript
+
+Packages in `node_modules` and `.ts` files need esbuild. `bundler.h` looks for it in
+`node_modules/.bin` next to the sketch and in the folders above, and then in `PATH`. The runtime
+does not install anything.
+
+Before a sketch runs, `modules.h` searches its files for `.ts` files and imports without a path.
+
+- If there are none, the sketch runs as described above.
+- If there are some, esbuild turns the sketch and all it imports into one ES2020 module. Imports from
+  web addresses remain, and the runtime loads them.
+- If esbuild is missing, a `.ts` sketch fails, and other sketches fail when they reach such an import.
+  The error contains the `npm install` command. A comment that looks like an import does no harm.
+
+Error messages contain the original files and lines, which come from the source map. With `--watch`,
+the runtime also loads the sketch again after `npm install`. It does not watch files in `node_modules`.
+
+- esbuild removes types without checking them.
+- `import.meta.filename` and `import.meta.dirname` contain the place of the sketch in all files.
+- `error.stack` contains lines of the bundle. Only messages in the log are translated.
+- Packages for Node, for the DOM or with `BigInt`, such as zod 4, do not work.
+
+Run `python3 ofJsRuntime/tests/bundler.py /path/to/ofJsRuntime /path/to/esbuild` and look for
+`BUNDLER PASS`. Without the second path, it only tests sketches without esbuild.
 
 ## Object ownership
 

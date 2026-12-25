@@ -72,6 +72,23 @@ private:
     }
 };
 
+/// The texts after `from` and `import`. Can contain others from comments and strings.
+/// `dynamic` adds those in `import("...")`.
+inline std::vector<std::string> importsOf(const std::string& source, bool dynamic = false) {
+    std::vector<std::string> result;
+    for (const std::string word : { "from", "import" }) {
+        for (auto at = source.find(word); at != std::string::npos; at = source.find(word, at + 1)) {
+            auto start = source.find_first_not_of(" \t\r\n", at + word.size());
+            if (dynamic && word == "import" && start != std::string::npos && source[start] == '(')
+                start = source.find_first_not_of(" \t\r\n", start + 1);
+            if (start == std::string::npos || (source[start] != '"' && source[start] != '\'')) continue;
+            const auto end = source.find_first_of("\"'\n ", start + 1);
+            if (end != std::string::npos && source[end] == source[start]) result.push_back(source.substr(start + 1, end - start - 1));
+        }
+    }
+    return result;
+}
+
 /// Downloads modules once, and keeps them for later starts without internet.
 class Web {
 public:
@@ -177,20 +194,6 @@ private:
                 }
             }
         }
-    }
-
-    /// The texts after `from` and `import`. Can contain others from comments and strings.
-    static std::vector<std::string> importsOf(const std::string& source) {
-        std::vector<std::string> result;
-        for (const std::string word : { "from", "import" }) {
-            for (auto at = source.find(word); at != std::string::npos; at = source.find(word, at + 1)) {
-                const auto start = source.find_first_not_of(" \t\r\n", at + word.size());
-                if (start == std::string::npos || (source[start] != '"' && source[start] != '\'')) continue;
-                const auto end = source.find_first_of("\"'\n ", start + 1);
-                if (end != std::string::npos && source[end] == source[start]) result.push_back(source.substr(start + 1, end - start - 1));
-            }
-        }
-        return result;
     }
 
     /// At the end of the file, so that line numbers stay correct.

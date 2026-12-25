@@ -1,3 +1,4 @@
 **/bin/
 **/obj/
 /examples-js/chocons/chocons/
+node_modules/

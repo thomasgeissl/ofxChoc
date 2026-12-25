@@ -61,6 +61,25 @@ The first start downloads the package, later ones work without internet. `--relo
 Packages can access your files and the network like your own code, so import only what you trust, and
 include the version. Packages for browsers or Node do not work. See [web-import.js](web-import.js).
 
+### TypeScript and npm packages
+
+```ts
+import { createNoise3D } from "simplex-noise"; // from node_modules
+import { Walker } from "./walker"; // walker.ts
+```
+
+These need [esbuild](https://esbuild.github.io), and everything else works without it. If something is
+missing, the log tells what to install. To try the example:
+
+```bash
+cd typescript
+npm install
+ofJsRuntime -f sketch.ts --watch
+npm run check # finds type errors, which the runtime ignores
+```
+
+See [typescript/sketch.ts](typescript/sketch.ts), and copy its `tsconfig.json` for your own sketches.
+
 ## Available callbacks
 
 Define any of these functions in your JS file and they will be called automatically:
@@ -333,6 +352,7 @@ Press **I** in the sender to transmit the logo as an OSC blob on `/image`. Mouse
 | `3d/lights.js` | Two moving lights on Phong and PBR materials; `1`, `2` toggle the lights |
 | `3d/shadows.js` | Spotlight with shadows, and a panorama that lights and reflects in metal; `s`, `t`, `e`, `b` change the settings |
 | `modules/sketch.js` | Particles in three files with `import` |
+| `typescript/sketch.ts` | Flow field in TypeScript with the npm package simplex-noise; needs `npm install` |
 | `web-import.js` | Falling shapes with the physics package matter-js from the web; click to add shapes |
 | `chocons/oscSender.js` | Port of oscSenderExample — sends mouse position, button events, and image blobs to localhost:12345 (requires chocon; see **Chocons** above) |
 | `chocons/oscReceiver.js` | Port of oscReceiveExample — listens on port 12345, displays remote mouse and received image blobs |

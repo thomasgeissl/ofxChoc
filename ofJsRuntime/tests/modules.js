@@ -37,7 +37,7 @@ async function setup() {
     check(syntax.startsWith("SyntaxError") && syntax.includes("/modules/syntax.js:2"), `syntax error: ${syntax}`);
     const missing = await error("./modules/imports-missing.js");
     check(missing.includes("Cannot find module './missing.js', imported by") && missing.includes("imports-missing.js"), `missing: ${missing}`);
-    check((await error("three")).includes("use a path such as './three'") && (await error("./modules/deep")).includes("Cannot find") && (await error("")).includes("Cannot find"), "bad names");
+    check((await error("no-package")).includes('Files need a path: "./no-package"') && (await error("./modules/deep")).includes("Cannot find") && (await error("")).includes("Cannot find module ''"), "bad names");
     check((await import("./modules/a.js")).a() === "abfunction", "modules still work after errors");
     try { undefined.x; } catch (e) { check(/tests\/modules\.js:\d+/.test(e.stack), `stack ${e.stack}`); }
     await of.sleep(50);

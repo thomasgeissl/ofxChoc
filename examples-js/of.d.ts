@@ -4072,9 +4072,22 @@ declare function exit(): void;
 interface ImportMeta {
   readonly filename: string;
   readonly dirname: string;
-  /** Only in modules from the web */
-  readonly url?: string;
+  /** Only in modules from the web, otherwise undefined */
+  url: string;
 }
+
+/** Modules from the web have no types. */
+declare module "https://*";
+
+/** Prints only the first value. */
+interface Console {
+  log(value: any): void;
+  info(value: any): void;
+  warn(value: any): void;
+  error(value: any): void;
+  debug(value: any): void;
+}
+declare var console: Console;
 
 /** Call a function once, in the first frame after this time. */
 declare function setTimeout<A extends any[]>(callback: (...args: A) => void, milliseconds?: number, ...args: A): number;

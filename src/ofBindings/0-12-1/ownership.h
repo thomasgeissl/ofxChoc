@@ -71,27 +71,30 @@ struct Context : js::QuickJSContext {
 
     choc::value::Value evaluateExpression(const std::string& code) override {
         Call call(*this);
-        return QuickJSContext::evaluateExpression(code);
+        return withPositions([&] { return QuickJSContext::evaluateExpression(code); });
     }
 
     void run(const std::string& code, choc::javascript::Context::ReadModuleContentFn* resolveModule,
              choc::javascript::Context::CompletionHandler handleResult) override {
         Call call(*this);
-        QuickJSContext::run(code, resolveModule, std::move(handleResult));
+        withPositions([&] { QuickJSContext::run(code, resolveModule, std::move(handleResult)); });
         js::JS_SetModuleLoaderFunc(runtime, Context::resolveModule, loadModule, this); // CHOC may have removed it
     }
 
     choc::value::Value performCall() override {
         Call call(*this);
-        return QuickJSContext::performCall();
+        return withPositions([&] { return QuickJSContext::performCall(); });
     }
 
     /// Runs a sketch as a script, or as a module if it imports or exports something.
-    /// `epilogue` is added to modules, whose functions are not global.
+    /// `epilogue` is added to modules, whose functions are not global. Sketches that need
+    /// esbuild become one module.
     void evaluateFile(const std::string& name, const std::string& source, const std::string& epilogue) {
         Call call(*this);
-        auto code = js::JS_Eval(context, source.c_str(), source.size(), name.c_str(), JS_EVAL_TYPE_GLOBAL | JS_EVAL_FLAG_COMPILE_ONLY);
-        if (js::JS_IsException(code) && ofxChocModules::mayBeModule(source)) {
+        const auto bundle = files.bundle(source, epilogue);
+        auto code = bundle ? compileModule(name, *bundle)
+                           : js::JS_Eval(context, source.c_str(), source.size(), name.c_str(), JS_EVAL_TYPE_GLOBAL | JS_EVAL_FLAG_COMPILE_ONLY);
+        if (!bundle && js::JS_IsException(code) && ofxChocModules::mayBeModule(source)) {
             js::JS_FreeValue(context, js::JS_GetException(context));
             code = compileModule(name, source + "\n" + epilogue);
         }
@@ -134,6 +137,16 @@ private:
     int depth = 0;
     std::vector<Rejection> rejections;
 
+    /// Errors in bundles name the files of the user.
+    template <typename Function>
+    auto withPositions(Function&& function) -> decltype(function()) {
+        try {
+            return function();
+        } catch (const choc::javascript::Error& e) {
+            throw choc::javascript::Error(files.describe(e.what()));
+        }
+    }
+
     js::JSValue compileModule(const std::string& name, const std::string& source) {
         auto code = js::JS_Eval(context, source.c_str(), source.size(), name.c_str(), JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
         if (js::JS_IsException(code)) return code;
@@ -150,12 +163,20 @@ private:
         return code;
     }
 
+    /// The JS_Throw functions for errors cut long messages.
+    static void throwError(js::JSContext* ctx, const std::string& message) {
+        auto error = js::JS_NewError(ctx);
+        js::JS_DefinePropertyValueStr(ctx, error, "message", js::JS_NewStringLen(ctx, message.data(), message.size()),
+                                      JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+        js::JS_Throw(ctx, error);
+    }
+
     // QuickJS calls these from C, so they must not throw.
     static char* resolveModule(js::JSContext* ctx, const char* importer, const char* name, void* opaque) {
         try {
             return js::js_strdup(ctx, static_cast<Context*>(opaque)->files.resolve(importer, name).c_str());
         } catch (const std::exception& e) {
-            js::JS_ThrowReferenceError(ctx, "%s", e.what());
+            throwError(ctx, e.what());
             return nullptr;
         }
     }
@@ -172,7 +193,7 @@ private:
             js::JS_FreeValue(ctx, code); // the context keeps it
             return module;
         } catch (const std::exception& e) {
-            js::JS_ThrowReferenceError(ctx, "%s", e.what());
+            throwError(ctx, e.what());
             return nullptr;
         }
     }
@@ -230,7 +251,7 @@ private:
         auto stack = js::JS_GetPropertyStr(context, value, "stack");
         if (js::JS_IsString(stack)) result += "\n" + text(stack);
         js::JS_FreeValue(context, stack);
-        return result;
+        return files.describe(result);
     }
 
     static Context* self(js::JSContext* ctx) {
