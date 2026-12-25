@@ -1,7 +1,9 @@
 #pragma once
 #include "ofMain.h"
 #include "registry.h"
-#include "mathBindings.h"
+#include "generatedVec2.h"
+#include "generatedVec3.h"
+#include "generatedRect.h"
 #include "generatedColor.h"
 #include "generatedPolyline.h"
 #include "generatedMesh.h"
@@ -116,7 +118,9 @@ struct Registry {
 
 inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
 {
-    registerOfMathBindings   (ctx);
+    ofxChocGenerated::vec2::bind(ctx);
+    ofxChocGenerated::vec3::bind(ctx);
+    ofxChocGenerated::rect::bind(ctx);
     ofxChocGenerated::registerColor(ctx);
     ofxChocGenerated::polyline::bind(ctx, reg.polylines);
     ofxChocGenerated::mesh::bind(ctx, reg.meshes);

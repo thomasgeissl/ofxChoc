@@ -907,45 +907,144 @@ interface OfSerialConstructor {
 }
   // END generated ofSerial
 
+  // BEGIN generated ofVec2
 interface OfVec2 {
   x: number; y: number;
-  add(v: OfVec2): OfVec2;
-  sub(v: OfVec2): OfVec2;
+  add(v: { x: number; y: number }): OfVec2;
+  sub(v: { x: number; y: number }): OfVec2;
   mul(s: number): OfVec2;
   div(s: number): OfVec2;
-  dot(v: OfVec2): number;
+  dot(v: { x: number; y: number }): number;
   length(): number;
   lengthSquared(): number;
   normalize(): OfVec2;
-  distance(v: OfVec2): number;
-  lerp(v: OfVec2, t: number): OfVec2;
+  distance(v: { x: number; y: number }): number;
+  lerp(v: { x: number; y: number }, t: number): OfVec2;
   rotate(deg: number): OfVec2;
+  /** The direction in degrees, where the x axis is 0. */
   angle(): number;
   set(x: number, y: number): this;
+  set(v: { x: number; y: number }): this;
   clone(): OfVec2;
   toArray(): [number, number];
   toString(): string;
+  /** Returns true if each component is *close enough* to its corresponding */
+  match(vec: { x: number; y: number }, tolerance?: number): boolean;
+  /** Determine if two vectors are aligned */
+  isAligned(vec: { x: number; y: number }, tolerance?: number): boolean;
+  /** Determine if two vectors are aligned with tolerance in radians */
+  isAlignedRad(vec: { x: number; y: number }, tolerance?: number): boolean;
+  /** Determine if two vectors are aligned */
+  align(vec: { x: number; y: number }, tolerance?: number): boolean;
+  /** Determine if two vectors are aligned with tolerance in radians */
+  alignRad(vec: { x: number; y: number }, tolerance?: number): boolean;
+  getScaled(length: number): OfVec2;
+  /** Returns a new vector that is the result of rotating this vector */
+  getRotated(angle: number): OfVec2;
+  /** Returns a new vector that is the result of rotating this vector */
+  getRotated(angle: number, pivot: { x: number; y: number }): OfVec2;
+  /** Returns a new vector that is the result of rotating this vector */
+  getRotatedRad(angle: number): OfVec2;
+  /** Returns a new vector that is the result of rotating this vector */
+  getRotatedRad(angle: number, pivot: { x: number; y: number }): OfVec2;
+  /** Get vector mapped to new coordinate system */
+  getMapped(origin: { x: number; y: number }, vx: { x: number; y: number }, vy: { x: number; y: number }): OfVec2;
+  /** Distance between two points squared. */
+  squareDistance(pnt: { x: number; y: number }): number;
+  /** Linear interpolation */
+  getInterpolated(pnt: { x: number; y: number }, p: number): OfVec2;
+  /** Calculate and return the midpoint between this vector and pnt. */
+  getMiddle(pnt: { x: number; y: number }): OfVec2;
+  /** Returns a normalized copy of this vector. */
+  getNormalized(): OfVec2;
+  /** Get vector limited by length */
+  getLimited(max: number): OfVec2;
+  /** Calculate the angle to another vector in degrees */
+  angle(vec: { x: number; y: number }): number;
+  /** Calculate the angle to another vector in radians */
+  angleRad(vec: { x: number; y: number }): number;
+  /** Return the *normalized* ofVec2f that is perpendicular to this vector */
+  getPerpendicular(): OfVec2;
 }
+interface OfVec2Constructor {
+  new(x?: number, y?: number): OfVec2;
+  new(v: { x: number; y: number }): OfVec2;
+  fromAngle(deg: number, len?: number): OfVec2;
+  zero(): OfVec2;
+  one(): OfVec2;
+}
+  // END generated ofVec2
 
+  // BEGIN generated ofVec3
 interface OfVec3 {
   x: number; y: number; z: number;
-  add(v: OfVec3): OfVec3;
-  sub(v: OfVec3): OfVec3;
+  add(v: { x: number; y: number; z: number }): OfVec3;
+  sub(v: { x: number; y: number; z: number }): OfVec3;
   mul(s: number): OfVec3;
   div(s: number): OfVec3;
-  dot(v: OfVec3): number;
-  cross(v: OfVec3): OfVec3;
+  dot(v: { x: number; y: number; z: number }): number;
+  cross(v: { x: number; y: number; z: number }): OfVec3;
   length(): number;
   lengthSquared(): number;
   normalize(): OfVec3;
-  distance(v: OfVec3): number;
-  lerp(v: OfVec3, t: number): OfVec3;
-  set(x: number, y: number, z: number): this;
+  distance(v: { x: number; y: number; z: number }): number;
+  lerp(v: { x: number; y: number; z: number }, t: number): OfVec3;
+  set(x: number, y: number, z?: number): this;
+  set(v: { x: number; y: number; z?: number }): this;
   clone(): OfVec3;
   xy(): OfVec2;
   toArray(): [number, number, number];
   toString(): string;
+  /** Let you check if two vectors are similar given a tolerance threshold */
+  match(vec: { x: number; y: number; z?: number }, tolerance?: number): boolean;
+  isAligned(vec: { x: number; y: number; z?: number }, tolerance?: number): boolean;
+  isAlignedRad(vec: { x: number; y: number; z?: number }, tolerance?: number): boolean;
+  /** Returns 'true' if this vector is pointing in the same direction as */
+  align(vec: { x: number; y: number; z?: number }, tolerance?: number): boolean;
+  /** Returns 'true' if this vector is pointing in the same direction */
+  alignRad(vec: { x: number; y: number; z?: number }, tolerance?: number): boolean;
+  /** Return a new 'ofVec3f' that is the result of scaling this vector up or down so that it has */
+  getScaled(length: number): OfVec3;
+  /** Returns a new vector that is the result of rotating this vector */
+  getRotated(angle: number, axis: { x: number; y: number; z?: number }): OfVec3;
+  /** Returns a new vector that is the result of performing an Euler */
+  getRotated(ax: number, ay: number, az: number): OfVec3;
+  /** Returns a new vector that is the result of rotating this vector by */
+  getRotated(angle: number, pivot: { x: number; y: number; z?: number }, axis: { x: number; y: number; z?: number }): OfVec3;
+  /** Returns a new vector that is the result of rotating this vector by */
+  getRotatedRad(angle: number, axis: { x: number; y: number; z?: number }): OfVec3;
+  /** Returns a new vector that is the result of performing an Euler */
+  getRotatedRad(ax: number, ay: number, az: number): OfVec3;
+  /** Returns a new vector that is the result of rotating this vector by */
+  getRotatedRad(angle: number, pivot: { x: number; y: number; z?: number }, axis: { x: number; y: number; z?: number }): OfVec3;
+  /** Return a new 'ofVec3f' calculated by copying this vector and then mapping from */
+  getMapped(origin: { x: number; y: number; z?: number }, vx: { x: number; y: number; z?: number }, vy: { x: number; y: number; z?: number }, vz: { x: number; y: number; z?: number }): OfVec3;
+  /** Treats both this vector and 'pnt' as points in 3D space, and calculates and */
+  squareDistance(pnt: { x: number; y: number; z?: number }): number;
+  /** Perform a linear interpolation of this vector's position towards 'pnt' */
+  getInterpolated(pnt: { x: number; y: number; z?: number }, p: number): OfVec3;
+  /** Calculate and return the midpoint between this vector and 'pnt'. */
+  getMiddle(pnt: { x: number; y: number; z?: number }): OfVec3;
+  /** Return a normalized copy of this vector. */
+  getNormalized(): OfVec3;
+  /** Return a copy of this vector with its length (magnitude) restricted to a */
+  getLimited(max: number): OfVec3;
+  /** Calculate and return the coplanar angle in degrees between this vector */
+  angle(vec: { x: number; y: number; z?: number }): number;
+  /** Calculate and return the coplanar angle in radians between this */
+  angleRad(vec: { x: number; y: number; z?: number }): number;
+  /** Construct a plane using this vector and 'vec' (by finding the plane that both */
+  getPerpendicular(vec: { x: number; y: number; z?: number }): OfVec3;
+  /** Returns the cross product (vector product) of this vector and 'vec'. This is a */
+  getCrossed(vec: { x: number; y: number; z?: number }): OfVec3;
 }
+interface OfVec3Constructor {
+  new(x?: number, y?: number, z?: number): OfVec3;
+  new(v: { x: number; y: number; z?: number }): OfVec3;
+  zero(): OfVec3;
+  one(): OfVec3;
+}
+  // END generated ofVec3
 
   // BEGIN generated ofColor
 interface OfColor {
@@ -1921,40 +2020,217 @@ interface OfPathConstructor {
 }
   // END generated ofPath
 
+  // BEGIN generated ofRect
+type OfAspectRatioMode = "ignore" | "keep" | "keep_by_expanding";
+type OfAlignVert = "ignore" | "top" | "bottom" | "center";
+type OfAlignHorz = "ignore" | "left" | "right" | "center";
+type OfScaleMode = "fit" | "fill" | "center" | "stretch_to_fill";
+interface OfRectConstants {
+  readonly ASPECT_RATIO_IGNORE: "ignore";
+  readonly ASPECT_RATIO_KEEP: "keep";
+  readonly ASPECT_RATIO_KEEP_BY_EXPANDING: "keep_by_expanding";
+  readonly ALIGN_VERT_IGNORE: "ignore";
+  readonly ALIGN_VERT_TOP: "top";
+  readonly ALIGN_VERT_BOTTOM: "bottom";
+  readonly ALIGN_VERT_CENTER: "center";
+  readonly ALIGN_HORZ_IGNORE: "ignore";
+  readonly ALIGN_HORZ_LEFT: "left";
+  readonly ALIGN_HORZ_RIGHT: "right";
+  readonly ALIGN_HORZ_CENTER: "center";
+  readonly SCALEMODE_FIT: "fit";
+  readonly SCALEMODE_FILL: "fill";
+  readonly SCALEMODE_CENTER: "center";
+  readonly SCALEMODE_STRETCH_TO_FILL: "stretch_to_fill";
+}
 interface OfRect {
   x: number; y: number; width: number; height: number;
   readonly right: number;
   readonly bottom: number;
   readonly center: OfVec2;
   contains(px: number, py: number): boolean;
-  containsPoint(v: OfVec2): boolean;
-  intersects(r: OfRect): boolean;
+  containsPoint(v: { x: number; y: number }): boolean;
+  /** A new rectangle with a margin on each side. */
   expand(dx: number, dy?: number): OfRect;
+  /** A new rectangle with scaled position and size. See scaleInPlace() for the C++ function. */
   scale(s: number): OfRect;
+  /** A new, moved rectangle. See translateInPlace() for the C++ function. */
   translate(dx: number, dy: number): OfRect;
   clone(): OfRect;
   toString(): string;
+  /** Set the position and size by copying them from anohter rectangle. */
+  set(rect: { x: number; y: number; width: number; height: number }): this;
+  /** Set the position and size of the rectangle. */
+  set(px: number, py: number, w: number, h: number): this;
+  set(p: { x: number; y: number }, w: number, h: number): this;
+  set(p0: { x: number; y: number }, p1: { x: number; y: number }): this;
+  /** Set the x-position of the rectangle. */
+  setX(px: number): this;
+  /** Set the y-position of the rectangle. */
+  setY(py: number): this;
+  /** Set the width of the rectangle. */
+  setWidth(w: number): this;
+  /** Set the height of the rectangle. */
+  setHeight(h: number): this;
+  /** Set the position of the rectangle. */
+  setPosition(px: number, py: number): this;
+  /** Set the position of the rectangle. */
+  setPosition(p: { x: number; y: number; z?: number }): this;
+  /** Set the size of the rectangle. */
+  setSize(w: number, h: number): this;
+  /** Set position and size of the rectangle from the center. */
+  setFromCenter(px: number, py: number, w: number, h: number): this;
+  setFromCenter(p: { x: number; y: number }, w: number, h: number): this;
+  /** Translate the rectangle's position by an x and y amount. */
+  translateInPlace(dx: number, dy: number): this;
+  translateInPlace(dp: { x: number; y: number }): this;
+  /** Translate the x-position of the rectangle. */
+  translateX(dx: number): this;
+  /** Translate the y-position of the rectangle. */
+  translateY(dy: number): this;
+  /** Scale the rectangle. */
+  scaleInPlace(s: number): this;
+  /** Scale the rectangle. */
+  scaleInPlace(sX: number, sY: number): this;
+  scaleInPlace(s: { x: number; y: number }): this;
+  /** Scale the width of the rectangle. */
+  scaleWidth(sX: number): this;
+  /** Scale the height of the rectangle. */
+  scaleHeight(sY: number): this;
+  /** Scales both the width and height the ofRectangle from its center. */
+  scaleFromCenter(s: number): this;
+  /** Scales both the width and height the ofRectangle from its center. */
+  scaleFromCenter(sX: number, sY: number): this;
+  scaleFromCenter(s: { x: number; y: number }): this;
+  /** Scale the rectanle using a target ofRectangle and ofScaleMode. */
+  scaleTo(targetRect: { x: number; y: number; width: number; height: number }, scaleMode?: OfScaleMode): this;
+  /** Scale the rectangle using a target ofRectangle and parameters. */
+  scaleTo(targetRect: { x: number; y: number; width: number; height: number }, subjectAspectRatioMode: OfAspectRatioMode, sharedHorzAnchor?: OfAlignHorz, sharedVertAnchor?: OfAlignVert): this;
+  /** Scale the rectangle using a target ofRectangle and parameters. */
+  scaleTo(targetRect: { x: number; y: number; width: number; height: number }, subjectAspectRatioMode: OfAspectRatioMode, modelHorzAnchor: OfAlignHorz, modelVertAnchor: OfAlignVert, subjectHorzAnchor: OfAlignHorz, subjectVertAnchor: OfAlignVert): this;
+  /** Horizontally align two rectangles to another using one anchor for both. */
+  alignToHorz(targetRect: { x: number; y: number; width: number; height: number }, sharedAnchor?: OfAlignHorz): this;
+  /** Horizontally align two rectangles to another using two anchors. */
+  alignToHorz(targetRect: { x: number; y: number; width: number; height: number }, targetHorzAnchor: OfAlignHorz, thisHorzAnchor: OfAlignHorz): this;
+  /** Horizontally align a rectangle using a position and anchor edge. */
+  alignToHorz(targetX: number, thisHorzAnchor?: OfAlignHorz): this;
+  /** Vertically align two rectangles to another using one anchor for both. */
+  alignToVert(targetRect: { x: number; y: number; width: number; height: number }, sharedAnchor?: OfAlignVert): this;
+  /** Vertically align two rectangles to another using two anchors. */
+  alignToVert(targetRect: { x: number; y: number; width: number; height: number }, targetVertAnchor: OfAlignVert, thisVertAnchor: OfAlignVert): this;
+  /** Vertically align a rectangle using a position and anchor edge. */
+  alignToVert(targetY: number, sharedAnchor?: OfAlignVert): this;
+  /** Align this ofRectangle to an glm::vec3 in both x- and y dimentions using a shared anchor. */
+  alignTo(targetRect: { x: number; y: number; width: number; height: number }, sharedHorzAnchor?: OfAlignHorz, sharedVertAnchor?: OfAlignVert): this;
+  /** Vertically align this ofRectangle to another target ofRectangle. */
+  alignTo(targetRect: { x: number; y: number; width: number; height: number }, targetHorzAnchor: OfAlignHorz, targetVertAnchor: OfAlignVert, thisHorzAnchor: OfAlignHorz, thisVertAnchor: OfAlignVert): this;
+  alignTo(targetPoint: { x: number; y: number }, thisHorzAnchor?: OfAlignHorz, thisVertAnchor?: OfAlignVert): this;
+  /** Determines if another ofRectangle is completely within the ofRectangle. */
+  inside(rect: { x: number; y: number; width: number; height: number }): boolean;
+  /** Determines if the coordinates (x, y) are within the ofRectangle. */
+  inside(px: number, py: number): boolean;
+  inside(p: { x: number; y: number }): boolean;
+  inside(p0: { x: number; y: number }, p1: { x: number; y: number }): boolean;
+  /** Determines if another rectangle intersects with this rectangle. */
+  intersects(rect: { x: number; y: number; width: number; height: number }): boolean;
+  intersects(p0: { x: number; y: number }, p1: { x: number; y: number }): boolean;
+  /** Grow the ofRectangle to include the given ofRectangle. */
+  growToInclude(rect: { x: number; y: number; width: number; height: number }): this;
+  /** Grow the ofRectangle to include the given (x, y) coordinates. */
+  growToInclude(px: number, py: number): this;
+  growToInclude(p: { x: number; y: number }): this;
+  growToInclude(p0: { x: number; y: number }, p1: { x: number; y: number }): this;
+  /** Get the intersecting area between this rectangle and another. */
+  getIntersection(rect: { x: number; y: number; width: number; height: number }): OfRect;
+  /** Get the union area between this rectangle and anohter. */
+  getUnion(rect: { x: number; y: number; width: number; height: number }): OfRect;
+  /** Standardize the rectangle */
+  standardize(): this;
+  /** Get the standardized representation of this rectangle. */
+  getStandardized(): OfRect;
+  /** Returns true if this ofRectangle is standardized. */
+  isStandardized(): boolean;
+  /** Get the area of the ofRectangle. */
+  getArea(): number;
+  /** Gets the perimeter of the ofRectangle. */
+  getPerimeter(): number;
+  /** Gets the ratio of width to height of the ofRectangle. */
+  getAspectRatio(): number;
+  /** Determines if the ofRectangle's area is zero. */
+  isEmpty(): boolean;
+  /** Get the minimum x and y coordinates of the ofRectangle as glm::vec3. */
+  getMin(): OfVec3;
+  /** Get the maximum x and y coordinates of the ofRectangle as glm::vec3. */
+  getMax(): OfVec3;
+  /** Get the smallest x position of the ofRectangle as float. */
+  getMinX(): number;
+  /** Get the largest x position of the ofRectangle as float. */
+  getMaxX(): number;
+  /** Get the smallest y position of the ofRectangle as float. */
+  getMinY(): number;
+  /** Get the largest y position of the ofRectangle as float. */
+  getMaxY(): number;
+  /** Gets the x position of the left edge of the ofRectangle as float. */
+  getLeft(): number;
+  /** Gets the x position of the right edge of the ofRectangle as float. */
+  getRight(): number;
+  /** Gets the y position of the top edge of the ofRectangle as float. */
+  getTop(): number;
+  /** Gets the y position of the bottom edge of the ofRectangle as float. */
+  getBottom(): number;
+  /** Get the top-left coordinates of the ofRectangle as glm::vec3. */
+  getTopLeft(): OfVec3;
+  /** Get the top-right coordinates of the ofRectangle as glm::vec3. */
+  getTopRight(): OfVec3;
+  /** Get the bottom-left coordinates of the ofRectangle as glm::vec3. */
+  getBottomLeft(): OfVec3;
+  /** Get the bottom-right coordinates of the ofRectangle as glm::vec3. */
+  getBottomRight(): OfVec3;
+  /** A convenience method that returns the value of one of */
+  getHorzAnchor(anchor: OfAlignHorz): number;
+  /** A convenience method that returns the value of one of the */
+  getVertAnchor(anchor: OfAlignVert): number;
+  /** Get the ofRectangle's position. */
+  getPosition(): OfVec3;
+  /** Get the coordiantes of the ofRectangle's center as glm::vec3. */
+  getCenter(): OfVec3;
+  /** Gets the x position of the ofRectangle as float. */
+  getX(): number;
+  /** Gets the y position of the ofRectangle as float. */
+  getY(): number;
+  /** Gets the width of the ofRectangle as float. */
+  getWidth(): number;
+  /** Gets the height of the ofRectangle as float. */
+  getHeight(): number;
+  /** Gets the size of the ofRectangle as glm::vec2. */
+  getSize(): OfVec2;
+  /** Maps a normalized coordinate into this rectangle */
+  map(coeff: { x: number; y: number; width: number; height: number }): OfRect;
+  /** Maps a normalized coordinate into this rectangle */
+  map(coeff: { x: number; y: number }): OfVec2;
+  /** Maps a normalized rectangle to this rectangle, clamping if out of bounds */
+  mapClamp(coeff: { x: number; y: number; width: number; height: number }): OfRect;
+  /** Maps a normalized coordinate into this rectangle, clamping if out of bounds */
+  mapClamp(coeff: { x: number; y: number }): OfVec2;
+  isZero(): boolean;
 }
+interface OfRectConstructor {
+  new(x?: number, y?: number, w?: number, h?: number): OfRect;
+  new(p: { x: number; y: number }, w: number, h: number): OfRect;
+  new(rect: { x: number; y: number; width: number; height: number }): OfRect;
+  /** Two opposite corners. */
+  new(p0: { x: number; y: number }, p1: { x: number; y: number }): OfRect;
+  fromCenter(cx: number, cy: number, w: number, h: number): OfRect;
+}
+  // END generated ofRect
 
 // ── Static constructor shapes (for `new of.Fbo()` etc.) ───────────────────────
 
-interface OfVec2Constructor {
-  new(x?: number, y?: number): OfVec2;
-  fromAngle(deg: number, len?: number): OfVec2;
-}
 
-interface OfVec3Constructor {
-  new(x?: number, y?: number, z?: number): OfVec3;
-}
 
-interface OfRectConstructor {
-  new(x?: number, y?: number, w?: number, h?: number): OfRect;
-  fromCenter(cx: number, cy: number, w: number, h: number): OfRect;
-}
 
 // ── The global `of` object ────────────────────────────────────────────────────
 
-interface OfNamespace {
+interface OfNamespace extends OfRectConstants {
   // BEGIN generated ofGraphics
   readonly OUTLINE: 0;
   readonly FILLED: 1;

@@ -107,9 +107,9 @@ All bindings live on the global `of` object:
 - `new of.Serial()` — `.getDeviceList()`, `.setup(device, baud=9600)`, `.isInitialized()`, `.available()`, `.readLine()`, `.readString(max=256)`, `.readBytes(max)`, `.readByte()`, `.writeString(text)`, `.writeBytes(data)`, `.writeByte(byte)`, `.flush()`, `.drain()`, `.close()`
 
 **Pure JS math helpers**
-- `new of.Vec2(x,y)` / `new of.Vec3(x,y,z)` — `.add()`, `.sub()`, `.length()`, `.lerp()`
+- `new of.Vec2(x,y)` / `new of.Vec3(x,y,z)` — `.add(v)`, `.sub(v)`, `.mul(s)`, `.div(s)`, `.dot(v)`, `.length()`, `.normalize()`, `.distance(v)`, `.lerp(v,t)`, `.getLimited(max)`, `.getScaled(length)`, `.getRotated(...)`, `.angle(v)`, `.set(x,y)`
 - `new of.Color(r,g,b,a)` — `.lerp()`
-- `new of.Rect(x,y,w,h)` — `.contains(x,y)`, `.getCenter()`
+- `new of.Rect(x,y,w,h)` — `.inside(x,y)`, `.intersects(rect)`, `.getCenter()`, `.getIntersection(rect)`, `.getUnion(rect)`, `.growToInclude(p)`, `.scaleTo(rect, of.SCALEMODE_FIT)`, `.alignTo(rect, of.ALIGN_HORZ_LEFT, of.ALIGN_VERT_TOP)`, `.map(p)`
 
 **Input**
 - `of.getMouseX()`, `of.getMouseY()`

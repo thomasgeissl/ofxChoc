@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream` or `--module serial`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3` or `--module rect`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -672,6 +672,35 @@ waits without a limit.
 Run `python3 ofJsRuntime/tests/serial_port.py /path/to/ofJsRuntime` and look for `SERIAL PASS`.
 It connects `ofJsRuntime/tests/serial.js` to a virtual port, so it needs macOS or Linux but no
 device. Without the Python script, the JavaScript test only checks functions of closed ports.
+
+## Vectors and rectangles
+
+The `vec2`, `vec3` and `rect` modules generate `of.Vec2`, `of.Vec3` and `of.Rect` from
+`ofVec2f`, `ofVec3f` and `ofRectangle`. They replace the handwritten classes in
+`mathBindings.h`. `emitters/values.py` emits them. Their fields live in JavaScript, and each
+native call builds a temporary C++ object, so the results have single precision.
+
+```js
+const box = new of.Rect(0, 0, 64, 48);
+box.scaleTo(of.getCurrentViewport(), of.SCALEMODE_FILL).alignTo({ x: 0, y: 0 }, "left", "top");
+const v = new of.Vec3(1, 0, 0).getRotated(90, { x: 0, y: 0, z: 1 }).mul(20);
+```
+
+The earlier methods remain in JavaScript, with double precision. Methods of vectors return new
+vectors, and only `set()` changes one. The C++ functions that change a vector, such as
+`limit()`, are therefore excluded. Use `getLimited()` and the like. The constructors and `set()`
+also accept objects. `new of.Vec2(5)` still means x = 5 and y = 0, unlike in C++.
+
+Methods of rectangles change the rectangle and return it, as in C++. The earlier `scale()`,
+`translate()` and `expand()` return new rectangles, so the C++ functions are named
+`scaleInPlace()` and `translateInPlace()`. `intersects()` now follows C++: rectangles that only
+touch do not intersect. C++ distinguishes scale and aspect ratio modes by their enum type.
+Here the constants are strings, such as `of.ALIGN_HORZ_LEFT`, which is `"left"`.
+
+`angle()` and `isAligned()` of `of.Vec3` do not use the native functions, which return NaN and
+false for some parallel vectors.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/geometry.js` and look for `GEOMETRY PASS`.
 
 ## Object ownership
 
