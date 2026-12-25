@@ -33,6 +33,8 @@
 #include "generatedDirectory.h"
 #include "generatedParameter.h"
 #include "generatedParameterGroup.h"
+#include "generatedXmlAttribute.h"
+#include "generatedXml.h"
 #include "textureAccess.h"
 #include "ownership.h"
 #if __has_include("ofxGui.h")
@@ -65,6 +67,8 @@ struct Registry {
     ObjectStore<ofxChocParameters::Parameter> parameters;
     ObjectStore<ofxChocParameters::Group> parameterGroups;
     ofxChocParameters::Listeners    parameterListeners;
+    ObjectStore<ofxChocXml::Node>   xmls;
+    ObjectStore<ofxChocXml::Attribute> xmlAttributes;
 #ifdef OFXCHOC_GUI
     ofxChocGui::Store               guis;
 #endif
@@ -115,6 +119,8 @@ struct Registry {
         else if (kind == "directory") directories.remove(id);
         else if (kind == "parameter") parameters.remove(id);
         else if (kind == "parametergroup") parameterGroups.remove(id);
+        else if (kind == "xml") xmls.remove(id);
+        else if (kind == "xmlattribute") xmlAttributes.remove(id);
 #ifdef OFXCHOC_GUI
         else if (kind == "basegui") guis.remove(id);
 #endif
@@ -159,6 +165,8 @@ struct Registry {
         parameterListeners.clear();
         parameters.clear();
         parameterGroups.clear();
+        xmls.clear();
+        xmlAttributes.clear();
         polylines.clear();
         paths.clear();
         pixels.clear();
@@ -213,6 +221,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     };
     ofxChocGenerated::parameter::bind(ctx, reg.parameters, reg.parameterGroups);
     ofxChocGenerated::parametergroup::bind(ctx, reg.parameterGroups);
+    ofxChocGenerated::xmlattribute::bind(ctx, reg.xmlAttributes);
+    ofxChocGenerated::xml::bind(ctx, reg.xmls, reg.xmlAttributes);
 #ifdef OFXCHOC_GUI
     ofxChocGui::bind(ctx, reg.guis);
     reg.guis.icon = [&ctx, &reg](int panel, const std::string& file, bool saving) {

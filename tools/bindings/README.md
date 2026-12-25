@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file`, `--module directory`, `--module parameter`, `--module parameterGroup`, `--module baseGui`, `--module guiGroup`, `--module panel` or `--module gui`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file`, `--module directory`, `--module parameter`, `--module parameterGroup`, `--module baseGui`, `--module guiGroup`, `--module panel`, `--module gui`, `--module xmlAttribute` or `--module xml`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -983,6 +983,44 @@ created without a parameter.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/gui.js` and look for `GUI PASS`. The test logs expected
 errors. It does not simulate the mouse.
+
+## XML
+
+`of.Xml` is a document or a node in it, and `of.XmlAttribute` an attribute. Functions that find
+nothing return null instead of an empty object. Lists and `find()` return arrays, in the order
+of the document.
+
+```js
+const xml = new of.Xml();
+if (xml.load("settings.xml")) {
+    const size = xml.findFirst("settings/size")?.getIntValue() ?? 20;
+    for (const point of xml.find("//point")) console.log(point.getAttribute("x")?.getFloatValue());
+}
+const settings = xml.getChild("settings") ?? xml.appendChild("settings");
+(settings.getChild("size") ?? settings.appendChild("size")).set(30).setAttribute("unit", "px");
+xml.save("settings.xml");
+```
+
+`appendChild()` returns the new node, and `setAttribute()` the attribute. Adding a node of any
+document adds a copy of it, and adding a document a copy of its root element. Several objects can
+refer to the same node, but `===` does not compare the nodes. As in C++, `load()`, `parse()` and
+`clear()` replace the document of this object only. Other objects keep the old document. Loading
+drops comments and values that consist only of spaces. `getFloatValue()` has the precision of
+`getDoubleValue()`. Booleans become 1 and 0.
+
+`of.serialize(xml, group)` and `of.deserialize(xml, group)` store the values of parameters, in
+the format of C++ and `ofxGui`. Unlike in C++, this includes rectangles.
+
+`xmlAccess.h` uses pugixml directly, because of problems in `ofXml`:
+
+- Nodes and attributes were dangling pointers after their removal, also those inside a removed node. Using them now throws an error.
+- `toString()` and `save()` did nothing for nodes inside a document.
+- `setName()` on the root element added a second one.
+- `set()` did nothing if the node started with another element or was a document. It now throws an error for documents.
+- Names with spaces and other invalid characters created files that cannot be loaded. They now throw an error, and so do second attributes with the same name.
+- Invalid XPath expressions returned nothing. They now throw an error, and so do paths that select attributes.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/xml.js` and look for `XML PASS`. The test logs expected errors.
 
 ## Object ownership
 

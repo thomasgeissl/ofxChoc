@@ -91,12 +91,15 @@ def declarations(database, clang, header, enums):
 
 
 def class_members(database, clang, header, enums, class_name):
-    """Read public constructors, methods and static constants of a class or class template."""
+    """Read public constructors, methods and static constants of a class, nested class or class template."""
     for node in nodes(database, clang, header):
         read_enum(node, enums)
-        if node.get("loc", {}).get("file") != str(header) or node.get("name") != class_name:
+        if node.get("loc", {}).get("file") != str(header) or node.get("name") != class_name.split("::")[0]:
             continue
         records = [node] if node["kind"] == "CXXRecordDecl" else node.get("inner", [])
+        for nested in class_name.split("::")[1:]:
+            records = [child for record in records for child in record.get("inner", [])
+                       if child["kind"] == "CXXRecordDecl" and child.get("name") == nested]
         for record in records:
             if record["kind"] != "CXXRecordDecl" or not record.get("completeDefinition"):
                 continue

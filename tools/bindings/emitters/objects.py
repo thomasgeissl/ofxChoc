@@ -101,7 +101,7 @@ def method(module, f, ordinal, native, js, types, enums):
         args.append(arg)
         offset += len(arg.inputs)
     custom = None
-    if constructor or f["result"].startswith(module.CLASS):
+    if constructor or f["result"].startswith(module.CLASS) and f["result"] not in getattr(module, "RESULTS", {}):
         result = module.TS
     else:
         custom = getattr(module, "RESULTS", {}).get(f["result"])

@@ -1459,6 +1459,79 @@ interface OfParameterGroupConstructor {
 }
   // END generated ofParameterGroup
 
+  // BEGIN generated ofXmlAttribute
+interface OfXmlAttribute {
+  getValue(): string;
+  setName(name: string): this;
+  getName(): string;
+  getIntValue(): number;
+  getUintValue(): number;
+  getFloatValue(): number;
+  getDoubleValue(): number;
+  getBoolValue(): boolean;
+  getNextAttribute(): OfXmlAttribute | null;
+  getPreviousAttribute(): OfXmlAttribute | null;
+  set(value: string | number | boolean): this;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+}
+interface OfXmlAttributeConstructor {
+}
+  // END generated ofXmlAttribute
+
+  // BEGIN generated ofXml
+interface OfXml {
+  load(file: string): boolean;
+  parse(xmlStr: string): boolean;
+  save(file: string): boolean;
+  clear(): this;
+  toString(indent?: string): string;
+  getChild(name: string): OfXml | null;
+  getChildren(): OfXml[];
+  getChildren(name: string): OfXml[];
+  appendChild(xml: OfXml): OfXml;
+  appendChild(name: string): OfXml;
+  prependChild(xml: OfXml): OfXml;
+  prependChild(name: string): OfXml;
+  removeChild(node: OfXml): boolean;
+  removeChild(name: string): boolean;
+  insertChildAfter(name: string, after: OfXml): OfXml;
+  insertChildBefore(name: string, before: OfXml): OfXml;
+  getNextSibling(): OfXml | null;
+  getNextSibling(name: string): OfXml | null;
+  getPreviousSibling(): OfXml | null;
+  getPreviousSibling(name: string): OfXml | null;
+  getFirstChild(): OfXml | null;
+  getLastChild(): OfXml | null;
+  getParent(): OfXml | null;
+  getAttribute(name: string): OfXmlAttribute | null;
+  getAttributes(): OfXmlAttribute[];
+  getFirstAttribute(): OfXmlAttribute | null;
+  getLastAttribute(): OfXmlAttribute | null;
+  appendAttribute(name: string): OfXmlAttribute;
+  prependAttribute(name: string): OfXmlAttribute;
+  removeAttribute(name: string): boolean;
+  removeAttribute(attr: OfXmlAttribute): boolean;
+  setAttribute(name: string, value: string | number | boolean): OfXmlAttribute;
+  findFirst(path: string): OfXml | null;
+  find(path: string): OfXml[];
+  getValue(): string;
+  getName(): string;
+  set(value: string | number | boolean): this;
+  setName(name: string): this;
+  getIntValue(): number;
+  getUintValue(): number;
+  getFloatValue(): number;
+  getDoubleValue(): number;
+  getBoolValue(): boolean;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+}
+interface OfXmlConstructor {
+  new(): OfXml;
+}
+  // END generated ofXml
+
   // BEGIN generated ofSerial
 interface OfSerial {
   /** Returns a vector of ofSerialDeviceInfo instances with the */
@@ -3870,6 +3943,13 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   serialize(item: OfParameter | OfParameterGroup): Record<string, any>;
   /** Set the values from an object of serialize(). Missing and invalid values stay unchanged. */
   deserialize(json: object, item: OfParameter | OfParameterGroup): void;
+  /** Write the values of a parameter or group into an XML node, in an element with its name. */
+  serialize(xml: OfXml, item: OfParameter | OfParameterGroup): void;
+  /** Set the values from an XML node. Missing and invalid values stay unchanged. */
+  deserialize(xml: OfXml, item: OfParameter | OfParameterGroup): void;
+  Xml: OfXmlConstructor;
+  /** Attributes come from the functions of an `of.Xml` element. */
+  XmlAttribute: OfXmlAttributeConstructor;
   File: OfFileConstructor;
   Directory: OfDirectoryConstructor;
   /** Functions for paths. Those with relativeToData start in the data folder unless it is false. */

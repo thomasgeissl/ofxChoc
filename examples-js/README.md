@@ -129,6 +129,7 @@ All bindings live on the global `of` object:
 - `new of.Parameter(name, value, min, max)` — `.get()`, `.set(value)`, `.getMin()`, `.getMax()`, `.addListener(value => ...)`, `.reInit()`; numbers work directly as in `radius * 2`; `of.Parameter.int(...)` for whole numbers, `new of.Parameter(name)` with `.trigger()` for buttons
 - `new of.ParameterGroup(name, ...parameters)` — `.add(...)`, `.get(nameOrIndex)`, `.remove(nameOrIndex)`, `.addListener(parameter => ...)`, `for (const parameter of group)`; `of.serialize(group)` and `of.deserialize(json, group)` save and load all values; see [parameters.js](parameters.js)
 - `new ofx.Panel(nameOrGroup, filename, x, y)` — a panel with sliders, buttons and color pickers for parameters, from ofxGui; `.draw()`, `.add(...)`, `.addLabel(...)`, `.getControl(nameOrIndex)`, `.saveToFile(path)`, `.loadFromFile(path)`; `ofx.guiSetFillColor(...)`, `ofx.guiEnableHiResDisplay()` and others before creating it; see [gui.js](gui.js)
+- `new of.Xml()` — `.load(path)`, `.parse(text)`, `.save(path)`, `.toString()`, `.getChild(name)`, `.getChildren(name)`, `.appendChild(name)`, `.removeChild(nameOrNode)`, `.find(xpath)`, `.findFirst(xpath)`, `.getValue()`, `.getIntValue()`, `.set(value)`, `.getAttribute(name)`, `.setAttribute(name, value)`; missing nodes are null; `of.serialize(xml, group)` and `of.deserialize(xml, group)` for parameters; see [xml.js](xml.js)
 
 **Files**
 - `of.stringFromFile(path)`, `of.bufferFromFile(path)` — text or bytes, or null
