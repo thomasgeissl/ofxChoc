@@ -31,6 +31,20 @@ namespace ofxChoc
         bool _scriptReady = false;
         std::filesystem::path _statePath;
         std::string _hotState = "{}";
+        ofxChocModules::Files _files;
+        ofxChocOwnership::Context* _engine = nullptr; // inside _context
+
+        // The functions of modules are not global, so this makes the callbacks known to the runtime.
+        static std::string exposeCallbacks()
+        {
+            std::string code;
+            for (const char* name : { "setup", "update", "draw", "exit", "keyPressed", "keyReleased", "mouseMoved", "mouseDragged",
+                                      "mousePressed", "mouseReleased", "mouseScrolled", "mouseEntered", "mouseExited",
+                                      "windowResized", "dragEvent", "gotMessage", "urlResponse" })
+                code += std::string("if (typeof ") + name + " !== 'undefined') Object.defineProperty(globalThis, '" + name
+                    + "', { get: () => " + name + ", configurable: true });\n";
+            return code;
+        }
 
         choc::javascript::Context createContext()
         {
@@ -38,7 +52,7 @@ namespace ofxChoc
                 _registry.release(kind, id);
             }, [this](const std::string& kind, int id) {
                 return _registry.access(kind, id);
-            });
+            }, _files, _engine);
         }
 
         void registerBuiltins()
@@ -154,8 +168,7 @@ namespace ofxChoc
 
         bool evaluateFile(std::filesystem::path path, bool gameLoopActive){
             stopGameLoop();
-            ofFile file(path);
-            if (!file.exists())
+            if (!std::filesystem::is_regular_file(path))
             {
                 ofLogError("ofJsRuntime") << "File not found: " << path;
                 return false;
@@ -191,8 +204,9 @@ namespace ofxChoc
             _evaluatedFile = true;
 
             Registry::Scope scope(_registry);
-            ofBuffer buffer = file.readToBuffer();
-            std::string fileContent = buffer.getText();
+            _files.clear();
+            _files.main = ofxChocModules::Files::nameOf(path);
+            const auto source = _files.read(_files.main);
             try{
                 _context.evaluateExpression("var __dirname = " + ofJson(path.parent_path().generic_string()).dump() + ";");
                 _context.evaluateExpression("var __ofSketchState = JSON.parse(" + ofJson(_hotState).dump() + ");");
@@ -218,7 +232,7 @@ namespace ofxChoc
                         };
                     })();
                 )js");
-                _context.evaluateExpression(fileContent);
+                _engine->evaluateFile(_files.main, source.value_or(""), exposeCallbacks());
                 _context.run("__ofFinishHooks(); delete globalThis.__ofFinishHooks;");
             }catch(choc::javascript::Error& e){
                 ofLogError("ofJsRuntime") << "JS error in " << path << ": " << e.what();
@@ -235,6 +249,9 @@ namespace ofxChoc
             _gameLoopActive = gameLoopActive;
             return true;
         }
+
+        /// Whether the sketch or a file that it imports was saved since evaluateFile(). Call this in each frame.
+        bool filesChanged() { return _files.changed(); }
 
         void update()
         {

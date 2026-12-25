@@ -80,7 +80,7 @@ See `examples-js/README.md` (Chocons section) for load paths, the OSC API, and e
 cd ofJsRuntime
 make -j8 && ./bin/ofJsRuntime -f ../examples-js/follow-mouse.js --watch
 ```
-Pass `--watch` to hot-reload the script on every save.
+Pass `--watch` to hot-reload the script on every save, also of files that it imports.
 
 ### Plans: TypeScript
 
@@ -96,8 +96,7 @@ Planned:
 - Leave type checking to the editor and `tsc --noEmit`, so that sketches with type errors still run.
 - Add a `tsconfig.json` with `"moduleDetection": "force"` to `examples-js/`, so that functions such as `draw()` do not conflict with `of.d.ts` or other sketches, and declare `console` in `of.d.ts`.
 - Add a TypeScript example and a test.
-
-`import` is not part of this, because sketches run as scripts and not as modules.
+- Import `.ts` files from other files, as `.js` files already do.
 
 ### Sending a texture to a webview
 

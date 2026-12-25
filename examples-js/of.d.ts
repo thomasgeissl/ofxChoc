@@ -4068,6 +4068,12 @@ declare function urlResponse(response: OfHttpResponse): void;
 /** Called once when the application closes, but not before a hot reload. */
 declare function exit(): void;
 
+/** `import.meta` in sketches that import or export something */
+interface ImportMeta {
+  readonly filename: string;
+  readonly dirname: string;
+}
+
 /** Call a function once, in the first frame after this time. */
 declare function setTimeout<A extends any[]>(callback: (...args: A) => void, milliseconds?: number, ...args: A): number;
 /** Call a function repeatedly, at most once per frame. */

@@ -1084,8 +1084,8 @@ async function setup() {
 ```
 
 `update()` and `draw()` run while `setup()` waits. Code after `await` may run outside of `draw()`,
-so prepare data there and draw it in `draw()`. `await` does not work outside of functions, because
-sketches are not modules. A hot reload drops functions that wait.
+so prepare data there and draw it in `draw()`. `await` does not work outside of functions, also
+not in modules. A hot reload drops functions that wait.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/promise.js` and look for `PROMISE PASS`. The test logs three
 expected errors.
@@ -1112,6 +1112,30 @@ Timers use real time, also after `of.resetElapsedTimeCounter()`. A hot reload st
 
 Run `ofJsRuntime -f ofJsRuntime/tests/timers.js` and look for `TIMERS PASS`. The test logs one
 expected error.
+
+## Modules
+
+Sketches can import other JavaScript files:
+
+```js
+import { Particle } from "./particle.js";
+const { extra } = await import("./extra.js"); // in an async function
+```
+
+Paths start with `./`, `../` or `/`, and `.js` may be left out. Packages from npm are not found.
+Files run in the order of the imports, and each only once. `import.meta.filename` and
+`import.meta.dirname` contain the place of a file. `__dirname` is the folder of the sketch.
+
+A sketch is a module if a line starts with `import` or `export`, and it does not run as a script.
+The functions of a module are not global, so `JsRuntime` adds the callbacks of the sketch, such as
+`draw()`, to the global object. Callbacks in imported files do not count, unless the sketch
+imports them. `useState()` works in all files.
+
+`modules.h` finds and reads the files. With `--watch`, `ofJsRuntime` checks ten times per second
+whether one of them has changed, and also notices missing files that appear.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/modules.js` and look for `MODULES PASS`, and
+`python3 ofJsRuntime/tests/module_reload.py /path/to/ofJsRuntime` for `MODULE RELOAD PASS`.
 
 ## Object ownership
 

@@ -2,7 +2,6 @@
 
 #include "ofMain.h"
 #include "jsRuntime.h"
-#include "platform/choc_FileWatcher.h"
 
 class ofApp : public ofBaseApp
 {
@@ -30,8 +29,7 @@ public:
 
     ofxChoc::JsRuntime _jsRuntime;
     std::filesystem::path _path;
-    std::atomic<bool> _reloadPending{false};
-    std::unique_ptr<choc::file::Watcher> _watcher;
+    bool _watch = false;
 
     bool _replMode;
     bool _gameLoopMode;

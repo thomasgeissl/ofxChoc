@@ -1,16 +1,11 @@
 #include "ofApp.h"
 
-ofApp::ofApp() : _watcher(nullptr), _replMode(true), _gameLoopMode(false)
+ofApp::ofApp() : _replMode(true), _gameLoopMode(false)
 {
     ofLogNotice("ofJsRuntime") << "starting in repl mode";
 }
-ofApp::ofApp(std::filesystem::path path, bool gameLoopActive, bool watch) : _path(path), _replMode(false), _gameLoopMode(gameLoopActive)
+ofApp::ofApp(std::filesystem::path path, bool gameLoopActive, bool watch) : _path(path), _watch(watch), _replMode(false), _gameLoopMode(gameLoopActive)
 {
-  if(watch){
-    _watcher = std::make_unique<choc::file::Watcher>(_path, [this](const auto&) {
-      _reloadPending = true;
-    });
-  }
   ofLogNotice("ofJsRuntime") << "starting in file mode";
 }
 void ofApp::setup()
@@ -28,7 +23,7 @@ void ofApp::setup()
 void ofApp::update()
 {
   // QuickJS and OpenGL resources must stay on the main thread.
-  if (_reloadPending.exchange(false))
+  if (_watch && _jsRuntime.filesChanged())
     _jsRuntime.evaluateFile(_path, _gameLoopMode);
   _jsRuntime.update();
 }

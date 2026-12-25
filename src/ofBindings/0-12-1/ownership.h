@@ -1,6 +1,7 @@
 #pragma once
 #include "ofLog.h"
 #include "../../libs/choc/javascript/choc_javascript_QuickJS.h"
+#include "modules.h"
 #include <cstring>
 #include <functional>
 #include <memory>
@@ -35,8 +36,10 @@ namespace js = choc::javascript::quickjs;
 ///
 /// CHOC never continues promises. This does so after each call from C++ to JavaScript,
 /// and logs rejected promises that nothing handles.
+///
+/// `evaluateFile()` runs a sketch, which can import other files.
 struct Context : js::QuickJSContext {
-    Context(Release r, Access a) : release(std::move(r)), access(std::move(a)) {
+    Context(Release r, Access a, ofxChocModules::Files& f) : release(std::move(r)), access(std::move(a)), files(f) {
         js::JS_NewClassID(&classId());
         js::JSClassDef definition {};
         definition.class_name = "ofxChocOwner";
@@ -57,6 +60,7 @@ struct Context : js::QuickJSContext {
                               js::JS_NewCFunction(context, encode, "_ofxChoc_encode", 1));
         js::JS_FreeValue(context, global);
         js::JS_SetHostPromiseRejectionTracker(runtime, trackRejection, this);
+        js::JS_SetModuleLoaderFunc(runtime, resolveModule, loadModule, this);
     }
 
     // Run the remaining finalizers while `release` still exists.
@@ -74,11 +78,31 @@ struct Context : js::QuickJSContext {
              choc::javascript::Context::CompletionHandler handleResult) override {
         Call call(*this);
         QuickJSContext::run(code, resolveModule, std::move(handleResult));
+        js::JS_SetModuleLoaderFunc(runtime, Context::resolveModule, loadModule, this); // CHOC may have removed it
     }
 
     choc::value::Value performCall() override {
         Call call(*this);
         return QuickJSContext::performCall();
+    }
+
+    /// Runs a sketch as a script, or as a module if it imports or exports something.
+    /// `epilogue` is added to modules, whose functions are not global.
+    void evaluateFile(const std::string& name, const std::string& source, const std::string& epilogue) {
+        Call call(*this);
+        auto code = js::JS_Eval(context, source.c_str(), source.size(), name.c_str(), JS_EVAL_TYPE_GLOBAL | JS_EVAL_FLAG_COMPILE_ONLY);
+        if (js::JS_IsException(code) && ofxChocModules::mayBeModule(source)) {
+            js::JS_FreeValue(context, js::JS_GetException(context));
+            code = compileModule(name, source + "\n" + epilogue);
+        }
+        if (!js::JS_IsException(code)) code = js::JS_EvalFunction(context, code);
+        const bool failed = js::JS_IsException(code);
+        js::JS_FreeValue(context, code);
+        if (!failed) return;
+        auto exception = js::JS_GetException(context);
+        const auto message = describe(exception);
+        js::JS_FreeValue(context, exception);
+        throw choc::javascript::Error(message);
     }
 
 private:
@@ -106,8 +130,46 @@ private:
 
     Release release;
     Access access;
+    ofxChocModules::Files& files;
     int depth = 0;
     std::vector<Rejection> rejections;
+
+    js::JSValue compileModule(const std::string& name, const std::string& source) {
+        auto code = js::JS_Eval(context, source.c_str(), source.size(), name.c_str(), JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+        if (js::JS_IsException(code)) return code;
+        auto meta = js::JS_GetImportMeta(context, static_cast<js::JSModuleDef*>(JS_VALUE_GET_PTR(code)));
+        const auto folder = std::filesystem::path(name).parent_path().generic_string();
+        js::JS_SetPropertyStr(context, meta, "filename", js::JS_NewStringLen(context, name.data(), name.size()));
+        js::JS_SetPropertyStr(context, meta, "dirname", js::JS_NewStringLen(context, folder.data(), folder.size()));
+        js::JS_FreeValue(context, meta);
+        return code;
+    }
+
+    // QuickJS calls these from C, so they must not throw.
+    static char* resolveModule(js::JSContext* ctx, const char* importer, const char* name, void* opaque) {
+        try {
+            return js::js_strdup(ctx, static_cast<Context*>(opaque)->files.resolve(importer, name).c_str());
+        } catch (const std::exception& e) {
+            js::JS_ThrowReferenceError(ctx, "%s", e.what());
+            return nullptr;
+        }
+    }
+
+    static js::JSModuleDef* loadModule(js::JSContext* ctx, const char* name, void* opaque) {
+        auto& self = *static_cast<Context*>(opaque);
+        try {
+            const auto source = self.files.read(name);
+            if (!source) throw std::runtime_error(std::string("Cannot read module ") + name);
+            auto code = self.compileModule(name, *source);
+            if (js::JS_IsException(code)) return nullptr;
+            auto* module = static_cast<js::JSModuleDef*>(JS_VALUE_GET_PTR(code));
+            js::JS_FreeValue(ctx, code); // the context keeps it
+            return module;
+        } catch (const std::exception& e) {
+            js::JS_ThrowReferenceError(ctx, "%s", e.what());
+            return nullptr;
+        }
+    }
 
     void continuePromises() {
         js::JSContext* source = nullptr;
@@ -250,8 +312,11 @@ private:
     }
 };
 
-inline choc::javascript::Context createContext(Release release, Access access) {
-    return choc::javascript::Context(std::make_unique<Context>(std::move(release), std::move(access)));
+/// `context` refers to the result, which owns it.
+inline choc::javascript::Context createContext(Release release, Access access, ofxChocModules::Files& files, Context*& context) {
+    auto result = std::make_unique<Context>(std::move(release), std::move(access), files);
+    context = result.get();
+    return choc::javascript::Context(std::move(result));
 }
 
 } // namespace ofxChocOwnership

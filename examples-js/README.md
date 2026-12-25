@@ -42,6 +42,15 @@ Each reload starts a fresh JavaScript context. Store JSON-compatible data in
 For example, `const points = (hotState.points ??= []);` initializes an array once.
 Recreate native objects such as FBOs in setup. Restarting the process clears the data.
 
+### Several files
+
+```js
+import { Particle } from "./particle.js";
+```
+
+Paths are relative to the file and start with `./` or `../`. With `--watch`, saving any of the files
+reloads the sketch. Callbacks such as `draw()` belong in the main file. See [modules/sketch.js](modules/sketch.js).
+
 ## Available callbacks
 
 Define any of these functions in your JS file and they will be called automatically:
@@ -313,5 +322,6 @@ Press **I** in the sender to transmit the logo as an OSC blob on `/image`. Mouse
 | `3d/advanced3d.js` | Port of advanced3dExample — 100-particle swarm with Simple Harmonic Motion; springs to origin + light attractor |
 | `3d/lights.js` | Two moving lights on Phong and PBR materials; `1`, `2` toggle the lights |
 | `3d/shadows.js` | Spotlight with shadows, and a panorama that lights and reflects in metal; `s`, `t`, `e`, `b` change the settings |
+| `modules/sketch.js` | Particles in three files with `import` |
 | `chocons/oscSender.js` | Port of oscSenderExample — sends mouse position, button events, and image blobs to localhost:12345 (requires chocon; see **Chocons** above) |
 | `chocons/oscReceiver.js` | Port of oscReceiveExample — listens on port 12345, displays remote mouse and received image blobs |
