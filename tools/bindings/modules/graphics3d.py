@@ -7,6 +7,7 @@ PRELUDE = [
     'const asVec3 = p => new of.Vec3(p.x, p.y, p.z);',
 ]
 ALIASES = []
+DIRECT = {}
 EXTRA_TYPES = []
 
 

@@ -8,6 +8,8 @@ class Argument:
     check: str
     inputs: list[str]
     cpp: str
+    local: str = ""  # C++ type that Arguments::read() of direct.h accepts
+    choices: str = ""  # values of an enum
 
 
 def grouped(model):

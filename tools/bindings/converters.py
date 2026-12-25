@@ -37,7 +37,8 @@ def convert(t, index, offset, enums, module):
         cpp = f"{ctor}({args})"
         if base == "ofFloatColor":
             cpp = f"ofFloatColor({cpp})"
-        return Argument(ts, f"{test}({var})", inputs, cpp)
+        local = {"vectype": "Point", "ofFloatColor": "ofColor"}.get(base, base)
+        return Argument(ts, f"{test}({var})", inputs, cpp, local)
     if base == "of::filesystem::path":
         # CHOC cuts strings at NUL characters, which would name another file.
         return Argument("string", f'typeof {var} === "string" && !{var}.includes("\\0")', [var],
@@ -45,9 +46,9 @@ def convert(t, index, offset, enums, module):
     if base in enums:
         values = list(enums[base].values())
         return Argument(" | ".join(map(str, values)), f"{values}.includes({var})", [var],
-                        f"static_cast<{base}>(fromJS<int>({slot}))")
+                        f"static_cast<{base}>(fromJS<int>({slot}))", base, ", ".join(map(str, values)))
     if base == "double":
-        return Argument("number", f"Number.isFinite({var})", [var], f"numVal({slot})")
+        return Argument("number", f"Number.isFinite({var})", [var], f"numVal({slot})", "double")
     if base == "uint64_t":
         return Argument("number", f"Number.isSafeInteger({var}) && {var} > 0",
                         [var], f"fromJS<uint64_t>({slot})")
@@ -67,12 +68,12 @@ def convert(t, index, offset, enums, module):
             return Argument("number", f"Number.isFinite({var})", [var], f"numVal({slot})")
     if base == "std::string" or (base == "T" and module == "Graphics"):
         return Argument("string | number", f'(typeof {var} === "string" || Number.isFinite({var}))',
-                        [f"String({var})"], f"fromJS<std::string>({slot})")
+                        [f"String({var})"], f"fromJS<std::string>({slot})", "std::string")
     if base == "size_t":
         check = f"Number.isSafeInteger({var}) && {var} >= 0 && {var} <= 4294967295"
         return Argument("number", check, [var], f"fromJS<size_t>({slot})")
     if base == "bool":
-        return Argument("boolean", f'typeof {var} === "boolean"', [var], f"fromJS<bool>({slot})")
+        return Argument("boolean", f'typeof {var} === "boolean"', [var], f"fromJS<bool>({slot})", "bool")
     if base in ("T", "Type"):
         base = "float"
     if base not in ("int", "float", "unsigned long"):
@@ -80,4 +81,4 @@ def convert(t, index, offset, enums, module):
     check = f"Number.isFinite({var})"
     if base == "int" and module != "Math":
         check = f"({check} && {var} >= -2147483648 && {var} <= 2147483647)"
-    return Argument("number", check, [var], f"fromJS<{base}>({slot})")
+    return Argument("number", check, [var], f"fromJS<{base}>({slot})", "" if base == "unsigned long" else base)

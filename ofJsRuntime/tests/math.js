@@ -32,4 +32,5 @@ for (const invalid of [() => of.noise(), () => of.dist("0",0,3,4), () => of.next
     try { invalid(); } catch (_) { rejected = true; }
     check(rejected, "invalid arguments");
 }
+check(of.noise({ x: .1, y: .2 }) === of.noise(.1, .2) && of.noise({ x: .1, y: .2, z: .3 }) === of.noise(.1, .2, .3) && of.noise({ x: .1, y: .2, z: .3, w: .4 }) === of.noise(.1, .2, .3, .4), "noise at points");
 console.log("MATH PASS");

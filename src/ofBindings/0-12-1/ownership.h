@@ -1,6 +1,7 @@
 #pragma once
 #include "ofLog.h"
 #include "../../libs/choc/javascript/choc_javascript_QuickJS.h"
+#include "direct.h"
 #include "modules.h"
 #include <cstring>
 #include <functional>
@@ -38,7 +39,7 @@ namespace js = choc::javascript::quickjs;
 /// and logs rejected promises that nothing handles.
 ///
 /// `evaluateFile()` runs a sketch, which can import other files.
-struct Context : js::QuickJSContext {
+struct Context : ofxChocDirect::Engine {
     Context(Release r, Access a, ofxChocModules::Files& f) : release(std::move(r)), access(std::move(a)), files(f) {
         js::JS_NewClassID(&classId());
         js::JSClassDef definition {};

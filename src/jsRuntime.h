@@ -58,7 +58,7 @@ namespace ofxChoc
         void registerBuiltins()
         {
             choc::javascript::registerConsoleFunctions(_context);
-            registerOfBindings(_context);
+            registerOfBindings(_context, *_engine);
             registerOfObjectBindings(_context, _registry);
         }
 

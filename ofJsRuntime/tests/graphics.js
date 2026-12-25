@@ -62,5 +62,14 @@ function draw() {
         try { bad(); } catch (e) { rejected = e instanceof TypeError; }
         check(rejected, "expected TypeError");
     }
+    // Functions that check their arguments in C++
+    const error = (f, ...args) => { try { f(...args); } catch (e) { return `${e.name}: ${e.message}`; } return ""; };
+    const invalid = "TypeError: Invalid arguments for of.";
+    check(error(of.setColor, { r: 1, g: 2, b: 3, a: null }) === "" && error(of.setColor, { r: 1, g: 2, b: 256 }) === invalid + "setColor", "colors");
+    check(error(of.setColor, 1, 2, 2147483648) === invalid + "setColor" && error(of.setColor, "1") === invalid + "setColor", "integers");
+    check(error(of.drawCircle, NaN, 1, 1) === invalid + "drawCircle" && error(of.drawCircle, { x: 1, y: 2, z: null }, 1) === invalid + "drawCircle", "points");
+    check(error(of.drawCircle, { x: 1, get y() { throw RangeError("getter"); } }, 1) === "RangeError: getter", "getter");
+    check(error(of.setRectMode, 7) === invalid + "setRectMode" && error(of.drawBitmapString, Symbol(), 1, 1) === invalid + "drawBitmapString", "other types");
+    check(error(of.translate, 1, 2, undefined) === "" && error(of.rotateDeg, 9, 1) === "" && error(of.rotateDeg, 9, 1, "0") === invalid + "rotateDeg", "optional arguments");
     console.log("GRAPHICS PASS");
 }

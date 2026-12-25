@@ -45,6 +45,16 @@ declarations. To add a header, define its policy and register it in
 `generate.py`, add matching declaration markers, and wire its generated
 registration function into `bindings.h`.
 
+### Direct functions
+
+Most functions check their arguments in JavaScript and pass them through CHOC, which costs up to 1 µs
+per call. The modules `math`, `graphics` and `graphics3d` define `DIRECT`, so the generator writes C++ functions
+that QuickJS calls directly instead. `direct.h` contains `Arguments`, whose `read()` functions check and
+convert one argument. The functions try the overloads in the same order as before, and throw the same errors.
+
+A method stays in JavaScript if it returns an object, or has arrays, matrices or `size_t` parameters. The same
+goes for JavaScript from `prepare()`, unless `DIRECT` contains the method with C++ lines that do the same.
+
 ## Math
 
 The AST model deduplicates declarations and definitions by name and signature.
