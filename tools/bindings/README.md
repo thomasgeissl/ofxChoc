@@ -1085,10 +1085,33 @@ async function setup() {
 
 `update()` and `draw()` run while `setup()` waits. Code after `await` may run outside of `draw()`,
 so prepare data there and draw it in `draw()`. `await` does not work outside of functions, because
-sketches are not modules. A hot reload drops functions that wait. There is no `setTimeout()`.
+sketches are not modules. A hot reload drops functions that wait.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/promise.js` and look for `PROMISE PASS`. The test logs three
 expected errors.
+
+## Timers
+
+`timers.h` adds `setTimeout()`, `setInterval()`, `clearTimeout()`, `clearInterval()` and
+`of.sleep()`, written by hand.
+
+```js
+const blink = setInterval(() => { visible = !visible; }, 500);
+setTimeout(() => clearInterval(blink), 5000);
+
+async function mousePressed() {
+    message = "wait";
+    await of.sleep(1000);
+    message = "done";
+}
+```
+
+Times are in milliseconds. Timers run in the main thread before `update()`, in the first frame
+after their time. An interval runs at most once per frame, and skips what a slow frame has missed.
+Timers use real time, also after `of.resetElapsedTimeCounter()`. A hot reload stops all timers.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/timers.js` and look for `TIMERS PASS`. The test logs one
+expected error.
 
 ## Object ownership
 

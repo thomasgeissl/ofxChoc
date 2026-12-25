@@ -4000,6 +4000,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Set the values from an XML node. Missing and invalid values stay unchanged. */
   deserialize(xml: OfXml, item: OfParameter | OfParameterGroup): void;
   Xml: OfXmlConstructor;
+  /** Wait without stopping the sketch, as in `await of.sleep(1000)`. Continues in the first frame after this time. */
+  sleep(milliseconds: number): Promise<void>;
   /** Attributes come from the functions of an `of.Xml` element. */
   XmlAttribute: OfXmlAttributeConstructor;
   File: OfFileConstructor;
@@ -4065,6 +4067,13 @@ declare function gotMessage(message: string): void;
 declare function urlResponse(response: OfHttpResponse): void;
 /** Called once when the application closes, but not before a hot reload. */
 declare function exit(): void;
+
+/** Call a function once, in the first frame after this time. */
+declare function setTimeout<A extends any[]>(callback: (...args: A) => void, milliseconds?: number, ...args: A): number;
+/** Call a function repeatedly, at most once per frame. */
+declare function setInterval<A extends any[]>(callback: (...args: A) => void, milliseconds?: number, ...args: A): number;
+declare function clearTimeout(id: number | undefined): void;
+declare function clearInterval(id: number | undefined): void;
 
 /** JSON-compatible sketch data retained across saves in watch mode. */
 declare const hotState: Record<string, any>;

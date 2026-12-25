@@ -170,6 +170,8 @@ All bindings live on the global `of` object:
 **Time / Utils**
 - `of.getElapsedTimef()`, `of.getElapsedTimeMillis()`, `of.getElapsedTimeMicros()`
 - `of.getFrameRate()`, `of.getFrameNum()`
+- `setTimeout(f, ms)`, `setInterval(f, ms)`, `clearTimeout(id)`, `clearInterval(id)`
+- `await of.sleep(ms)` — wait in an `async` function without stopping the sketch; see [timers.js](timers.js)
 - `of.getHours()`, `of.getMinutes()`, `of.getSeconds()`
 - `of.map(v, i0, i1, o0, o1, clamp=false)` — linear remap
 - `of.clamp(v, min, max)`, `of.lerp(a, b, t)`, `of.norm(v, min, max)`

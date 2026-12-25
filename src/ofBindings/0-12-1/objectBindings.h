@@ -38,6 +38,7 @@
 #include "generatedURLLoader.h"
 #include "textureAccess.h"
 #include "ownership.h"
+#include "timers.h"
 #if __has_include("ofxGui.h")
 #define OFXCHOC_GUI 1
 #include "generatedBaseGui.h"
@@ -78,6 +79,7 @@ struct Registry {
     ObjectStore<ofPixels>           pixels;
     ObjectStore<ofBuffer>           buffers;
     ofxChocUrls::Loader             urls { buffers };
+    ofxChocTimers::Timers           timers;
     ofxChocTextures::Store          textures;
     ofxChocMaterials::Store         materials;
     ofxChocCubeMaps::Store          cubeMaps;
@@ -147,6 +149,7 @@ struct Registry {
 
     void clear() {
         urls.clear();
+        timers.clear();
         materials.clear();
         cubeMaps.clear();
         shaders.clear();
@@ -243,7 +246,7 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     registerGeneratedGui(ctx);
 #endif
     ofxChocUrls::bind(ctx, reg.urls);
-    const auto callUrls = [&ctx, &reg](const std::string& expression) {
+    const auto call = [&ctx, &reg](const std::string& expression) {
         Registry::Scope scope(reg);
         try {
             ctx.evaluateExpression(expression);
@@ -251,9 +254,11 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
             ofLogError("ofJsRuntime") << e.what();
         }
     };
-    reg.urls.respond = [callUrls](int id) { callUrls("_ofURL_respond(" + ofToString(id) + ")"); };
-    reg.urls.report = [callUrls](int id, float progress) { callUrls("_ofURL_progress(" + ofToString(id) + "," + ofToString(progress) + ")"); };
+    reg.urls.respond = [call](int id) { call("_ofURL_respond(" + ofToString(id) + ")"); };
+    reg.urls.report = [call](int id, float progress) { call("_ofURL_progress(" + ofToString(id) + "," + ofToString(progress) + ")"); };
     registerGeneratedURLLoader(ctx);
+    ofxChocTimers::bind(ctx, reg.timers);
+    reg.timers.fire = [call](int id) { call("_ofTimers_fire(" + ofToString(id) + ")"); };
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);
