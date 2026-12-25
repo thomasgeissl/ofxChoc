@@ -133,7 +133,7 @@ namespace ofxChoc
         }
 
         void invoke(const std::string& expression){
-            ofxChocFbos::Scope scope(_registry.fbos);
+            Registry::Scope scope(_registry);
             try {
                 _context.evaluateExpression(expression);
             } catch(choc::javascript::Error& e) {
@@ -142,7 +142,7 @@ namespace ofxChoc
         }
 
         bool invokeChecked(const std::string& expression){
-            ofxChocFbos::Scope scope(_registry.fbos);
+            Registry::Scope scope(_registry);
             try {
                 _context.evaluateExpression(expression);
                 return true;
@@ -190,7 +190,7 @@ namespace ofxChoc
             // Even a failed evaluation can leave declarations behind.
             _evaluatedFile = true;
 
-            ofxChocFbos::Scope scope(_registry.fbos);
+            Registry::Scope scope(_registry);
             ofBuffer buffer = file.readToBuffer();
             std::string fileContent = buffer.getText();
             try{
@@ -240,7 +240,7 @@ namespace ofxChoc
         {
             if (_newInput) {
                 _newInput = false; // Reset the flag
-                ofxChocFbos::Scope scope(_registry.fbos);
+                Registry::Scope scope(_registry);
                 std::cout << "Evaluating input: " << _currentInput << std::endl;
                 try
                 {

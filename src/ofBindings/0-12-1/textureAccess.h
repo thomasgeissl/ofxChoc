@@ -4,6 +4,7 @@
 #include "fboStore.h"
 #include "generatedTexture.h"
 #include "pixelAccess.h"
+#include "shaderStore.h"
 #include "textureStore.h"
 
 // Connects of.Texture to the classes that contain or use textures.
@@ -35,7 +36,7 @@ Store::View videoView(std::string owner, std::weak_ptr<Video> weak, GetSource so
 }
 
 inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofImage>& images, ofxChocFbos::Store& fbos,
-                 ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers, ObjectStore<ofShader>& shaders) {
+                 ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers, ofxChocShaders::Store& shaders) {
     ctx.registerFunction("_ofxChoc_image_getTexture", [&store, &images](choc::javascript::ArgumentList v) -> choc::value::Value {
         auto image = shared(images, v[0]);
         return toJS(store.addView({ "Image", [image] { return &image->getTexture(); } }));
@@ -60,7 +61,7 @@ inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofIma
         auto* texture = store.get(int(numVal(v[2], -1)));
         if (!texture) throw std::runtime_error("Texture was destroyed");
         requireAllocated(*texture);
-        shader->setUniformTexture(fromJS<std::string>(v[1]), *texture, fromJS<int>(v[3]));
+        ofxChocShaders::bound(*shader, [&] { shader->setUniformTexture(fromJS<std::string>(v[1]), *texture, fromJS<int>(v[3])); });
         return {};
     });
     ctx.run(R"(
@@ -71,7 +72,7 @@ Shader.prototype.setUniformTexture = function(name, source, location) {
     const texture = source instanceof Texture ? source : typeof source?.getTexture === "function" ? source.getTexture() : null;
     if (typeof name !== "string" || !(texture instanceof Texture) || !Number.isInteger(location) || location < 0 || location > 31)
         throw new TypeError("Invalid arguments for Shader.setUniformTexture");
-    _ofxChoc_shader_setUniformTexture(this._id, name, _ofTexture_id(texture), location);
+    _ofxChoc_shader_setUniformTexture(_ofShader_id(this), name, _ofTexture_id(texture), location);
     return this;
 };
 )");

@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings` or `--module fbo`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo` or `--module shader`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -412,7 +412,7 @@ The module works around native problems. Allocating again uses the new color for
 new memory is set to zero. After an inner FBO ends, drawing continues correctly in the
 outer one. Calling `begin()` on an FBO that is empty or already open throws, as does
 `end()` in the wrong order. If a callback leaves an FBO open, for example because of an
-exception, the runtime closes it and logs a warning (`ofxChocFbos::Scope`). Otherwise the
+exception, the runtime closes it and logs a warning (`Registry::Scope`). Otherwise the
 window would stay black.
 
 Raw OpenGL objects and manual attachments are not exposed. There is no `clone()`, because
@@ -420,6 +420,50 @@ C++ copies share one framebuffer.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/fbo.js` and look for `FBO PASS`. The test logs one
 expected error and warning.
+
+## Shader
+
+The `shader` module generates `of.Shader`. It replaces the handwritten wrapper.
+
+```js
+const shader = new of.Shader();
+shader.setup({
+    shaderFiles: { [of.GL_VERTEX_SHADER]: __dirname + "/basic.vert" },
+    shaderSources: { [of.GL_FRAGMENT_SHADER]: source },
+    intDefines: { COUNT: 8 } // replaces the value of "#define COUNT 1"
+});
+
+function draw() {
+    if (!shader.isLoaded()) return;
+    shader.begin();
+    shader.setUniform4f("tint", of.Color.orange).setUniform2fv("points", [0, 0, 0.5, 1]);
+    shader.setUniformMatrix4f("view", of.getCurrentMatrix(of.MATRIX_MODELVIEW));
+    of.drawRectangle(0, 0, 400, 400);
+    shader.end();
+}
+```
+
+`load(name)` adds `.vert` and `.frag`, while `load(vert, frag, geom)` takes complete paths.
+Unlike C++, `load()` and `setup()` return false if compiling or linking fails, and the
+shader is then not loaded. The log contains the error. Using a shader that is not loaded
+throws. Geometry shaders need layout qualifiers, so OpenGL 3.2.
+
+Colors have components from 0 to 255 and reach the shader as 0 to 1. Functions ending in
+`v` and the matrix functions take arrays and derive the count from the length. Matrices are
+column by column. As in C++, unknown uniforms are ignored, because compilers remove unused
+ones, and so are uniforms of another type, such as `setUniform1f()` for an `int`. Set
+arrays as a whole, because openFrameworks does not find names such as `values[1]`.
+
+The module works around native problems. Uniforms can be set at any time after loading. In
+C++ they reach the wrong program outside `begin()` and `end()`. After an inner shader ends,
+drawing continues with the outer one. If a callback leaves a shader open, the runtime ends
+it and logs a warning. `end()` in the wrong order throws.
+
+Compute shaders, transform feedback, uniform blocks and raw OpenGL objects are not exposed.
+`setUniformTexture()` is written by hand in `textureAccess.h`.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/shader.js` and look for `SHADER PASS`. The test logs
+the errors of its failed loads, one expected exception and warnings about open shaders.
 
 ## Object ownership
 

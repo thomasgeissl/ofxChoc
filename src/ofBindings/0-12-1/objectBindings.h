@@ -1,7 +1,6 @@
 #pragma once
 #include "ofMain.h"
 #include "registry.h"
-#include "shader.h"
 #include "video.h"
 #include "audio.h"
 #include "font.h"
@@ -17,6 +16,7 @@
 #include "generatedImage.h"
 #include "generatedTexture.h"
 #include "generatedFbo.h"
+#include "generatedShader.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -28,7 +28,7 @@
 struct Registry {
     ofxChocFbos::Store              fbos;
     ObjectStore<ofImage>            images;
-    ObjectStore<ofShader>           shaders;
+    ofxChocShaders::Store           shaders;
     ObjectStore<ofMesh>             meshes;
     ObjectStore<ofVideoPlayer>      videoPlayers;
     ObjectStore<ofVideoGrabber>     videoGrabbers;
@@ -44,6 +44,13 @@ struct Registry {
     ObjectStore<ofBuffer>           buffers;
     ofxChocTextures::Store          textures;
 
+    // Closes the shaders and FBOs that a call into JavaScript leaves open.
+    struct Scope {
+        ofxChocFbos::Scope fbos;
+        ofxChocShaders::Scope shaders; // destroyed first
+        explicit Scope(Registry& r) : fbos(r.fbos), shaders(r.shaders) {}
+    };
+
     // Objects whose wrappers hold an ownership token, see ownership.h.
     void release(const std::string& kind, int id) {
         if (kind == "polyline") polylines.remove(id);
@@ -52,6 +59,7 @@ struct Registry {
         else if (kind == "pixels") pixels.remove(id);
         else if (kind == "image") images.remove(id);
         else if (kind == "fbo") fbos.remove(id);
+        else if (kind == "shader") shaders.remove(id);
         else if (kind == "texture") textures.remove(id);
     }
 
@@ -69,10 +77,10 @@ struct Registry {
     }
 
     void clear() {
+        shaders.clear();
         textures.clear();
         fbos.clear();
         images.clear();
-        shaders.clear();
         meshes.clear();
         videoPlayers.clear();
         videoGrabbers.clear();
@@ -96,7 +104,6 @@ struct Registry {
 
 inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
 {
-    registerOfShaderBindings (ctx, reg.shaders);
     registerOfVideoBindings  (ctx, reg.videoPlayers, reg.videoGrabbers);
     registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
     registerOfFontBindings   (ctx, reg.fonts);
@@ -112,6 +119,7 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::image::bind(ctx, reg.images, reg.pixels, reg.buffers);
     ofxChocGenerated::texture::bind(ctx, reg.textures, reg.pixels, reg.buffers, reg.meshes);
     ofxChocGenerated::fbo::bind(ctx, reg.fbos, reg.pixels);
+    ofxChocGenerated::shader::bind(ctx, reg.shaders);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()

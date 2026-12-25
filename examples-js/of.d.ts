@@ -92,21 +92,70 @@ interface OfFboConstructor {
 }
   // END generated ofFbo
 
+interface OfShaderSettings {
+  /** Paths by type, such as { [of.GL_VERTEX_SHADER]: "a.vert" }. */
+  shaderFiles?: { [type: number]: string };
+  /** GLSL code by type. Give either a file or a source for each type. */
+  shaderSources?: { [type: number]: string };
+  /** Replace the values of existing lines such as "#define COUNT 4". */
+  intDefines?: { [name: string]: number };
+  floatDefines?: { [name: string]: number };
+  /** The folder for "#pragma include" in shaderSources. */
+  sourceDirectoryPath?: string;
+  /** Connect the attributes position, color, normal and texcoord. Default true. */
+  bindDefaults?: boolean;
+}
+  // BEGIN generated ofShader
 interface OfShader {
-  /** load(basePath) or load(vertPath, fragPath, geomPath?) */
-  load(a: string, b?: string, geom?: string): boolean;
+  load(shaderName: string): boolean;
+  load(vertName: string, fragName: string, geomName?: string): boolean;
+  setup(settings: OfShaderSettings): boolean;
+  unload(): this;
+  isLoaded(): boolean;
   begin(): this;
   end(): this;
-  isLoaded(): boolean;
-  setUniform1f(name: string, v: number): this;
-  setUniform1i(name: string, v: number): this;
-  setUniform2f(name: string, x: number, y: number): this;
-  setUniform3f(name: string, x: number, y: number, z: number): this;
-  setUniform4f(name: string, x: number, y: number, z: number, w: number): this;
+  setUniform1i(name: string, v1: number): this;
+  setUniform2i(name: string, v1: number, v2: number): this;
+  setUniform3i(name: string, v1: number, v2: number, v3: number): this;
+  setUniform4i(name: string, v1: number, v2: number, v3: number, v4: number): this;
+  setUniform1f(name: string, v1: number): this;
+  setUniform2f(name: string, v1: number, v2: number): this;
+  setUniform2f(name: string, v: { x: number; y: number }): this;
+  setUniform3f(name: string, v1: number, v2: number, v3: number): this;
+  setUniform3f(name: string, v: { x: number; y: number; z?: number }): this;
+  setUniform3f(name: string, v: { r: number; g: number; b: number; a?: number }): this;
+  setUniform4f(name: string, v1: number, v2: number, v3: number, v4: number): this;
+  setUniform4f(name: string, v: { x: number; y: number; z: number; w: number }): this;
+  setUniform4f(name: string, v: { r: number; g: number; b: number; a?: number }): this;
+  setUniform1iv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniform2iv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniform3iv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniform4iv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniform1fv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniform2fv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniform3fv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniform4fv(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniformMatrix3f(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  setUniformMatrix4f(name: string, values: readonly number[] | Float32Array | Int32Array): this;
+  getUniformLocation(name: string): number;
+  getAttributeLocation(name: string): number;
+  setAttribute1f(location: number, v1: number): this;
+  setAttribute2f(location: number, v1: number, v2: number): this;
+  setAttribute3f(location: number, v1: number, v2: number, v3: number): this;
+  setAttribute4f(location: number, v1: number, v2: number, v3: number, v4: number): this;
+  printActiveUniforms(): this;
+  printActiveAttributes(): this;
+  /** returns the shader source as it was passed to the GLSL compiler */
+  getShaderSource(type: 35633 | 35632 | 36313): string;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
   /** Pass a texture, or an object that has one, to a sampler. Location 0 is the texture being drawn. */
   setUniformTexture(name: string, source: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber, location: number): this;
-  destroy(): void;
 }
+interface OfShaderConstructor {
+  new(): OfShader;
+}
+  // END generated ofShader
 
 type OfPixelFormat = 'gray' | 'gray_alpha' | 'rgb' | 'bgr' | 'rgba' | 'bgra';
 type OfPrimitiveMode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
@@ -2061,6 +2110,9 @@ interface OfNamespace {
   readonly FBOMODE_NODEFAULTS: 0;
   readonly FBOMODE_PERSPECTIVE: 1;
   readonly FBOMODE_MATRIXFLIP: 2;
+  readonly GL_VERTEX_SHADER: 35633;
+  readonly GL_FRAGMENT_SHADER: 35632;
+  readonly GL_GEOMETRY_SHADER: 36313;
   Image: OfImageConstructor;
   readonly IMAGE_GRAYSCALE: 0;
   readonly IMAGE_COLOR: 1;
@@ -2112,7 +2164,7 @@ interface OfNamespace {
   /** Save pixels to an image file. The extension selects the format. */
   saveImage(pixels: OfPixels, path: string, quality?: 0 | 1 | 2 | 3 | 4): boolean;
   Texture: OfTextureConstructor;
-  Shader: new () => OfShader;
+  Shader: OfShaderConstructor;
   Mesh: OfMeshConstructor;
   VideoPlayer: new () => OfVideoPlayer;
   VideoGrabber: new () => OfVideoGrabber;

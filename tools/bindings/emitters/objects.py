@@ -10,7 +10,7 @@ from model import Argument, grouped
 
 RESULTS = {"void": "this", "bool": "boolean", "T": "OfVec3", "const T &": "OfVec3",
            "const std::vector<T> &": "OfVec3[]", "ofRectangle": "OfRect",
-           "float": "number", "int": "number", "size_t": "number", "ofPolyWindingMode": "number",
+           "std::string": "string", "float": "number", "int": "number", "size_t": "number", "ofPolyWindingMode": "number",
            "ofFloatColor": "OfColor", "const std::vector<ofPolyline> &": "OfPolyline[]",
            "const ofMesh &": "OfMesh"}
 POINT = "{ x: number; y: number; z?: number }"
