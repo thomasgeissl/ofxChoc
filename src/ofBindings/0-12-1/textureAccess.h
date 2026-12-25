@@ -7,6 +7,7 @@
 #include "pixelAccess.h"
 #include "shaderStore.h"
 #include "textureStore.h"
+#include "videoAccess.h"
 
 // Connects of.Texture to the classes that contain or use textures.
 namespace ofxChocTextures {
@@ -37,7 +38,7 @@ Store::View videoView(std::string owner, std::weak_ptr<Video> weak, GetSource so
 }
 
 inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofImage>& images, ofxChocFbos::Store& fbos,
-                 ObjectStore<ofVideoPlayer>& players, ObjectStore<ofVideoGrabber>& grabbers, ofxChocShaders::Store& shaders,
+                 ObjectStore<ofxChocVideo::Player>& players, ObjectStore<ofxChocVideo::Grabber>& grabbers, ofxChocShaders::Store& shaders,
                  ObjectStore<ofxChocFonts::Font>& fonts) {
     ctx.registerFunction("_ofxChoc_image_getTexture", [&store, &images](choc::javascript::ArgumentList v) -> choc::value::Value {
         auto image = shared(images, v[0]);
@@ -57,10 +58,10 @@ inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofIma
         return toJS(store.addView({ "Font", [font] { return font->texture(); } }));
     });
     ctx.registerFunction("_ofxChoc_videoplayer_getTexture", [&store, &players](choc::javascript::ArgumentList v) -> choc::value::Value {
-        return toJS(store.addView(videoView<ofVideoPlayer>("VideoPlayer", shared(players, v[0]), [](ofVideoPlayer& o) { return o.getPlayer(); })));
+        return toJS(store.addView(videoView<ofxChocVideo::Player>("VideoPlayer", shared(players, v[0]), [](ofVideoPlayer& o) { return o.getPlayer(); })));
     });
     ctx.registerFunction("_ofxChoc_videograbber_getTexture", [&store, &grabbers](choc::javascript::ArgumentList v) -> choc::value::Value {
-        return toJS(store.addView(videoView<ofVideoGrabber>("VideoGrabber", shared(grabbers, v[0]), [](ofVideoGrabber& o) { return o.getGrabber(); })));
+        return toJS(store.addView(videoView<ofxChocVideo::Grabber>("VideoGrabber", shared(grabbers, v[0]), [](ofVideoGrabber& o) { return o.getGrabber(); })));
     });
     ctx.registerFunction("_ofxChoc_shader_setUniformTexture", [&store, &shaders](choc::javascript::ArgumentList v) -> choc::value::Value {
         auto shader = shared(shaders, v[0]);
@@ -73,8 +74,8 @@ inline void bind(choc::javascript::Context& ctx, Store& store, ObjectStore<ofIma
     ctx.run(R"(
 Image.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_image_getTexture(_ofImage_id(this))); };
 Font.prototype.getFontTexture = function() { return _ofTexture_wrap(_ofxChoc_font_getTexture(_ofFont_id(this))); };
-VideoPlayer.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videoplayer_getTexture(this._id)); };
-VideoGrabber.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videograbber_getTexture(this._id)); };
+VideoPlayer.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videoplayer_getTexture(_ofVideoPlayer_id(this))); };
+VideoGrabber.prototype.getTexture = function() { return _ofTexture_wrap(_ofxChoc_videograbber_getTexture(_ofVideoGrabber_id(this))); };
 Shader.prototype.setUniformTexture = function(name, source, location) {
     const texture = source instanceof Texture ? source : typeof source?.getTexture === "function" ? source.getTexture() : null;
     if (typeof name !== "string" || !(texture instanceof Texture) || !Number.isInteger(location) || location < 0 || location > 31)

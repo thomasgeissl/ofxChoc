@@ -6,7 +6,11 @@
 
 interface OfPixelColor { r: number; g: number; b: number; }
 interface OfPixelColorAlpha { r: number; g: number; b: number; a: number; }
-interface OfVideoDevice { id: number; name: string; }
+interface OfVideoDevice {
+  id: number; name: string; deviceName: string; hardwareName: string; serialID: string; bAvailable: boolean;
+  /** Empty on macOS. */
+  formats: { width: number; height: number; framerates: number[] }[];
+}
 interface OfSerialDevice { id: number; path: string; name: string; }
 
 // ── Class instance interfaces ─────────────────────────────────────────────────
@@ -160,61 +164,113 @@ type OfPixelFormat = 'gray' | 'gray_alpha' | 'rgb' | 'bgr' | 'rgba' | 'bgra';
 type OfPrimitiveMode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 type OfMeshMode = OfPrimitiveMode | 'triangles' | 'triangle_strip' | 'triangle_fan' | 'lines' | 'line_strip' | 'line_loop' | 'points';
 
+  // BEGIN generated ofVideoPlayer
 interface OfVideoPlayer {
-  load(path: string): boolean;
+  load(fileName: string): boolean;
+  loadAsync(fileName: string): this;
+  /** Get the path to the loaded video file. */
+  getMoviePath(): string;
+  setPixelFormat(pixelFormat: OfPixelFormat): boolean;
+  getPixelFormat(): OfPixelFormat | null;
+  /** Closes the movie file releases its resources. */
+  close(): this;
+  /** Update the video player's internal state to continue playback. */
+  update(): this;
   play(): this;
   stop(): this;
-  pause(p?: boolean): this;
-  update(): this;
-  draw(x: number, y: number, w?: number, h?: number): this;
   isFrameNew(): boolean;
-  isPlaying(): boolean;
-  isLoaded(): boolean;
-  getIsMovieDone(): boolean;
-  getWidth(): number;
-  getHeight(): number;
-  getDuration(): number;
+  getPixels(): OfPixels;
   getPosition(): number;
-  setPosition(pct: number): this;
-  setVolume(v: number): this;
-  setLoop(l?: boolean): this;
-  setSpeed(s: number): this;
   getSpeed(): number;
+  getDuration(): number;
+  getIsMovieDone(): boolean;
+  setPosition(pct: number): this;
+  setVolume(volume: number): this;
+  setLoopState(state: 1 | 2 | 3): this;
+  getLoopState(): 1 | 2 | 3;
+  setSpeed(speed: number): this;
+  setFrame(frame: number): this;
+  setUseTexture(bUse: boolean): this;
+  isUsingTexture(): boolean;
+  draw(x: number, y: number, w: number, h: number): this;
+  draw(x: number, y: number): this;
+  setAnchorPercent(xPct: number, yPct: number): this;
+  setAnchorPoint(x: number, y: number): this;
+  resetAnchor(): this;
+  setPaused(bPause: boolean): this;
   getCurrentFrame(): number;
   getTotalNumFrames(): number;
-  previousFrame(): this;
-  nextFrame(): this;
   firstFrame(): this;
-  setFrame(n: number): this;
-  getPixelColor(x: number, y: number): OfPixelColor;
-  /** Get a copy of the current frame. */
-  getPixels(): OfPixels;
-  close(): this;
-  /** The texture of the current frame. It follows later frames. */
-  getTexture(): OfTexture;
-  destroy(): void;
-}
-
-interface OfVideoGrabber {
-  setup(w?: number, h?: number): boolean;
-  update(): this;
-  draw(x: number, y: number, w?: number, h?: number): this;
-  isFrameNew(): boolean;
-  getWidth(): number;
+  nextFrame(): this;
+  previousFrame(): this;
   getHeight(): number;
-  setDeviceID(id: number): this;
-  setDesiredFrameRate(fps: number): this;
-  videoSettings(): this;
-  setVerbose(v?: boolean): this;
-  getPixelColor(x: number, y: number): OfPixelColor;
-  /** Get a copy of the current frame. */
-  getPixels(): OfPixels;
-  listDevices(): OfVideoDevice[];
-  close(): this;
+  getWidth(): number;
+  isPaused(): boolean;
+  isLoaded(): boolean;
+  isPlaying(): boolean;
+  isInitialized(): boolean;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  draw(position: { x: number; y: number }): this;
+  draw(position: { x: number; y: number }, width: number, height: number): this;
+  draw(rect: { x: number; y: number; width: number; height: number }): this;
   /** The texture of the current frame. It follows later frames. */
   getTexture(): OfTexture;
-  destroy(): void;
+  /** Read one pixel of the current frame without copying it. Black outside. */
+  getPixelColor(x: number, y: number): OfPixelColor;
+  /** Same as setPaused(). */
+  pause(paused?: boolean): this;
+  /** Same as setLoopState() with of.LOOP_NORMAL or of.LOOP_NONE. */
+  setLoop(loop?: boolean): this;
 }
+interface OfVideoPlayerConstructor {
+  new(): OfVideoPlayer;
+  new(fileName: string): OfVideoPlayer;
+}
+  // END generated ofVideoPlayer
+
+  // BEGIN generated ofVideoGrabber
+interface OfVideoGrabber {
+  listDevices(): OfVideoDevice[];
+  isFrameNew(): boolean;
+  update(): this;
+  close(): this;
+  setup(w: number, h: number): boolean;
+  setup(w: number, h: number, bTexture: boolean): boolean;
+  setPixelFormat(pixelFormat: OfPixelFormat): boolean;
+  getPixelFormat(): OfPixelFormat | null;
+  videoSettings(): this;
+  getPixels(): OfPixels;
+  setVerbose(bTalkToMe: boolean): this;
+  setDeviceID(_deviceID: number): this;
+  setDesiredFrameRate(framerate: number): this;
+  setUseTexture(bUse: boolean): this;
+  isUsingTexture(): boolean;
+  draw(x: number, y: number, w: number, h: number): this;
+  draw(x: number, y: number): this;
+  setAnchorPercent(xPct: number, yPct: number): this;
+  setAnchorPoint(x: number, y: number): this;
+  resetAnchor(): this;
+  getHeight(): number;
+  getWidth(): number;
+  isInitialized(): boolean;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  draw(position: { x: number; y: number }): this;
+  draw(position: { x: number; y: number }, width: number, height: number): this;
+  draw(rect: { x: number; y: number; width: number; height: number }): this;
+  /** The texture of the current frame. It follows later frames. */
+  getTexture(): OfTexture;
+  /** Read one pixel of the current frame without copying it. Black outside. */
+  getPixelColor(x: number, y: number): OfPixelColor;
+  /** The default size is 640 x 480. */
+  setup(w?: number): boolean;
+  setVerbose(): this;
+}
+interface OfVideoGrabberConstructor {
+  new(): OfVideoGrabber;
+}
+  // END generated ofVideoGrabber
 
 interface OfSoundPlayer {
   load(path: string, stream?: boolean): boolean;
@@ -2593,8 +2649,11 @@ interface OfNamespace {
   Texture: OfTextureConstructor;
   Shader: OfShaderConstructor;
   Mesh: OfMeshConstructor;
-  VideoPlayer: new () => OfVideoPlayer;
-  VideoGrabber: new () => OfVideoGrabber;
+  VideoPlayer: OfVideoPlayerConstructor;
+  VideoGrabber: OfVideoGrabberConstructor;
+  readonly LOOP_NONE: 1;
+  readonly LOOP_PALINDROME: 2;
+  readonly LOOP_NORMAL: 3;
   SoundPlayer: new () => OfSoundPlayer;
   SoundStream: new () => OfSoundStream;
   Font: OfFontConstructor;

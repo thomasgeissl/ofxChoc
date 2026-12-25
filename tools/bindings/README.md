@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera` or `--module easyCam`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer` or `--module videoGrabber`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -556,6 +556,44 @@ window where the FBO is shown to `setControlArea()`.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/camera.js` and look for `CAMERA PASS`. The test logs
 warnings for the views that it leaves open. It does not simulate mouse input.
+
+## Video player and grabber
+
+The `videoPlayer` and `videoGrabber` modules generate `of.VideoPlayer` and `of.VideoGrabber`.
+They replace the handwritten wrappers.
+
+```js
+const movie = new of.VideoPlayer();
+movie.setLoopState(of.LOOP_PALINDROME).setVolume(0.5);
+movie.load("movies/fingers.mp4");
+movie.play();
+
+function draw() {
+    movie.update().draw(20, 20);
+    if (movie.isFrameNew()) console.log(movie.getPixels().getColor(10, 10));
+}
+```
+
+`getPixels()` copies the current frame, `getPixelColor(x, y)` reads one pixel without a copy
+and returns black outside the frame, and `getTexture()` returns a view, see Texture. The
+earlier names `pause()` and `setLoop()` still work. A video stops when its wrapper becomes
+unreachable, so keep players and grabbers in a variable.
+
+`videoAccess.h` works around native problems. Drawing or setting an anchor after `close()`
+reads an empty list, and some grabber functions crash before `setup()`. A failed `load()` can
+return true and keep the earlier video. Here it returns false and closes that video. Before
+the first frame, pixels are black instead of uninitialized, and the position is 0 instead of
+infinite. A video that starts paused always reports its first frame, and videos from
+`loadAsync()` have pixels. Volume, speed and loop state can be set before `load()` and are
+kept for later videos. By default, `load()` loops and `loadAsync()` does not, as in C++.
+`setup()` closes an earlier camera session, and `listDevices()` works after `close()`.
+
+On macOS, the grabber supports only `of.PIXELS_RGB`, because the native one swaps or drops
+channels of other formats. Seeking takes some frames, so `getPosition()` changes later.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/video.js` and look for `VIDEO PASS`. The test logs the
+errors of its failed loads. It lists cameras but does not open one, so test the grabber with
+`examples-js/video/grabber.js`.
 
 ## Object ownership
 

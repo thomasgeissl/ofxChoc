@@ -1,7 +1,6 @@
 #pragma once
 #include "ofMain.h"
 #include "registry.h"
-#include "video.h"
 #include "audio.h"
 #include "serial.h"
 #include "mathBindings.h"
@@ -21,6 +20,8 @@
 #include "generatedNode.h"
 #include "generatedCamera.h"
 #include "generatedEasyCam.h"
+#include "generatedVideoPlayer.h"
+#include "generatedVideoGrabber.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -34,8 +35,8 @@ struct Registry {
     ObjectStore<ofImage>            images;
     ofxChocShaders::Store           shaders;
     ObjectStore<ofMesh>             meshes;
-    ObjectStore<ofVideoPlayer>      videoPlayers;
-    ObjectStore<ofVideoGrabber>     videoGrabbers;
+    ObjectStore<ofxChocVideo::Player> videoPlayers;
+    ObjectStore<ofxChocVideo::Grabber> videoGrabbers;
     ObjectStore<ofSoundPlayer>      soundPlayers;
     ObjectStore<SoundStreamWrapper> soundStreams;
     ObjectStore<ofxChocFonts::Font> fonts;
@@ -66,6 +67,8 @@ struct Registry {
         else if (kind == "shader") shaders.remove(id);
         else if (kind == "font") fonts.remove(id);
         else if (kind == "node") nodes.remove(id);
+        else if (kind == "videoplayer") videoPlayers.remove(id);
+        else if (kind == "videograbber") videoGrabbers.remove(id);
         else if (kind == "texture") textures.remove(id);
     }
 
@@ -109,7 +112,6 @@ struct Registry {
 
 inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
 {
-    registerOfVideoBindings  (ctx, reg.videoPlayers, reg.videoGrabbers);
     registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
     registerOfSerialBindings (ctx, reg.serials);
     registerOfMathBindings   (ctx);
@@ -118,7 +120,6 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::mesh::bind(ctx, reg.meshes);
     ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
     ofxChocGenerated::pixels::bind(ctx, reg.pixels);
-    ofxChocPixels::bind(ctx, reg.pixels, reg.videoPlayers, reg.videoGrabbers);
     ofxChocGenerated::image::bind(ctx, reg.images, reg.pixels, reg.buffers);
     ofxChocGenerated::texture::bind(ctx, reg.textures, reg.pixels, reg.buffers, reg.meshes);
     ofxChocGenerated::fbo::bind(ctx, reg.fbos, reg.pixels);
@@ -128,6 +129,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::camera::bind(ctx, reg.nodes);
     ctx.run("of.Camera = Camera;"); // the base class of EasyCam
     ofxChocGenerated::easycam::bind(ctx, reg.nodes);
+    ofxChocGenerated::videoplayer::bind(ctx, reg.videoPlayers, reg.pixels);
+    ofxChocGenerated::videograbber::bind(ctx, reg.videoGrabbers, reg.pixels);
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);
