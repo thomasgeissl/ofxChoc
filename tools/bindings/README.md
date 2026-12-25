@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file`, `--module directory`, `--module parameter`, `--module parameterGroup`, `--module baseGui`, `--module guiGroup`, `--module panel`, `--module gui`, `--module xmlAttribute` or `--module xml`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect`, `--module events`, `--module lighting`, `--module light`, `--module shadow`, `--module material`, `--module cubeMap`, `--module files`, `--module filePath`, `--module file`, `--module directory`, `--module parameter`, `--module parameterGroup`, `--module baseGui`, `--module guiGroup`, `--module panel`, `--module gui`, `--module xmlAttribute`, `--module xml` or `--module urlLoader`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -1021,6 +1021,52 @@ the format of C++ and `ofxGui`. Unlike in C++, this includes rectangles.
 - Invalid XPath expressions returned nothing. They now throw an error, and so do paths that select attributes.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/xml.js` and look for `XML PASS`. The test logs expected errors.
+
+## HTTP requests
+
+The `urlLoader` module reads `ofURLFileLoader.h`. Its functions are written by hand in
+`url_loader.py` and `urlAccess.h`.
+
+```js
+of.loadURLAsync("https://example.com/data.json", response => {
+    if (response.ok) console.log(response.json());
+    else console.error(response.status, response.error);
+});
+of.saveURLAsync("https://example.com/image.jpg", "image.jpg", response => console.log(response.ok));
+of.loadURLAsync({
+    url: "https://example.com/api", method: "POST",
+    contentType: "application/json", body: JSON.stringify({ a: 1 }),
+    headers: { "X-Key": "value" }, timeoutSeconds: 5, progress: p => console.log(p),
+}, response => {});
+```
+
+A response has `ok`, `status`, `error`, `request`, `id`, `data` (bytes), `text()` and `json()`.
+`error` also contains HTTP errors such as `HTTP status 404`. Status -1 means that there was no
+response. Response headers are not available. `of.loadURL()` and `of.saveURLTo()` do the same,
+but stop the sketch until the response arrives.
+
+Callbacks run on the main thread before `update()`. As in C++, a function named `urlResponse()`
+gets every response in the background. There are no promises, because the runtime does not
+continue functions after `await`. Up to six requests run at the same time. A hot reload drops all
+requests. `of.removeURLRequest()` and `of.removeAllURLRequests()` ignore the responses, but
+cannot stop transfers that have started. Requests end after 30 seconds, and saving a file after
+600, unless `timeoutSeconds` says otherwise.
+
+Saving keeps the data in memory and replaces an existing file only after a successful response.
+It creates missing folders. Only `http` and `https` addresses are allowed. Scripts can send data
+to any server that the computer can reach.
+
+`urlAccess.h` calls `ofURLFileLoader::handleRequest()` on its own threads, because of native problems:
+
+- The background loader repeated failed requests forever, without a pause, and reported each attempt.
+- It ran one request at a time, without a time limit. One slow server stopped all others, and closing the application waited for it.
+- A blocking request in a callback stopped the application forever.
+- Error pages and incomplete transfers replaced files.
+- `ofStopURLLoader()` could not be undone, so it is not available.
+- The body of `PUT` requests, and of `POST` requests over 1 MB, was freed before it was sent, which crashed. This cannot be avoided here, so these requests throw an error.
+
+Run `python3 ofJsRuntime/tests/url_loader.py /path/to/ofJsRuntime` and look for `URL LOADER PASS`.
+It starts a local server and needs no internet connection.
 
 ## Object ownership
 

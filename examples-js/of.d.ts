@@ -2983,6 +2983,39 @@ interface OfxPanelConstructor {
 }
   // END generated ofPanel
 
+interface OfHttpRequest {
+  url: string;
+  /** Default: the URL */
+  name?: string;
+  method?: "GET" | "POST";
+  headers?: Record<string, string | number>;
+  /** Only for POST, up to 1 MB */
+  body?: string | Uint8Array | Uint8ClampedArray | ArrayBuffer;
+  contentType?: string;
+  /** Limit for the whole transfer, 0 for none. Default: 30, or 600 when saving to a file */
+  timeoutSeconds?: number;
+  /** Only ask for the status, not for the data */
+  headerOnly?: boolean;
+  /** Called with values from 0 to 1, if the server sends the size. Only for requests in the background. */
+  progress?: (progress: number) => void;
+}
+interface OfHttpResponse {
+  readonly request: OfHttpRequest;
+  readonly id: number;
+  /** HTTP status such as 200 or 404, or -1 without a response */
+  readonly status: number;
+  /** Empty after success */
+  readonly error: string;
+  /** Whether the request succeeded, including writing the file */
+  readonly ok: boolean;
+  /** A new copy of the received bytes, empty when saved to a file */
+  readonly data: Uint8Array;
+  /** The data as UTF-8 text */
+  text(): string;
+  /** The data as parsed JSON. Throws an error for invalid JSON. */
+  json(): any;
+}
+
 interface OfxNamespace {
   readonly BaseGui: OfxBaseGuiConstructor;
   readonly GuiGroup: OfxGuiGroupConstructor;
@@ -3534,6 +3567,21 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   sendMessage(messageString: string): boolean;
   // END generated ofEvents
 
+  // BEGIN generated ofURLLoader
+  /** Make an HTTP request and wait for the response. This stops the sketch meanwhile. */
+  loadURL(request: string | OfHttpRequest): OfHttpResponse;
+  /** Make an HTTP request in the background. Calls the callback and `urlResponse()` with the response. Returns the id of the request. */
+  loadURLAsync(request: string | OfHttpRequest, callback?: (response: OfHttpResponse) => void): number;
+  loadURLAsync(request: string | OfHttpRequest, name: string | undefined, callback?: (response: OfHttpResponse) => void): number;
+  /** Save a response to a file and wait for it. Only successful responses replace an existing file. */
+  saveURLTo(request: string | OfHttpRequest, path: string): OfHttpResponse;
+  /** Save a response to a file in the background. Returns the id of the request. */
+  saveURLAsync(request: string | OfHttpRequest, path: string, callback?: (response: OfHttpResponse) => void): number;
+  /** Ignore the response of a request and do not save it. */
+  removeURLRequest(id: number): void;
+  removeAllURLRequests(): void;
+  // END generated ofURLLoader
+
   // BEGIN generated ofLighting
   readonly LIGHT_POINT: 0;
   readonly LIGHT_DIRECTIONAL: 1;
@@ -4009,6 +4057,8 @@ declare function dragEvent(x: number, y: number, files: string[]): void;
 declare function mouseScrolled(x: number, y: number, scrollX: number, scrollY: number): void;
 /** Called synchronously by `of.sendMessage()`. */
 declare function gotMessage(message: string): void;
+/** Called with every response to `of.loadURLAsync()` and `of.saveURLAsync()`. */
+declare function urlResponse(response: OfHttpResponse): void;
 /** Called once when the application closes, but not before a hot reload. */
 declare function exit(): void;
 

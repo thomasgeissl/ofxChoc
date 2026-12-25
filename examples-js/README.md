@@ -63,6 +63,7 @@ Define any of these functions in your JS file and they will be called automatica
 | `windowResized(w, h)` | window resized |
 | `dragEvent(x, y, files)` | files dropped on the window, `files` holds their paths |
 | `gotMessage(message)` | `of.sendMessage(message)` was called |
+| `urlResponse(response)` | a request of `of.loadURLAsync()` or `of.saveURLAsync()` has ended |
 | `exit()` | the application closes (not on hot-reload) |
 
 Compare special keys with constants, and other keys with their character:
@@ -137,6 +138,14 @@ All bindings live on the global `of` object:
 - `of.toDataPath(path, absolute=false)`
 - `of.FilePath.join(a, b)`, `.getFileName(path)`, `.getBaseName(path)`, `.getFileExt(path)`, `.getAbsolutePath(path)`, ...
 - see [files.js](files.js)
+
+**HTTP requests**
+- `of.loadURLAsync(url, response => ...)`, `of.saveURLAsync(url, path, response => ...)` — in the background
+- `of.loadURL(url)`, `of.saveURLTo(url, path)` — stop the sketch until the response arrives
+- instead of the URL also `{ url, method: "POST", body, contentType, headers, timeoutSeconds, progress }`
+- `response.ok`, `.status`, `.error`, `.data` (bytes), `.text()`, `.json()`
+- `of.removeURLRequest(id)`, `of.removeAllURLRequests()`
+- see [url-loader.js](url-loader.js)
 
 **Pure JS math helpers**
 - `new of.Vec2(x,y)` / `new of.Vec3(x,y,z)` — `.add(v)`, `.sub(v)`, `.mul(s)`, `.div(s)`, `.dot(v)`, `.length()`, `.normalize()`, `.distance(v)`, `.lerp(v,t)`, `.getLimited(max)`, `.getScaled(length)`, `.getRotated(...)`, `.angle(v)`, `.set(x,y)`
