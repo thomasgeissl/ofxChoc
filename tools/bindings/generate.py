@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from parser import declarations, class_members
-from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect
+from modules import math, graphics, graphics3d, utils, app_runner, color, polyline, mesh, path, pixels, image, texture, texture_settings, fbo, shader, font, unicode, alphabet, node, camera, easy_cam, video_player, video_grabber, sound_player, sound_stream, serial, vec2, vec3, rect, events
 from emitters.cpp import render
 from emitters.typescript import replace_block
 
@@ -20,7 +20,8 @@ MODULES = {"math": math, "graphics": graphics, "graphics3d": graphics3d, "utils"
            "videoPlayer": video_player, "videoGrabber": video_grabber,
            "soundPlayer": sound_player, "soundStream": sound_stream,
            "serial": serial,
-           "vec2": vec2, "vec3": vec3, "rect": rect}
+           "vec2": vec2, "vec3": vec3, "rect": rect,
+           "events": events}
 
 
 def main():

@@ -47,7 +47,7 @@ def convert(t, index, offset, enums, module):
     if base == "uint64_t":
         return Argument("number", f"Number.isSafeInteger({var}) && {var} > 0",
                         [var], f"fromJS<uint64_t>({slot})")
-    if module in ("Utils", "AppRunner"):
+    if module in ("Utils", "AppRunner", "Events"):
         if base == "std::vector<std::string>":
             check = f'Array.isArray({var}) && Array.from({var}).every(s => typeof s === "string")'
             return Argument("readonly string[]", check, [var], "strings")

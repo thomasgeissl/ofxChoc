@@ -2689,14 +2689,69 @@ interface OfNamespace extends OfRectConstants {
   readonly GL_TEXTURE_RECTANGLE: 34037;
   // END generated ofTextureSettings
 
-  // --- Input ---
+  // BEGIN generated ofEvents
+  readonly KEY_RETURN: 13;
+  readonly KEY_ESC: 27;
+  readonly KEY_TAB: 9;
+  readonly KEY_BACKSPACE: 8;
+  readonly KEY_DEL: 127;
+  readonly KEY_SPACE: 32;
+  readonly KEY_SHIFT: 1;
+  readonly KEY_CONTROL: 2;
+  readonly KEY_ALT: 4;
+  readonly KEY_SUPER: 16;
+  readonly KEY_COMMAND: 16;
+  readonly KEY_LEFT_SHIFT: 3680;
+  readonly KEY_RIGHT_SHIFT: 3681;
+  readonly KEY_LEFT_CONTROL: 3682;
+  readonly KEY_RIGHT_CONTROL: 3683;
+  readonly KEY_LEFT_ALT: 3684;
+  readonly KEY_RIGHT_ALT: 3685;
+  readonly KEY_LEFT_SUPER: 3686;
+  readonly KEY_RIGHT_SUPER: 3687;
+  readonly KEY_LEFT_COMMAND: 3686;
+  readonly KEY_RIGHT_COMMAND: 3687;
+  readonly KEY_F1: 57344;
+  readonly KEY_F2: 57345;
+  readonly KEY_F3: 57346;
+  readonly KEY_F4: 57347;
+  readonly KEY_F5: 57348;
+  readonly KEY_F6: 57349;
+  readonly KEY_F7: 57350;
+  readonly KEY_F8: 57351;
+  readonly KEY_F9: 57352;
+  readonly KEY_F10: 57353;
+  readonly KEY_F11: 57354;
+  readonly KEY_F12: 57355;
+  readonly KEY_LEFT: 57356;
+  readonly KEY_UP: 57357;
+  readonly KEY_RIGHT: 57358;
+  readonly KEY_DOWN: 57359;
+  readonly KEY_PAGE_UP: 57360;
+  readonly KEY_PAGE_DOWN: 57361;
+  readonly KEY_HOME: 57362;
+  readonly KEY_END: 57363;
+  readonly KEY_INSERT: 57364;
+  readonly MOUSE_BUTTON_1: 0;
+  readonly MOUSE_BUTTON_2: 1;
+  readonly MOUSE_BUTTON_3: 2;
+  readonly MOUSE_BUTTON_4: 3;
+  readonly MOUSE_BUTTON_5: 4;
+  readonly MOUSE_BUTTON_6: 5;
+  readonly MOUSE_BUTTON_7: 6;
+  readonly MOUSE_BUTTON_8: 7;
+  readonly MOUSE_BUTTON_LAST: 7;
+  readonly MOUSE_BUTTON_LEFT: 0;
+  readonly MOUSE_BUTTON_MIDDLE: 1;
+  readonly MOUSE_BUTTON_RIGHT: 2;
+  getMousePressed(button?: number): boolean;
+  getKeyPressed(key?: number): boolean;
   getMouseX(): number;
   getMouseY(): number;
   getPreviousMouseX(): number;
   getPreviousMouseY(): number;
-  getKeyPressed(keyCode: number): boolean;
-  getMousePressed(button?: number): boolean;
-  sendMessage(msg: string): boolean;
+  sendMessage(messageString: string): boolean;
+  // END generated ofEvents
 
   // BEGIN generated ofAppRunner
   readonly WINDOW: 0;
@@ -3109,7 +3164,14 @@ declare function mouseExited(x: number, y: number): void;
 declare function keyPressed(key: number): void;
 declare function keyReleased(key: number): void;
 declare function windowResized(w: number, h: number): void;
-declare function dragEvent(x: number, y: number): void;
+/** Files were dropped on the window. The paths are absolute. */
+declare function dragEvent(x: number, y: number, files: string[]): void;
+/** `scrollX` and `scrollY` are the wheel or trackpad movement. */
+declare function mouseScrolled(x: number, y: number, scrollX: number, scrollY: number): void;
+/** Called synchronously by `of.sendMessage()`. */
+declare function gotMessage(message: string): void;
+/** Called once when the application closes, but not before a hot reload. */
+declare function exit(): void;
 
 /** JSON-compatible sketch data retained across saves in watch mode. */
 declare const hotState: Record<string, any>;

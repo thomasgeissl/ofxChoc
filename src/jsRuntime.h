@@ -333,6 +333,11 @@ namespace ofxChoc
             if(_gameLoopActive && exists("mouseReleased"))
                 invoke("mouseReleased("+ofToString(x)+","+ofToString(y)+","+ofToString(button)+")");
         }
+        void onMouseScrolled(int x, int y, float scrollX, float scrollY)
+        {
+            if(_gameLoopActive && exists("mouseScrolled"))
+                invoke("mouseScrolled("+ofToString(x)+","+ofToString(y)+","+ofToString(scrollX)+","+ofToString(scrollY)+")");
+        }
         void onMouseEntered(int x, int y)
         {
             if(_gameLoopActive && exists("mouseEntered"))
@@ -349,16 +354,22 @@ namespace ofxChoc
                 invoke("windowResized("+ofToString(w)+","+ofToString(h)+")");
         }
         void onDragEvent(ofDragInfo dragInfo){
-            if(_gameLoopActive && exists("dragEvent"))
-                invoke("dragEvent("+ofToString(dragInfo.position.x)+","+ofToString(dragInfo.position.y)+")");
+            if(_gameLoopActive && exists("dragEvent")){
+                ofJson files = ofJson::array();
+                for(const auto& file : dragInfo.files)
+                    files.push_back(ofPathToString(file));
+                invoke("dragEvent("+ofToString(dragInfo.position.x)+","+ofToString(dragInfo.position.y)+","+files.dump(-1, ' ', false, ofJson::error_handler_t::replace)+")");
+            }
         }
         void onMessage(ofMessage message){
-            if(_gameLoopActive){
-                if(exists("gotMessage")){
-                    // std::string expression = "gotMessage("+ofToString(message.message)+", "+ofToString(message.arg1)+", "+ofToString(message.arg2)+", "+ofToString(message.arg3)+")";
-                    // _context.run(expression);
-                }
-            }
+            // Escape the text, because it becomes part of an expression.
+            if(_gameLoopActive && exists("gotMessage"))
+                invoke("gotMessage("+ofJson(message.message).dump(-1, ' ', false, ofJson::error_handler_t::replace)+")");
+        }
+        void onExit()
+        {
+            if(_gameLoopActive && exists("exit"))
+                invoke("exit()");
         }
 
 

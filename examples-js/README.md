@@ -55,9 +55,15 @@ Define any of these functions in your JS file and they will be called automatica
 | `mouseReleased(x, y, button)` | mouse button released |
 | `mouseMoved(x, y)` | mouse moved |
 | `mouseDragged(x, y, button)` | mouse dragged |
-| `keyPressed(key)` | key pressed |
+| `mouseScrolled(x, y, scrollX, scrollY)` | mouse wheel or trackpad scrolled |
+| `mouseEntered(x, y)` | mouse entered the window |
+| `mouseExited(x, y)` | mouse left the window |
+| `keyPressed(key)` | key pressed, compare with `of.KEY_LEFT` and others |
 | `keyReleased(key)` | key released |
 | `windowResized(w, h)` | window resized |
+| `dragEvent(x, y, files)` | files dropped on the window, `files` holds their paths |
+| `gotMessage(message)` | `of.sendMessage(message)` was called |
+| `exit()` | the application closes (not on hot-reload) |
 
 ## Available bindings (`of.*`)
 
@@ -114,8 +120,9 @@ All bindings live on the global `of` object:
 **Input**
 - `of.getMouseX()`, `of.getMouseY()`
 - `of.getPreviousMouseX()`, `of.getPreviousMouseY()`
-- `of.getKeyPressed(keyCode)`
-- `of.getMousePressed(button)`
+- `of.getKeyPressed(key)`, or without a key for any key; `of.KEY_SHIFT`, `of.KEY_UP`, `of.KEY_F1`, ...
+- `of.getMousePressed(button)`, or without a button for any button; `of.MOUSE_BUTTON_LEFT`, ...
+- `of.sendMessage(text)`
 
 **Application**
 - `of.getWidth()`, `of.getHeight()`

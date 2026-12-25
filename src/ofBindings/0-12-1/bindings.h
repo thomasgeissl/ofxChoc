@@ -7,19 +7,12 @@
 #include "./generatedUtils.h"
 #include "./generatedTextureSettings.h"
 #include "./generated3dGraphics.h"
-#include "./events.h"
+#include "./generatedEvents.h"
 
 inline void registerOfBindings(choc::javascript::Context &context)
 {
-    registerOfEventsBindings(context);
-
-    context.run(R"(
-
-of = {
-    ...ofxChoc_events,
-};
-
-    )");
+    context.run("of = {};");
+    registerGeneratedEvents(context);
     registerGeneratedAppRunner(context);
     registerGeneratedUtils(context);
     registerGeneratedMath(context);

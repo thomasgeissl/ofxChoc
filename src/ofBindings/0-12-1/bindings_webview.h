@@ -2,7 +2,6 @@
 
 #include "../../../libs/choc/gui/choc_WebView.h"
 #include "./bindings.h"
-#include "./events.h"
 
 inline void registerOfEventsBindings(choc::ui::WebView *webview)
 {

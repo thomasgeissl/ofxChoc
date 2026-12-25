@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3` or `--module rect`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera`, `--module easyCam`, `--module videoPlayer`, `--module videoGrabber`, `--module soundPlayer`, `--module soundStream`, `--module serial`, `--module vec2`, `--module vec3`, `--module rect` or `--module events`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -701,6 +701,32 @@ Here the constants are strings, such as `of.ALIGN_HORZ_LEFT`, which is `"left"`.
 false for some parallel vectors.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/geometry.js` and look for `GEOMETRY PASS`.
+
+## Input events
+
+The `events` module generates the mouse and key queries, `of.sendMessage()` and
+the `of.KEY_*` and `of.MOUSE_BUTTON_*` constants from `ofEvents.h`.
+
+```js
+function keyPressed(key) {
+    if (key === of.KEY_LEFT && of.getKeyPressed(of.KEY_SHIFT)) previousPage();
+}
+```
+
+Without an argument, `of.getKeyPressed()` and `of.getMousePressed()` test for
+any key or button. Pressing a modifier calls `keyPressed` twice, first with the
+general key such as `of.KEY_SHIFT` and then with `of.KEY_LEFT_SHIFT` or
+`of.KEY_RIGHT_SHIFT`.
+
+The sketch callbacks are not generated. `jsRuntime.h` calls them, and an
+application forwards its own events as `ofJsRuntime/src/ofApp.cpp` does.
+`of.sendMessage(text)` calls `gotMessage(text)` before it returns. Messages sent
+while the script loads or during `setup()` are not delivered. Text with a NUL
+character is rejected. C++ code must send messages from the main thread.
+
+The generator excludes `ofEvents()` and the listener registration templates.
+Run `ofJsRuntime -f ofJsRuntime/tests/events.js` and look for `EVENTS PASS`.
+The test logs two expected errors, from a failing and an endless callback.
 
 ## Object ownership
 

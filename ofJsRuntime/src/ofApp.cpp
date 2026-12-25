@@ -38,6 +38,11 @@ void ofApp::draw()
   _jsRuntime.draw();
 }
 
+void ofApp::exit()
+{
+  _jsRuntime.onExit();
+}
+
 void ofApp::keyPressed(int key)
 {
   _jsRuntime.onKeyPressed(key);
@@ -66,6 +71,11 @@ void ofApp::mousePressed(int x, int y, int button)
 void ofApp::mouseReleased(int x, int y, int button)
 {
   _jsRuntime.onMouseReleased(x, y, button);
+}
+
+void ofApp::mouseScrolled(int x, int y, float scrollX, float scrollY)
+{
+  _jsRuntime.onMouseScrolled(x, y, scrollX, scrollY);
 }
 
 void ofApp::mouseEntered(int x, int y)
