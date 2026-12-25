@@ -6,7 +6,6 @@
 
 interface OfPixelColor { r: number; g: number; b: number; }
 interface OfPixelColorAlpha { r: number; g: number; b: number; a: number; }
-interface OfPosition3 { x: number; y: number; z: number; }
 interface OfVideoDevice { id: number; name: string; }
 interface OfSerialDevice { id: number; path: string; name: string; }
 
@@ -423,31 +422,300 @@ interface OfFontConstructor {
 }
   // END generated ofFont
 
-interface OfCameraBase {
-  begin(): this;
-  end(): this;
-  setPosition(x: number, y: number, z: number): this;
-  getPosition(): OfPosition3;
-  lookAt(x: number, y: number, z: number): this;
-  setFov(f: number): this;
-  getFov(): number;
-  setNearClip(n: number): this;
-  setFarClip(f: number): this;
-  tilt(deg: number): this;
-  pan(deg: number): this;
-  roll(deg: number): this;
-  reset(): this;
+  // BEGIN generated ofNode
+interface OfNode {
+  /** Remove parent node linking. */
+  clearParent(bMaintainGlobalTransform?: boolean): this;
+  /** Get node's local position as a 3D vector. */
+  getPosition(): OfVec3;
+  /** Get node's local x position. */
+  getX(): number;
+  /** Get node's local y position. */
+  getY(): number;
+  /** Get node's local z position. */
+  getZ(): number;
+  /** Get the node's local x axis as 3d vector. */
+  getXAxis(): OfVec3;
+  /** Get the node's local y axis as 3d vector. */
+  getYAxis(): OfVec3;
+  /** Get the node's local z axis as 3d vector. */
+  getZAxis(): OfVec3;
+  /** Get direction of node's side aka local x axis, as 3d vector. */
+  getSideDir(): OfVec3;
+  /** Get direction the node looks at aka local -z axis, as 3d vector. */
+  getLookAtDir(): OfVec3;
+  /** Get direction of node's top aka local y axis, as 3d vector. */
+  getUpDir(): OfVec3;
+  /** Get pitch of node, aka the rotation along local x axis. */
+  getPitchDeg(): number;
+  /** Get heading of node, aka the rotation along local y axis. */
+  getHeadingDeg(): number;
+  /** Get roll of node, aka the rotation along local z axis. */
+  getRollDeg(): number;
+  /** Get pitch of node, aka the rotation along local x axis. */
+  getPitchRad(): number;
+  /** Get heading of node, aka the rotation along local y axis. */
+  getHeadingRad(): number;
+  /** Get roll of node, aka the rotation along local z axis. */
+  getRollRad(): number;
+  /** Get the local orientation of the node as a quaternion. */
+  getOrientationQuat(): { x: number; y: number; z: number; w: number };
+  /** Get local orientation of node in degrees around x, y, and z axes. */
+  getOrientationEulerDeg(): OfVec3;
+  /** Get local orientation of node in degrees around x, y, and z axes. */
+  getOrientationEulerRad(): OfVec3;
+  /** Get local scale of node in xyz axes where 1 is default. */
+  getScale(): OfVec3;
+  /** Get node's local transformations (position, orientation, scale). */
+  getLocalTransformMatrix(): number[];
+  /** Get node's global transformations (position, orientation, scale). */
+  getGlobalTransformMatrix(): number[];
+  /** Get node's global position as a 3D vector. */
+  getGlobalPosition(): OfVec3;
+  /** Get the global orientation of the node as a quaternion. */
+  getGlobalOrientation(): { x: number; y: number; z: number; w: number };
+  /** Get global scale of node in xyz axes where 1 is default. */
+  getGlobalScale(): OfVec3;
+  /** Set the local position of the node using xyz coordinates. */
+  setPosition(px: number, py: number, pz: number): this;
+  /** Set the local position of the node using a 3D vector of coordinates. */
+  setPosition(p: { x: number; y: number; z?: number }): this;
+  /** Set the global position of the node using xyz coordinates. */
+  setGlobalPosition(px: number, py: number, pz: number): this;
+  /** Set the global position of the node using a 3D vector of coordinates. */
+  setGlobalPosition(p: { x: number; y: number; z?: number }): this;
+  /** Set local orientation with a quaternion. */
+  setOrientation(q: { x: number; y: number; z: number; w: number }): this;
+  /** Set local orientation with xyz euler angles. */
+  setOrientation(eulerAngles: { x: number; y: number; z?: number }): this;
+  /** Set global orientation with a quaternion. */
+  setGlobalOrientation(q: { x: number; y: number; z: number; w: number }): this;
+  /** Set local uniform scale (x, y, and z are equally scaled). */
+  setScale(s: number): this;
+  /** Set local scale for xyz axes individually. */
+  setScale(sx: number, sy: number, sz: number): this;
+  /** Set local scale for xyz axes individually with a 3D vector. */
+  setScale(s: { x: number; y: number; z?: number }): this;
+  /** Set the local position, rotation and scale of the node. */
+  setPositionOrientationScale(p: { x: number; y: number; z?: number }, q: { x: number; y: number; z: number; w: number }, s: { x: number; y: number; z?: number }): this;
+  /** Set the local position, rotation and scale of the node. */
+  setPositionOrientationScale(p: { x: number; y: number; z?: number }, q: { x: number; y: number; z: number; w: number }, s: number): this;
+  /** Set the local position, rotation and scale of the node. */
+  setPositionOrientationScale(p: { x: number; y: number; z?: number }, eulerAnglesDeg: { x: number; y: number; z?: number }, s: { x: number; y: number; z?: number }): this;
+  /** Set the local position, rotation and scale of the node. */
+  setPositionOrientationScale(p: { x: number; y: number; z?: number }, eulerAnglesDeg: { x: number; y: number; z?: number }, s: number): this;
+  /** Move node by relative amount with xyz coordinates. */
+  move(x: number, y: number, z: number): this;
+  /** Move node by relative amount with xyz as ref to 3D vector. */
+  move(offset: { x: number; y: number; z?: number }): this;
+  /** Move node left+right relative to current position (in local x axis). */
+  truck(amount: number): this;
+  /** Move node up+down relative to current position (in local y axis). */
+  boom(amount: number): this;
+  /** Move node backward+forward relative to current position (in local z axis). */
+  dolly(amount: number): this;
+  /** Tilt up+down relative to current orientation (around local x axis). */
+  tiltDeg(degrees: number): this;
+  /** Tilt up+down relative to current orientation (around local x axis). */
+  tiltRad(radians: number): this;
+  /** Rotate left+right relative to current orientation (around local y axis). */
+  panDeg(degrees: number): this;
+  /** Rotate left+right relative to current orientation (around local y axis). */
+  panRad(radians: number): this;
+  /** Roll left+right relative to current orientation (around local z axis). */
+  rollDeg(degrees: number): this;
+  /** Roll left+right relative to current orientation (around local z axis). */
+  rollRad(radians: number): this;
+  /** Rotate relative to current orientation by quaternion. */
+  rotate(q: { x: number; y: number; z: number; w: number }): this;
+  /** Rotate relative to current orientation around arbitrary axis. */
+  rotateDeg(degrees: number, v: { x: number; y: number; z?: number }): this;
+  /** Rotate relative to current orientation around arbitrary axis. */
+  rotateDeg(degrees: number, vx: number, vy: number, vz: number): this;
+  /** Rotate relative to current orientation around arbitrary axis. */
+  rotateRad(radians: number, v: { x: number; y: number; z?: number }): this;
+  /** Rotate relative to current orientation around arbitrary axis. */
+  rotateRad(radians: number, vx: number, vy: number, vz: number): this;
+  /** Rotate relative to current orientation by quaternion around point. */
+  rotateAround(q: { x: number; y: number; z: number; w: number }, point: { x: number; y: number; z?: number }): this;
+  /** Rotate relative to current orientation around arbitrary axis around point. */
+  rotateAroundDeg(degrees: number, axis: { x: number; y: number; z?: number }, point: { x: number; y: number; z?: number }): this;
+  /** Rotate relative to current orientation around arbitrary axis around point. */
+  rotateAroundRad(radians: number, axis: { x: number; y: number; z?: number }, point: { x: number; y: number; z?: number }): this;
+  /** Orient node to look at point (-z axis pointing to global position). */
+  lookAt(lookAtPosition: { x: number; y: number; z?: number }): this;
+  /** Orient node to look at point (-z axis pointing to global position). */
+  lookAt(lookAtPosition: { x: number; y: number; z?: number }, upVector: { x: number; y: number; z?: number }): this;
+  lookAt(lookAtNode: OfNode): this;
+  /** Orient node to look at another node (-z axis pointing at other node). */
+  lookAt(lookAtNode: OfNode, upVector: { x: number; y: number; z?: number }): this;
+  /** Orbit node around a global position at a specific radius. */
+  orbitDeg(longitude: number, latitude: number, radius: number, centerPoint?: { x: number; y: number; z?: number }): this;
+  /** Orbit node around another node at a specific radius. */
+  orbitDeg(longitude: number, latitude: number, radius: number, centerNode: OfNode): this;
+  /** Orbit node around a global position at a specific radius. */
+  orbitRad(longitude: number, latitude: number, radius: number, centerPoint?: { x: number; y: number; z?: number }): this;
+  /** Orbit node around another node at a specific radius. */
+  orbitRad(longitude: number, latitude: number, radius: number, centerNode: OfNode): this;
+  /** Set opengl renderer's modelview matrix to this nodes transform. */
+  transformGL(): this;
+  /** Restore opengl renderer's previous modelview transform matrix. */
+  restoreTransformGL(): this;
+  /** Reset this node's transformations, position, rotation and scale. */
+  resetTransform(): this;
+  /** Draw the node as a white cube with xyz axes. */
+  draw(): this;
+  /** Release the native object now instead of when it becomes unreachable. */
   destroy(): void;
+  /** A copy with the same transform and parent. */
+  clone(): OfNode;
+  /** Follow another node or camera. With true, the global position, orientation and scale stay the same. */
+  setParent(parent: OfNode, maintainGlobalTransform?: boolean): this;
+  getParent(): OfNode | null;
+  lookAt(x: number, y: number, z: number): this;
 }
+interface OfNodeConstructor {
+  new(): OfNode;
+}
+  // END generated ofNode
 
-interface OfCamera extends OfCameraBase {}
+  // BEGIN generated ofCamera
+interface OfCamera extends OfNode {
+  /** Set the field of view for a perspective camera. */
+  setFov(f: number): this;
+  setNearClip(f: number): this;
+  setFarClip(f: number): this;
+  /** Set the "lens offset" applied to this camera. */
+  setLensOffset(lensOffset: { x: number; y: number }): this;
+  /** Set the recommended aspect ratio for a perspective camera. */
+  setAspectRatio(aspectRatio: number): this;
+  /** Set whether or not the aspect ratio of this camera is forced to a non-default setting. */
+  setForceAspectRatio(forceAspectRatio: boolean): this;
+  /** Get the camera's field of view, in degrees. */
+  getFov(): number;
+  getNearClip(): number;
+  getFarClip(): number;
+  /** Get the "lens offset" applied to this camera, encoded as an glm::vec2. */
+  getLensOffset(): OfVec2;
+  /** Get the boolean state which indicates whether the aspect ratio of this camera is forced to a non-default setting. */
+  getForceAspectRatio(): boolean;
+  /** Get the aspect ratio of this camera's viewport. */
+  getAspectRatio(): number;
+  setupPerspective(vFlip?: boolean, fov?: number, nearDist?: number, farDist?: number, lensOffset?: { x: number; y: number }): this;
+  setupOffAxisViewPortal(topLeft: { x: number; y: number; z?: number }, bottomLeft: { x: number; y: number; z?: number }, bottomRight: { x: number; y: number; z?: number }): this;
+  setVFlip(vflip: boolean): this;
+  isVFlipped(): boolean;
+  enableOrtho(): this;
+  disableOrtho(): this;
+  getOrtho(): boolean;
+  getImagePlaneDistance(viewport?: { x: number; y: number; width: number; height: number }): number;
+  /** Begins rendering with the camera. */
+  begin(): this;
+  begin(viewport: { x: number; y: number; width: number; height: number }): this;
+  /** Ends rendering with the camera. */
+  end(): this;
+  /** Access the projection matrix. */
+  getProjectionMatrix(): number[];
+  getProjectionMatrix(viewport: { x: number; y: number; width: number; height: number }): number[];
+  /** Access the model view matrix. */
+  getModelViewMatrix(): number[];
+  getModelViewProjectionMatrix(viewport: { x: number; y: number; width: number; height: number }): number[];
+  getModelViewProjectionMatrix(): number[];
+  /** Obtain the screen coordinates of a point in the 3D world. */
+  worldToScreen(WorldXYZ: { x: number; y: number; z?: number }, viewport: { x: number; y: number; width: number; height: number }): OfVec3;
+  worldToScreen(WorldXYZ: { x: number; y: number; z?: number }): OfVec3;
+  /** Obtain the coordinates, in the 3D world, of a 2D point presumed to be on your screen. */
+  screenToWorld(ScreenXYZ: { x: number; y: number; z?: number }, viewport: { x: number; y: number; width: number; height: number }): OfVec3;
+  screenToWorld(ScreenXYZ: { x: number; y: number; z?: number }): OfVec3;
+  worldToCamera(WorldXYZ: { x: number; y: number; z?: number }, viewport: { x: number; y: number; width: number; height: number }): OfVec3;
+  worldToCamera(WorldXYZ: { x: number; y: number; z?: number }): OfVec3;
+  cameraToWorld(CameraXYZ: { x: number; y: number; z?: number }, viewport: { x: number; y: number; width: number; height: number }): OfVec3;
+  cameraToWorld(CameraXYZ: { x: number; y: number; z?: number }): OfVec3;
+  /** Draw a visual representation of the camera's frustum */
+  drawFrustum(viewport: { x: number; y: number; width: number; height: number }): this;
+  drawFrustum(): this;
+  /** A copy with the same view and parent. The copy of an EasyCam does not react to the mouse. */
+  clone(): OfCamera;
+  /** Same as tiltDeg(). */
+  tilt(degrees: number): this;
+  /** Same as panDeg(). */
+  pan(degrees: number): this;
+  /** Same as rollDeg(). */
+  roll(degrees: number): this;
+  /** Same as resetTransform(). For an EasyCam, this also resets the target. */
+  reset(): this;
+}
+interface OfCameraConstructor {
+  new(): OfCamera;
+}
+  // END generated ofCamera
 
-interface OfEasyCam extends OfCameraBase {
-  enableMouseInput(): this;
-  disableMouseInput(): this;
-  setDistance(d: number): this;
+  // BEGIN generated ofEasyCam
+interface OfEasyCam extends OfCamera {
+  /** Reset the camera position and orientation. */
+  reset(): this;
+  /** Set the camera's target. */
+  setTarget(target: { x: number; y: number; z?: number }): this;
+  /** Set the camera's target. */
+  setTarget(target: OfNode): this;
+  /** Get the camera's target node reference. */
+  getTarget(): OfNode;
+  /** Set the camera's distance to the target. */
+  setDistance(distance: number): this;
+  /** Get the distance to the target. */
   getDistance(): number;
+  /** Set the camera's drag coefficient. */
+  setDrag(drag: number): this;
+  /** Get the camera's drag coefficient. */
+  getDrag(): number;
+  /** Enable or disable camera autodistance. */
+  setAutoDistance(bAutoDistance: boolean): this;
+  /** Set the input sensitivity of the rotation. */
+  setRotationSensitivity(x: number, y: number, z: number): this;
+  setRotationSensitivity(sensitivity: { x: number; y: number; z?: number }): this;
+  /** Set the input sensitivity of the translation. */
+  setTranslationSensitivity(x: number, y: number, z: number): this;
+  setTranslationSensitivity(sensitivity: { x: number; y: number; z?: number }): this;
+  /** Set the key used to switch between camera rotation and translation. */
+  setTranslationKey(key: string): this;
+  /** Get the current translation key code. */
+  getTranslationKey(): string;
+  /** Enable mouse camera control. */
+  enableMouseInput(): this;
+  /** Disable mouse camera control. */
+  disableMouseInput(): this;
+  /** Determine if mouse camera control is enabled. */
+  getMouseInputEnabled(): boolean;
+  /** Enable the mouse's middle button for camera control. */
+  enableMouseMiddleButton(): this;
+  /** Disable the mouse's middle button for camera control. */
+  disableMouseMiddleButton(): this;
+  /** Determine if the middle mouse button is enabled. */
+  getMouseMiddleButtonEnabled(): boolean;
+  setRelativeYAxis(relative?: boolean): this;
+  getRelativeYAxis(): boolean;
+  setUpAxis(up: { x: number; y: number; z?: number }): this;
+  getUpAxis(): OfVec3;
+  enableInertia(): this;
+  disableInertia(): this;
+  getInertiaEnabled(): boolean;
+  setControlArea(controlArea: { x: number; y: number; width: number; height: number }): this;
+  clearControlArea(): this;
+  getControlArea(): OfRect;
+  addInteraction(type: 0 | 1 | 2 | 3 | 4, mouseButton: number, key?: number): this;
+  removeInteraction(type: 0 | 1 | 2 | 3 | 4, mouseButton: number, key?: number): this;
+  hasInteraction(type: 0 | 1 | 2 | 3 | 4, mouseButton: number, key?: number): boolean;
+  removeAllInteractions(): this;
 }
+interface OfEasyCamConstructor {
+  new(): OfEasyCam;
+  readonly TRANSFORM_NONE: 0;
+  readonly TRANSFORM_ROTATE: 1;
+  readonly TRANSFORM_TRANSLATE_XY: 2;
+  readonly TRANSFORM_TRANSLATE_Z: 3;
+  readonly TRANSFORM_SCALE: 4;
+}
+  // END generated ofEasyCam
 
 interface OfSerial {
   setup(portOrName: string | number, baud?: number): boolean;
@@ -2337,8 +2605,9 @@ interface OfNamespace {
   readonly TTF_MONO: "monospace";
   readonly TTF_LEFT_TO_RIGHT: 0;
   readonly TTF_RIGHT_TO_LEFT: 1;
-  Camera: new () => OfCamera;
-  EasyCam: new () => OfEasyCam;
+  Node: OfNodeConstructor;
+  Camera: OfCameraConstructor;
+  EasyCam: OfEasyCamConstructor;
   Serial: new () => OfSerial;
   Vec2: OfVec2Constructor;
   Vec3: OfVec3Constructor;

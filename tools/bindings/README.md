@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode` or `--module alphabet`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture`, `--module textureSettings`, `--module fbo`, `--module shader`, `--module font`, `--module unicode`, `--module alphabet`, `--module node`, `--module camera` or `--module easyCam`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -511,6 +511,52 @@ antialiasing. There is no `clone()`, because C++ copies share one texture.
 Run `ofJsRuntime -f ofJsRuntime/tests/font.js` and look for `FONT PASS`. The test logs the
 errors of its failed loads.
 
+## Node, camera and easy camera
+
+The `node`, `camera` and `easyCam` modules read `ofNode`, `ofCamera` and `ofEasyCam`, and
+generate `of.Node`, `of.Camera` and `of.EasyCam`. The JavaScript classes inherit from each
+other as in C++, so each module covers only the functions of its own class.
+
+```js
+const cam = new of.EasyCam(), arm = new of.Node(), hand = new of.Node();
+hand.setParent(arm).setPosition(100, 0, 0);
+cam.setDistance(500).enableInertia().addInteraction(of.EasyCam.TRANSFORM_ROTATE, 2);
+
+function draw() {
+    arm.rotateDeg(1, 0, 0, 1);
+    cam.begin();
+    hand.transformGL();
+    of.drawBox(40);
+    hand.restoreTransformGL();
+    cam.end();
+    const p = cam.worldToScreen(hand.getGlobalPosition());
+    of.drawBitmapString("hand", p.x, p.y);
+}
+```
+
+A child keeps its parent alive until `clearParent()` or until the parent is destroyed.
+Quaternions are objects with x, y, z and w, matrices arrays of 16 numbers. Mouse buttons are
+0 for left, 1 for middle and 2 for right. Views that a script leaves open, for example because
+of an exception, are closed when the call into JavaScript returns. The earlier names `tilt()`,
+`pan()`, `roll()` and `reset()` still work. `reset()` of an `of.EasyCam` now also resets its
+target, as in C++. In an FBO, viewports count from the bottom, as with `of.viewport()`.
+
+`nodeStore.h` works around native problems. Parents that would form a cycle are rejected
+instead of crashing. `setParent(parent, true)` keeps the global transform for rotated and
+scaled parents too. `lookAt()` accepts up vectors that point to the target, and `lookAt()`
+and `orbitDeg()` are right for nodes with a parent. Rotation axes and quaternions need no
+length of 1. `of.EasyCam` has its automatic distance in the first frame, and also without
+mouse input. `setTranslationKey()` and `disableMouseMiddleButton()` take effect.
+
+`setTarget(node)` uses the current global position of the node and does not follow it.
+`getTarget()` returns a copy. `clone()` of an `of.EasyCam` returns an `of.Camera` that does
+not react to the mouse. An `of.EasyCam` with a parent mixes local and global positions in
+C++, so put its content under a node instead. If it draws to an FBO, pass the area of the
+window where the FBO is shown to `setControlArea()`.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/camera.js` and look for `CAMERA PASS`. The test logs
+warnings for the views that it leaves open. It does not simulate mouse input.
+
 ## Object ownership
 
 `emitters/objects.py` emits classes whose native objects live in an
@@ -518,7 +564,8 @@ errors of its failed loads.
 `ownership.h`. When the wrapper becomes unreachable, the token's finalizer
 removes the native object. Temporaries are released at once, and `destroy()`
 releases an object early. To add a class, define its policy, add its store to
-`Registry` and handle its kind in `Registry::release()`.
+`Registry` and handle its kind in `Registry::release()`. A module with `BASE` emits a
+subclass and shares the store and token of its base class.
 
 For bulk data, `Registry::access()` exposes native memory by kind.
 `_ofxChoc_read()` and `_ofxChoc_write()` copy it to and from an `ArrayBuffer`.

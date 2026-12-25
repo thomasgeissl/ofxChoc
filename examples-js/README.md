@@ -101,7 +101,9 @@ All bindings live on the global `of` object:
 - `new of.SoundPlayer()` — `.load(path, stream=false)`, `.play()`, `.stop()`, `.setVolume(v)`, `.setPan(p)`, `.setSpeed(s)`, `.setLoop(bool)`, `.setMultiPlay(bool)`, `.isLoaded()`, `.isPlaying()`, `.getPosition()`, `.setPosition(pct)`
 - `new of.SoundStream()` — `.setupInput(sr, bufSize, numCh)`, `.setupOutput(sr, bufSize, numCh)`, `.start()`, `.stop()`, `.getInputSamples()`, `.getInputRMS()`, `.pushOutputSamples(arr)`, `.getLastOutputSamples()`, `.getLastOutputRMS()`, `.getBufferSize()`, `.getSampleRate()`, `.getNumInputChannels()`, `.getNumOutputChannels()`
 - `new of.Font()` — `.load(path,size)`, `.load({fontName,fontSize,ranges,contours,...})`, `.drawString(str,x,y)`, `.drawStringAsShapes(str,x,y)`, `.getStringBoundingBox(str,x,y)`, `.stringWidth(str)`, `.getStringAsPoints(str)`, `.getStringTexture(str)`
-- `new of.Camera()` / `new of.EasyCam()` — `.begin()`, `.end()`
+- `new of.Node()` — `.setPosition(x,y,z)`, `.rotateDeg(deg,x,y,z)`, `.setParent(node)`, `.lookAt(pointOrNode)`, `.getGlobalPosition()`, `.transformGL()`, `.restoreTransformGL()`, `.draw()`
+- `new of.Camera()` — everything from `of.Node`, plus `.begin()`, `.end()`, `.setFov(deg)`, `.enableOrtho()`, `.worldToScreen(point)`, `.screenToWorld(point)`, `.drawFrustum()`
+- `new of.EasyCam()` — everything from `of.Camera`, plus `.setDistance(d)`, `.setTarget(pointOrNode)`, `.enableInertia()`, `.setControlArea(rect)`, `.addInteraction(type,button,key)`, `.disableMouseInput()`
 - `new of.Serial()` — `.setup(device,baud)`, `.readLine()`
 
 **Pure JS math helpers**

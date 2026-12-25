@@ -3,7 +3,6 @@
 #include "registry.h"
 #include "video.h"
 #include "audio.h"
-#include "camera.h"
 #include "serial.h"
 #include "mathBindings.h"
 #include "generatedColor.h"
@@ -19,6 +18,9 @@
 #include "generatedFont.h"
 #include "generatedUnicode.h"
 #include "generatedAlphabet.h"
+#include "generatedNode.h"
+#include "generatedCamera.h"
+#include "generatedEasyCam.h"
 #include "textureAccess.h"
 #include "ownership.h"
 
@@ -37,8 +39,7 @@ struct Registry {
     ObjectStore<ofSoundPlayer>      soundPlayers;
     ObjectStore<SoundStreamWrapper> soundStreams;
     ObjectStore<ofxChocFonts::Font> fonts;
-    ObjectStore<ofCamera>           cameras;
-    ObjectStore<ofEasyCam>          easyCams;
+    ofxChocNodes::Store             nodes;
     ObjectStore<ofSerial>           serials;
     ObjectStore<ofPolyline>         polylines;
     ObjectStore<ofPath>             paths;
@@ -46,11 +47,12 @@ struct Registry {
     ObjectStore<ofBuffer>           buffers;
     ofxChocTextures::Store          textures;
 
-    // Closes the shaders and FBOs that a call into JavaScript leaves open.
+    // Closes the shaders, cameras and FBOs that a call into JavaScript leaves open.
     struct Scope {
         ofxChocFbos::Scope fbos;
+        ofxChocNodes::Scope nodes;
         ofxChocShaders::Scope shaders; // destroyed first
-        explicit Scope(Registry& r) : fbos(r.fbos), shaders(r.shaders) {}
+        explicit Scope(Registry& r) : fbos(r.fbos), nodes(r.nodes), shaders(r.shaders) {}
     };
 
     // Objects whose wrappers hold an ownership token, see ownership.h.
@@ -63,6 +65,7 @@ struct Registry {
         else if (kind == "fbo") fbos.remove(id);
         else if (kind == "shader") shaders.remove(id);
         else if (kind == "font") fonts.remove(id);
+        else if (kind == "node") nodes.remove(id);
         else if (kind == "texture") textures.remove(id);
     }
 
@@ -81,6 +84,7 @@ struct Registry {
 
     void clear() {
         shaders.clear();
+        nodes.clear();
         textures.clear();
         fbos.clear();
         images.clear();
@@ -90,8 +94,6 @@ struct Registry {
         soundPlayers.clear();
         soundStreams.clear();
         fonts.clear();
-        cameras.clear();
-        easyCams.clear();
         serials.clear();
         polylines.clear();
         paths.clear();
@@ -109,7 +111,6 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
 {
     registerOfVideoBindings  (ctx, reg.videoPlayers, reg.videoGrabbers);
     registerOfAudioBindings  (ctx, reg.soundPlayers, reg.soundStreams);
-    registerOfCameraBindings (ctx, reg.cameras, reg.easyCams);
     registerOfSerialBindings (ctx, reg.serials);
     registerOfMathBindings   (ctx);
     ofxChocGenerated::registerColor(ctx);
@@ -123,6 +124,10 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::fbo::bind(ctx, reg.fbos, reg.pixels);
     ofxChocGenerated::shader::bind(ctx, reg.shaders);
     ofxChocGenerated::font::bind(ctx, reg.fonts, reg.paths, reg.meshes, reg.pixels, reg.textures);
+    ofxChocGenerated::node::bind(ctx, reg.nodes);
+    ofxChocGenerated::camera::bind(ctx, reg.nodes);
+    ctx.run("of.Camera = Camera;"); // the base class of EasyCam
+    ofxChocGenerated::easycam::bind(ctx, reg.nodes);
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);
@@ -139,7 +144,6 @@ of.VideoGrabber = VideoGrabber;
 of.SoundPlayer  = SoundPlayer;
 of.SoundStream  = SoundStream;
 of.Font         = Font;
-of.Camera       = Camera;
 of.EasyCam      = EasyCam;
 of.Serial       = Serial;
 of.Vec2         = Vec2;
