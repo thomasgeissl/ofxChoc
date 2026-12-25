@@ -16,6 +16,8 @@
 #include "generatedPixels.h"
 #include "pixelAccess.h"
 #include "generatedImage.h"
+#include "generatedTexture.h"
+#include "textureAccess.h"
 #include "ownership.h"
 
 // ── Registry ─────────────────────────────────────────────────────────────────
@@ -40,6 +42,7 @@ struct Registry {
     ObjectStore<ofPath>             paths;
     ObjectStore<ofPixels>           pixels;
     ObjectStore<ofBuffer>           buffers;
+    ofxChocTextures::Store          textures;
 
     // Objects whose wrappers hold an ownership token, see ownership.h.
     void release(const std::string& kind, int id) {
@@ -48,6 +51,7 @@ struct Registry {
         else if (kind == "mesh") meshes.remove(id);
         else if (kind == "pixels") pixels.remove(id);
         else if (kind == "image") images.remove(id);
+        else if (kind == "texture") textures.remove(id);
     }
 
     // Memory that scripts may copy through typed arrays, see ownership.h.
@@ -64,6 +68,7 @@ struct Registry {
     }
 
     void clear() {
+        textures.clear();
         fbos.clear();
         images.clear();
         shaders.clear();
@@ -105,6 +110,8 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& r
     ofxChocGenerated::pixels::bind(ctx, reg.pixels);
     ofxChocPixels::bind(ctx, reg.pixels, reg.fbos, reg.videoPlayers, reg.videoGrabbers);
     ofxChocGenerated::image::bind(ctx, reg.images, reg.pixels, reg.buffers);
+    ofxChocGenerated::texture::bind(ctx, reg.textures, reg.pixels, reg.buffers, reg.meshes);
+    ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders);
 
     // Attach to the global `of` namespace so users write e.g. new of.Fbo()
     try {
@@ -128,6 +135,7 @@ of.Rect         = Rect;
 of.Polyline     = Polyline;
 of.Path         = Path;
 of.Pixels       = Pixels;
+of.Texture      = Texture;
 of.insidePoly   = (...a) => new Polyline(a.pop()).inside(...a);
 )");
     } catch (choc::javascript::Error& e) {

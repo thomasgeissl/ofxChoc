@@ -32,7 +32,7 @@ Look for `MATH PASS` in the console, then close the window. Repeat with
 
 ## Selecting a module
 
-By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels` or `--module image`
+By default all modules are generated. Pass `--module math`, `--module graphics`, `--module graphics3d`, `--module utils`, `--module appRunner`, `--module color`, `--module polyline`, `--module mesh`, `--module path`, `--module pixels`, `--module image`, `--module texture` or `--module textureSettings`
 to select one. Use `--coverage` for a read-only list of signatures and exclusion
 reasons, `--json PATH` to export the parsed model, and `--check` to detect stale
 generated files without rewriting them.
@@ -71,7 +71,7 @@ one dimension. `of.clear(r, g, b)` retains the runtime's zero alpha default.
 The generator skips deprecated APIs, redundant overloads, raw pointers,
 the native style object, window orientation conversion and color formats
 that would be ambiguous in JavaScript. Use pushStyle/popStyle for scoped
-changes. ARB texture bindings are still handwritten.
+changes.
 
 ## 3D graphics
 
@@ -328,11 +328,54 @@ outside the image throw.
 The module works around native problems. New memory is set to zero. Grayscale
 conversion uses the correct red and blue weights, and rotating a screen capture
 keeps its colors. `grabScreen()` with an odd width no longer comes back empty
-after reading a texture or FBO. Textures, float and 16-bit images are not
+after reading a texture or FBO. Float and 16-bit images are not
 exposed. `setCompression()` is omitted because openFrameworks never applies it.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/image.js` and look for `IMAGE PASS`. The
 test logs the errors of its failed loads.
+
+## Texture
+
+The `texture` module reads the `ofTexture` class and generates `of.Texture`. The
+`textureSettings` module generates the free functions of the same header, such as
+`of.disableArbTex()`, and constants such as `of.GL_RGBA32F`.
+
+```js
+const values = new of.Texture().loadData(new Float32Array(256 * 4), 256, 1);
+
+function draw() {
+    shader.begin();
+    shader.setUniformTexture("values", values, 1);
+    shader.setUniformTexture("photo", image, 2);
+    of.drawRectangle(0, 0, 400, 400);
+    shader.end();
+    fbo.getTexture().drawSubsection(420, 20, 100, 100, 50, 50);
+}
+```
+
+`getTexture()` of `Image`, `Fbo`, `VideoPlayer` and `VideoGrabber` returns a view
+that looks up the texture on every call, so it follows later allocations and
+frames. An image lives as long as its view. A view of another object throws after
+`destroy()`. Only owners can allocate or clear their textures, and `loadData()` on
+a view needs data of the same size. These views and `setUniformTexture()` are
+written by hand in `textureStore.h` and `textureAccess.h`.
+
+`loadData()` takes `of.Pixels` or a `Uint8Array`, `Uint16Array` or `Float32Array`
+with a size. Unlike C++, it allocates the texture again if the size differs, keeping
+its format. `readToPixels()` and `readToFloats()` copy the texture back. They are
+slow and need desktop OpenGL. After `loadScreenData()` the rows are upside down, as
+in C++.
+
+As in openFrameworks, textures use `GL_TEXTURE_RECTANGLE` with pixel coordinates by
+default. Repetition and mipmaps need `GL_TEXTURE_2D`, so call `of.disableArbTex()`
+before allocating. The module throws where C++ fails silently or only warns once.
+New memory is set to zero. To use a video as an alpha mask, draw it to an `of.Fbo`
+first. There is no `clone()`, because C++ copies share one OpenGL texture. Swizzles
+had no effect with OpenGL 2.1 on macOS. Raw OpenGL names, buffer objects and image
+units are not exposed.
+
+Run `ofJsRuntime -f ofJsRuntime/tests/texture.js` and look for `TEXTURE PASS`. The
+test logs warnings about its empty textures.
 
 ## Object ownership
 

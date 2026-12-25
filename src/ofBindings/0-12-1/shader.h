@@ -78,10 +78,6 @@ inline void registerOfShaderBindings(choc::javascript::Context& ctx, ObjectStore
         }
         return {};
     });
-    ctx.registerFunction("_ofxChoc_shader_setUniformTexture", [](choc::javascript::ArgumentList) -> choc::value::Value {
-        // stub — texture binding requires a texture registry; bind via fbo.getTexture() in a future update
-        return {};
-    });
     ctx.registerFunction("_ofxChoc_shader_destroy", [&store](choc::javascript::ArgumentList args) -> choc::value::Value {
         if (args[0]) store.remove((int)numVal(args[0]));
         return {};

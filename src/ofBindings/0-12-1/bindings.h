@@ -5,19 +5,17 @@
 #include "./generatedGraphics.h"
 #include "./generatedAppRunner.h"
 #include "./generatedUtils.h"
-#include "./gl.h"
+#include "./generatedTextureSettings.h"
 #include "./generated3dGraphics.h"
 #include "./events.h"
 
 inline void registerOfBindings(choc::javascript::Context &context)
 {
-    registerOfGlBindings(context);
     registerOfEventsBindings(context);
 
     context.run(R"(
 
 of = {
-    ...ofxChoc_gl,
     ...ofxChoc_events,
 };
 
@@ -27,4 +25,5 @@ of = {
     registerGeneratedMath(context);
     registerGeneratedGraphics(context);
     registerGenerated3dGraphics(context);
+    registerGeneratedTextureSettings(context);
 }

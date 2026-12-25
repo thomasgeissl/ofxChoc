@@ -24,6 +24,8 @@ interface OfFbo {
   isAllocated(): boolean;
   /** Copy the content to the given or new pixels, which are returned. */
   readToPixels(pixels?: OfPixels): OfPixels;
+  /** The texture of an attachment. It follows later allocations. */
+  getTexture(attachment?: number): OfTexture;
   destroy(): void;
 }
 
@@ -38,6 +40,8 @@ interface OfShader {
   setUniform2f(name: string, x: number, y: number): this;
   setUniform3f(name: string, x: number, y: number, z: number): this;
   setUniform4f(name: string, x: number, y: number, z: number, w: number): this;
+  /** Pass a texture, or an object that has one, to a sampler. Location 0 is the texture being drawn. */
+  setUniformTexture(name: string, source: OfTexture | OfImage | OfFbo | OfVideoPlayer | OfVideoGrabber, location: number): this;
   destroy(): void;
 }
 
@@ -75,6 +79,8 @@ interface OfVideoPlayer {
   /** Get a copy of the current frame. */
   getPixels(): OfPixels;
   close(): this;
+  /** The texture of the current frame. It follows later frames. */
+  getTexture(): OfTexture;
   destroy(): void;
 }
 
@@ -94,6 +100,8 @@ interface OfVideoGrabber {
   getPixels(): OfPixels;
   listDevices(): OfVideoDevice[];
   close(): this;
+  /** The texture of the current frame. It follows later frames. */
+  getTexture(): OfTexture;
   destroy(): void;
 }
 
@@ -845,6 +853,133 @@ interface OfImageLoadSettings {
   grayscale?: boolean;
 }
 
+  // BEGIN generated ofTexture
+interface OfTexture {
+  /** Allocate texture of a given size and format. */
+  allocate(w: number, h: number, glInternalFormat: number): this;
+  /** Allocate texture of a given size and format. Specify texture type. */
+  allocate(w: number, h: number, glInternalFormat: number, bUseARBExtension: boolean): this;
+  /** Allocate texture using an ofPixels instance. */
+  allocate(pix: OfPixels): this;
+  /** Allocate texture using an ofPixels instance and type. */
+  allocate(pix: OfPixels, bUseARBExtension: boolean): this;
+  /** Clears the texture. */
+  clear(): this;
+  /** Copy an area of the screen into this texture. */
+  loadScreenData(x: number, y: number, w: number, h: number): this;
+  draw(x: number, y: number): this;
+  draw(x: number, y: number, z: number): this;
+  draw(pos: { x: number; y: number; z?: number }): this;
+  draw(x: number, y: number, w: number, h: number): this;
+  /** Draw the texture at a given size witdh and depth. */
+  draw(x: number, y: number, z: number, w: number, h: number): this;
+  draw(pos: { x: number; y: number; z?: number }, w: number, h: number): this;
+  /** Draws the texture at 4 points passed in as if you created 4 glVertices. */
+  draw(p1: { x: number; y: number; z?: number }, p2: { x: number; y: number; z?: number }, p3: { x: number; y: number; z?: number }, p4: { x: number; y: number; z?: number }): this;
+  /** Draw a subsection of the texture. */
+  drawSubsection(x: number, y: number, w: number, h: number, sx: number, sy: number): this;
+  /** Draw a subsection of the texture with depth. */
+  drawSubsection(x: number, y: number, z: number, w: number, h: number, sx: number, sy: number): this;
+  /** Draw a subsection of the texture with an offset. */
+  drawSubsection(x: number, y: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number): this;
+  /** Draw a subsection of the texture with an offset. */
+  drawSubsection(drawBounds: { x: number; y: number; width: number; height: number }, subsectionBounds: { x: number; y: number; width: number; height: number }): this;
+  /** Draw a subsection of the texture with an offset and depth. */
+  drawSubsection(x: number, y: number, z: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number): this;
+  getQuad(p1: { x: number; y: number; z?: number }, p2: { x: number; y: number; z?: number }, p3: { x: number; y: number; z?: number }, p4: { x: number; y: number; z?: number }): OfMesh;
+  /** Get a mesh that has the texture coordinates set. */
+  getMeshForSubsection(x: number, y: number, z: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number, vflipped: boolean, rectMode: 0 | 1): OfMesh;
+  /** Bind the texture. */
+  bind(textureLocation?: number): this;
+  /** Unbind the texture. */
+  unbind(textureLocation?: number): this;
+  /** Display height of texture. */
+  getHeight(): number;
+  /** Display width of texture. */
+  getWidth(): number;
+  /** Set the anchor point the texture is drawn around as a percentage. */
+  setAnchorPercent(xPct: number, yPct: number): this;
+  /** Set the anchor point the texture is drawn around in pixels. */
+  setAnchorPoint(x: number, y: number): this;
+  /** Reset the anchor point to (0, 0). */
+  resetAnchor(): this;
+  /** Helper to convert display coordinate to texture coordinate. */
+  getCoordFromPoint(xPos: number, yPos: number): OfVec2;
+  /** Helper to convert display coordinate to texture coordinate. */
+  getCoordFromPercent(xPts: number, yPts: number): OfVec2;
+  /** Set another ofTexture to use as an alpha mask. */
+  setAlphaMask(mask: OfTexture): this;
+  /** Disable the alpha mask. */
+  disableAlphaMask(): this;
+  /** Set texture wrapping. */
+  setTextureWrap(wrapModeHorizontal: number, wrapModeVertical: number): this;
+  /** Set texture minification/magnification scaling filters. */
+  setTextureMinMagFilter(minFilter: number, magFilter: number): this;
+  /** Sets a texture matrix to be uploaded whenever the texture is bound. */
+  setTextureMatrix(m: readonly number[] | Float32Array): this;
+  getTextureMatrix(): number[];
+  isUsingTextureMatrix(): boolean;
+  /** Disable the texture matrix. */
+  disableTextureMatrix(): this;
+  /** Swizzle RGBA to grayscale with alpha in the red channel. */
+  setRGToRGBASwizzles(rToRGBSwizzles: boolean): this;
+  /** Swizzle a channel to another */
+  setSwizzle(srcSwizzle: number, dstChannel: number): this;
+  /** Const version of getTextureData(). */
+  getTextureData(): OfTextureData;
+  /** Sets flag allowing texture to auto-generate a mipmap. */
+  enableMipmap(): this;
+  /** Sets flag disallowing texture to auto-generate mipmap. */
+  disableMipmap(): this;
+  /** Generate mipmap for the current texture. */
+  generateMipmap(): this;
+  /** Find out if a mipmap has been generated for the current texture. */
+  hasMipmap(): boolean;
+  /** Release the native object now instead of when it becomes unreachable. */
+  destroy(): void;
+  /** False as long as the image, FBO or video that owns the texture has none. */
+  isAllocated(): boolean;
+  /** Load pixels. Allocates the texture if it has another size. */
+  loadData(pixels: OfPixels): this;
+  /**
+   * Load raw values, for example floats for a shader. The number of channels is
+   * data.length / (w * h). Pass a format such as of.GL_BGRA for another order.
+   */
+  loadData(data: Uint8Array | Uint8ClampedArray | Uint16Array | Float32Array, w: number, h: number, format?: number): this;
+  /** Copy the texture to the given or new pixels, which are returned. */
+  readToPixels(pixels?: OfPixels): OfPixels;
+  /** Copy the texture to floats, width * height * channels values. */
+  readToFloats(): Float32Array;
+  /** Allocate a GL_RGBA8 texture. */
+  allocate(w: number, h: number): this;
+  draw(rect: { x: number; y: number; width: number; height: number }): this;
+}
+interface OfTextureConstructor {
+  new(): OfTexture;
+}
+  // END generated ofTexture
+
+/** A copy of the native texture settings. */
+interface OfTextureData {
+  textureID: number;
+  /** of.GL_TEXTURE_RECTANGLE or of.GL_TEXTURE_2D */
+  textureTarget: number;
+  glInternalFormat: number;
+  width: number;
+  height: number;
+  /** Allocated size in pixels. */
+  tex_w: number;
+  tex_h: number;
+  /** Texture coordinates of the right and bottom edge. */
+  tex_t: number;
+  tex_u: number;
+  bFlipTexture: boolean;
+  minFilter: number;
+  magFilter: number;
+  wrapModeHorizontal: number;
+  wrapModeVertical: number;
+}
+
   // BEGIN generated ofImage
 interface OfImage {
   allocate(w: number, h: number, type: 0 | 1 | 2): this;
@@ -925,6 +1060,8 @@ interface OfImage {
   clone(): OfImage;
   /** Release the native object now instead of when it becomes unreachable. */
   destroy(): void;
+  /** The texture of this image. It follows later changes. */
+  getTexture(): OfTexture;
   /** Load an encoded image, such as the bytes of a PNG file. */
   load(data: Uint8Array | Uint8ClampedArray | ArrayBuffer, settings?: OfImageLoadSettings): boolean;
   /** Load image bytes from a base64-encoded string (e.g. OSC blob payloads). */
@@ -1491,9 +1628,71 @@ interface OfNamespace {
   drawRotationAxes(radius: number, stripWidth?: number, circleRes?: number): void;
   // END generated of3dGraphics
 
-  // --- GL ---
+  // BEGIN generated ofTextureSettings
+  /** Check whether OF is using GL_TEXTURE_RECTANGLE rectangular or GL_TEXTURE_2D textures. */
+  getUsingArbTex(): boolean;
+  /** Use GL_TEXTURE_RECTANGLE textures. */
   enableArbTex(): void;
+  /** Use GL_TEXTURE_2D textures. */
   disableArbTex(): void;
+  /** Check whether OF is using normalized or pixel texture coordinates. */
+  getUsingNormalizedTexCoords(): boolean;
+  /** Use normalized (0 - 1) texture coordinates. */
+  enableNormalizedTexCoords(): void;
+  /** Use pixel-based texture coordinates. */
+  disableNormalizedTexCoords(): void;
+  /** Get the maximum size texture for the current renderer. */
+  getMaxTextureSize(): number;
+  /** Enable the global texture "edge hack" to compensate for edge artifacts. */
+  enableTextureEdgeHack(): void;
+  /** Disable global texture "edge hack". */
+  disableTextureEdgeHack(): void;
+  /** Check whether OF is using the texture "edge hack". */
+  isTextureEdgeHackEnabled(): boolean;
+  readonly GL_R8: 33321;
+  readonly GL_R16: 33322;
+  readonly GL_R16F: 33325;
+  readonly GL_R32F: 33326;
+  readonly GL_RG8: 33323;
+  readonly GL_RG16: 33324;
+  readonly GL_RG16F: 33327;
+  readonly GL_RG32F: 33328;
+  readonly GL_RGB8: 32849;
+  readonly GL_RGB16: 32852;
+  readonly GL_RGB16F: 34843;
+  readonly GL_RGB32F: 34837;
+  readonly GL_RGBA8: 32856;
+  readonly GL_RGBA16: 32859;
+  readonly GL_RGBA16F: 34842;
+  readonly GL_RGBA32F: 34836;
+  readonly GL_RED: 6403;
+  readonly GL_RG: 33319;
+  readonly GL_RGB: 6407;
+  readonly GL_RGBA: 6408;
+  readonly GL_BGR: 32992;
+  readonly GL_BGRA: 32993;
+  readonly GL_NEAREST: 9728;
+  readonly GL_LINEAR: 9729;
+  readonly GL_NEAREST_MIPMAP_NEAREST: 9984;
+  readonly GL_LINEAR_MIPMAP_NEAREST: 9985;
+  readonly GL_NEAREST_MIPMAP_LINEAR: 9986;
+  readonly GL_LINEAR_MIPMAP_LINEAR: 9987;
+  readonly GL_REPEAT: 10497;
+  readonly GL_MIRRORED_REPEAT: 33648;
+  readonly GL_CLAMP_TO_EDGE: 33071;
+  readonly GL_CLAMP_TO_BORDER: 33069;
+  readonly GL_TEXTURE_SWIZZLE_R: 36418;
+  readonly GL_TEXTURE_SWIZZLE_G: 36419;
+  readonly GL_TEXTURE_SWIZZLE_B: 36420;
+  readonly GL_TEXTURE_SWIZZLE_A: 36421;
+  readonly GL_GREEN: 6404;
+  readonly GL_BLUE: 6405;
+  readonly GL_ALPHA: 6406;
+  readonly GL_ZERO: 0;
+  readonly GL_ONE: 1;
+  readonly GL_TEXTURE_2D: 3553;
+  readonly GL_TEXTURE_RECTANGLE: 34037;
+  // END generated ofTextureSettings
 
   // --- Input ---
   getMouseX(): number;
@@ -1842,6 +2041,7 @@ interface OfNamespace {
   loadImage(pixels: OfPixels, path: string, settings?: OfImageLoadSettings): boolean;
   /** Save pixels to an image file. The extension selects the format. */
   saveImage(pixels: OfPixels, path: string, quality?: 0 | 1 | 2 | 3 | 4): boolean;
+  Texture: OfTextureConstructor;
   Shader: new () => OfShader;
   Mesh: OfMeshConstructor;
   VideoPlayer: new () => OfVideoPlayer;

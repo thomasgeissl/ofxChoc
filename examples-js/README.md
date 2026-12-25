@@ -92,9 +92,10 @@ All bindings live on the global `of` object:
 **Objects (classes)**
 - `new of.Fbo()` — `.allocate(w,h,fmt)`, `.begin()`, `.end()`, `.draw(x,y)`
 - `new of.Image()` or `new of.Image(path)` — `.load(path)`, `.load(bytes)`, `.loadFromBase64(base64)`, `.save(path)`, `.saveToBytes()`, `.draw(x,y,w,h)`, `.resize(w,h)`, `.crop(x,y,w,h)`, `.getColor(x,y)`, `.isAllocated()`
-- `new of.Shader()` — `.load(vert,frag)`, `.begin()`, `.end()`, `.setUniform1f(name,v)`, etc.
+- `new of.Shader()` — `.load(vert,frag)`, `.begin()`, `.end()`, `.setUniform1f(name,v)`, `.setUniformTexture(name,textureOrImage,location)`, etc.
 - `new of.Mesh(mode, vertices)` — `.addVertex(x,y,z)`, `.addTexCoord(u,v)`, `.addIndices([...])`, `.draw()`, `.load(path)`; primitives such as `of.Mesh.sphere(radius)`
 - `new of.Pixels()` — `.allocate(w,h,channels)`, `.getData()`, `.setData(data)`, `.getColor(x,y)`, `.resize(w,h)`; see also `image.getPixels()`, `image.setFromPixels(pixels)`, `fbo.readToPixels()`
+- `new of.Texture()` — `.loadData(pixels)`, `.loadData(typedArray,w,h)`, `.allocate(w,h,format)`, `.draw(x,y,w,h)`, `.readToPixels()`, `.setTextureWrap(h,v)`, `.setAlphaMask(texture)`; see also `getTexture()` of images, FBOs and videos
 - `new of.VideoPlayer()` — `.load(path)`, `.play()`, `.update()`, `.draw(x,y,w,h)`, `.setSpeed(s)`, `.getSpeed()`, `.getCurrentFrame()`, `.getTotalNumFrames()`, `.getIsMovieDone()`, `.previousFrame()`, `.nextFrame()`, `.firstFrame()`, `.setFrame(n)`, `.getPixelColor(x,y)`
 - `new of.VideoGrabber()` — `.setup(w,h)`, `.setDeviceID(id)`, `.setDesiredFrameRate(fps)`, `.update()`, `.draw(x,y,w,h)`, `.getPixelColor(x,y)`, `.listDevices()`
 - `new of.SoundPlayer()` — `.load(path, stream=false)`, `.play()`, `.stop()`, `.setVolume(v)`, `.setPan(p)`, `.setSpeed(s)`, `.setLoop(bool)`, `.setMultiPlay(bool)`, `.isLoaded()`, `.isPlaying()`, `.getPosition()`, `.setPosition(pct)`

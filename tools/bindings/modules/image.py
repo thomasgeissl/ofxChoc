@@ -90,7 +90,8 @@ EXTRA_NATIVE = [line for target, count, body in (
                        "                        static_cast<ofImageQualityType>(fromJS<int>(v[2]))));"]),
 ) for line in objects.register(f"_ofImage_{target}", count, body, ("store", "pixels", "buffers"))]
 
-EXTRA_JS = """    loadFromBase64(data) {
+EXTRA_JS = """    static idOf(image) { return image.#id; }
+    loadFromBase64(data) {
         if (typeof data !== "string") throw new TypeError("Invalid arguments for Image.loadFromBase64");
         return _ofImage_loadFromBase64(this.#id, data);
     }
@@ -102,7 +103,8 @@ EXTRA_JS = """    loadFromBase64(data) {
         try { return new Uint8Array(_ofxChoc_read("buffer", buffer)); }
         finally { _ofImage_releaseBuffer(buffer); }
     }""".split("\n")
-EXTRA_TYPES = ["  /** Load an encoded image, such as the bytes of a PNG file. */",
+EXTRA_TYPES = ["  /** The texture of this image. It follows later changes. */", "  getTexture(): OfTexture;",
+               "  /** Load an encoded image, such as the bytes of a PNG file. */",
                f"  load(data: Uint8Array | Uint8ClampedArray | ArrayBuffer, settings?: {SETTINGS}): boolean;",
                "  /** Load image bytes from a base64-encoded string (e.g. OSC blob payloads). */",
                "  loadFromBase64(base64: string): boolean;",
@@ -119,7 +121,7 @@ FORMATS = ("BMP ICO JPEG JNG KOALA LBM MNG PBM PBMRAW PCD PCX PGM PGMRAW PNG PPM
 CONSTANTS = {**{f"IMAGE_{n}": i for i, n in enumerate(("GRAYSCALE", "COLOR", "COLOR_ALPHA", "UNDEFINED"))},
              **{f"IMAGE_QUALITY_{n}": i for i, n in enumerate(("BEST", "HIGH", "MEDIUM", "LOW", "WORST"))},
              **{f"IMAGE_FORMAT_{n}": i for i, n in enumerate(FORMATS)}, "IMAGE_FORMAT_IFF": 5}
-EPILOGUE = [f"Object.assign(of, {{ {', '.join(f'{k}: {v}' for k, v in CONSTANTS.items())} }});",
+EPILOGUE = ["globalThis._ofImage_id = Image.idOf;", "delete Image.idOf;", f"Object.assign(of, {{ {', '.join(f'{k}: {v}' for k, v in CONSTANTS.items())} }});",
             """of.loadImage = (pixels, path, settings = {}) => {
     if (!isPixels(pixels) || typeof path !== "string" || !isSettings(settings)) throw new TypeError("Invalid arguments for of.loadImage");
     return _ofImage_loadPixels(_ofPixels_id(pixels), path, ...flags(settings));
@@ -148,7 +150,7 @@ def policy(f):
     if "PixelType *" in sig:
         return "skip: raw pointer, use of.Pixels"
     if "ofTexture" in sig:
-        return "skip: textures are not exposed"
+        return "skip: written by hand in textureAccess.h"
     if name == "setCompression":
         return "skip: openFrameworks stores but never applies it"
     if name == "getPixels" and not sig.endswith("const"):

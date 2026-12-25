@@ -589,6 +589,7 @@ class Image {
     }
     clone() { return wrap(_ofImage_clone(this.#id)); }
     destroy() { _ofImage_destroy(this.#id); }
+    static idOf(image) { return image.#id; }
     loadFromBase64(data) {
         if (typeof data !== "string") throw new TypeError("Invalid arguments for Image.loadFromBase64");
         return _ofImage_loadFromBase64(this.#id, data);
@@ -602,6 +603,8 @@ class Image {
         finally { _ofImage_releaseBuffer(buffer); }
     }
 }
+globalThis._ofImage_id = Image.idOf;
+delete Image.idOf;
 Object.assign(of, { IMAGE_GRAYSCALE: 0, IMAGE_COLOR: 1, IMAGE_COLOR_ALPHA: 2, IMAGE_UNDEFINED: 3, IMAGE_QUALITY_BEST: 0, IMAGE_QUALITY_HIGH: 1, IMAGE_QUALITY_MEDIUM: 2, IMAGE_QUALITY_LOW: 3, IMAGE_QUALITY_WORST: 4, IMAGE_FORMAT_BMP: 0, IMAGE_FORMAT_ICO: 1, IMAGE_FORMAT_JPEG: 2, IMAGE_FORMAT_JNG: 3, IMAGE_FORMAT_KOALA: 4, IMAGE_FORMAT_LBM: 5, IMAGE_FORMAT_MNG: 6, IMAGE_FORMAT_PBM: 7, IMAGE_FORMAT_PBMRAW: 8, IMAGE_FORMAT_PCD: 9, IMAGE_FORMAT_PCX: 10, IMAGE_FORMAT_PGM: 11, IMAGE_FORMAT_PGMRAW: 12, IMAGE_FORMAT_PNG: 13, IMAGE_FORMAT_PPM: 14, IMAGE_FORMAT_PPMRAW: 15, IMAGE_FORMAT_RAS: 16, IMAGE_FORMAT_TARGA: 17, IMAGE_FORMAT_TIFF: 18, IMAGE_FORMAT_WBMP: 19, IMAGE_FORMAT_PSD: 20, IMAGE_FORMAT_CUT: 21, IMAGE_FORMAT_XBM: 22, IMAGE_FORMAT_XPM: 23, IMAGE_FORMAT_DDS: 24, IMAGE_FORMAT_GIF: 25, IMAGE_FORMAT_HDR: 26, IMAGE_FORMAT_FAXG3: 27, IMAGE_FORMAT_SGI: 28, IMAGE_FORMAT_EXR: 29, IMAGE_FORMAT_J2K: 30, IMAGE_FORMAT_JP2: 31, IMAGE_FORMAT_PFM: 32, IMAGE_FORMAT_PICT: 33, IMAGE_FORMAT_RAW: 34, IMAGE_FORMAT_IFF: 5 });
 of.loadImage = (pixels, path, settings = {}) => {
     if (!isPixels(pixels) || typeof path !== "string" || !isSettings(settings)) throw new TypeError("Invalid arguments for of.loadImage");
