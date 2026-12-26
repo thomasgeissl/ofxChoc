@@ -3058,12 +3058,75 @@ interface OfHttpResponse {
   json(): any;
 }
 
+interface OfxOscBlob { type: "blob"; size: number; base64: string; }
+/** A value to send. Whole numbers are sent as int, others as float. */
+type OfxOscArgument = number | string | boolean | null | { type: "blob"; base64: string } | OfxOscNumber;
+/** The result of ofx.osc.float() or ofx.osc.double(). */
+interface OfxOscNumber { readonly type: "float" | "double"; readonly value: number; }
+interface OfxOscMessage {
+  address: string;
+  /**
+   * Numbers, strings, booleans, null, blobs, colors as `{r, g, b, a}` and MIDI messages as four bytes.
+   * Times are milliseconds since 1970, or 0 for "immediately".
+   */
+  args: any[];
+  remoteHost: string;
+  remotePort: number;
+}
+interface OfxOscReceiver {
+  /** Starts listening. Returns false and logs the reason if that fails. */
+  setup(port: number): boolean;
+  setup(host: string, port: number): boolean;
+  /** With reuse: false, setup fails if another program uses the port. */
+  setup(settings: { port: number; host?: string; reuse?: boolean }): boolean;
+  start(): boolean;
+  stop(): void;
+  isListening(): boolean;
+  getPort(): number;
+  hasWaitingMessages(): boolean;
+  /** The oldest waiting message, or null. */
+  getNextMessage(): OfxOscMessage | null;
+  /** Stops listening at once, instead of when the last reference is gone. */
+  destroy(): void;
+}
+interface OfxOscSender {
+  /** Returns false and logs the reason if the host is not found. */
+  setup(host: string, port: number, silent?: boolean): boolean;
+  setup(settings: { port: number; host?: string; broadcast?: boolean; silent?: boolean }): boolean;
+  isReady(): boolean;
+  /** Returns false without a successful setup(). UDP does not tell whether the message arrived. */
+  send(address: string, ...args: OfxOscArgument[]): boolean;
+  /** Returns the number of bytes sent, or 0. */
+  sendBlob(address: string, base64: string): number;
+  /** Returns the number of bytes sent, or 0 if the file cannot be read. Relative paths start in the data folder. */
+  sendBlobFromFile(address: string, path: string): number;
+  destroy(): void;
+}
+interface OfxOscNamespace {
+  readonly Receiver: {
+    new(): OfxOscReceiver;
+    new(port: number): OfxOscReceiver;
+    new(host: string, port: number): OfxOscReceiver;
+    new(settings: { port: number; host?: string; reuse?: boolean }): OfxOscReceiver;
+  };
+  readonly Sender: {
+    new(): OfxOscSender;
+    new(host: string, port: number, silent?: boolean): OfxOscSender;
+    new(settings: { port: number; host?: string; broadcast?: boolean; silent?: boolean }): OfxOscSender;
+  };
+  /** Sends a whole number as float: `sender.send("/volume", ofx.osc.float(1))`. */
+  float(value: number): OfxOscNumber;
+  /** Sends a number with double precision. */
+  double(value: number): OfxOscNumber;
+  isBlob(value: unknown): value is OfxOscBlob;
+}
+
 interface OfxNamespace {
   readonly BaseGui: OfxBaseGuiConstructor;
   readonly GuiGroup: OfxGuiGroupConstructor;
   readonly Panel: OfxPanelConstructor;
-  /** From the ofxOsc chocon. */
-  readonly osc: any;
+  /** From the ofxOsc chocon, undefined without it. */
+  readonly osc: OfxOscNamespace;
   // BEGIN generated ofGui
   readonly EVENT_ORDER_BEFORE_APP: 0;
   readonly EVENT_ORDER_APP: 100;
@@ -3141,7 +3204,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   setColor(acolor: { r: number; g: number; b: number; a?: number }, a: number): void;
   setColor(acolor: { r: number; g: number; b: number; a?: number }): void;
   /** Sets the draw color with r,g,b,a 0-1. */
-  setFloatColor(r: number, g: number, b: number): void;
+)types",
+    R"types(  setFloatColor(r: number, g: number, b: number): void;
   setFloatColor(r: number, g: number, b: number, a: number): void;
   setFloatColor(gray: number): void;
   setFloatColor(acolor: { r: number; g: number; b: number; a?: number }, a: number): void;
@@ -3186,8 +3250,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Draws a triangle, with the three points: (x1,y1),(x2, y2),(x3, y3). */
   drawTriangle(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void;
   drawTriangle(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, x3: number, y3: number, z3: number): void;
-)types",
-    R"types(  drawTriangle(p1: { x: number; y: number; z: number }, p2: { x: number; y: number; z: number }, p3: { x: number; y: number; z: number }): void;
+  drawTriangle(p1: { x: number; y: number; z: number }, p2: { x: number; y: number; z: number }, p3: { x: number; y: number; z: number }): void;
   drawTriangle(p1: { x: number; y: number }, p2: { x: number; y: number }, p3: { x: number; y: number }): void;
   /** Draws a circle, centered at x,y, with a given radius. */
   drawCircle(x: number, y: number, radius: number): void;
@@ -3246,7 +3309,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   curveVertex(x: number, y: number): void;
   curveVertex(x: number, y: number, z: number): void;
   curveVertex(p: { x: number; y: number; z: number }): void;
-  curveVertex(p: { x: number; y: number }): void;
+)types",
+    R"types(  curveVertex(p: { x: number; y: number }): void;
   /** Draws a curve through a series of vertices stored as a vector of */
   curveVertices(curvePoints: ReadonlyArray<{ x: number; y: number; z: number }>): void;
   curveVertices(curvePoints: ReadonlyArray<{ x: number; y: number }>): void;
@@ -3280,8 +3344,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Sets the width of the ofDrawLine() called after. */
   setLineWidth(lineWidth: number): void;
   /** Sets the size of the points after mesh.drawVertices() called after. */
-)types",
-    R"types(  setPointSize(pointSize: number): void;
+  setPointSize(pointSize: number): void;
   /** Set depth testing on or off to either sort by z-depth (`true`) */
   setDepthTest(depthTest: boolean): void;
   /** Turns on depth testing so rendering happens according to z-depth rather */
@@ -3384,7 +3447,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   setCoordHandedness(handedness: 0 | 1): void;
   getCoordHandedness(): number;
   clear(brightness: number): void;
-  rotateDeg(degrees: number, x: number, y?: number): void;
+)types",
+    R"types(  rotateDeg(degrees: number, x: number, y?: number): void;
   // END generated ofGraphics
 
   // BEGIN generated of3dGraphics
@@ -3433,8 +3497,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Draw a cylinder with the current renderer. */
   drawCylinder(x: number, y: number, z: number, radius: number, height: number): void;
   /** Draw a cylinder with the current renderer. */
-)types",
-    R"types(  drawCylinder(position: { x: number; y: number; z: number }, radius: number, height: number): void;
+  drawCylinder(position: { x: number; y: number; z: number }, radius: number, height: number): void;
   /** Draw a cylinder at the origin using radius and height. */
   drawCylinder(radius: number, height: number): void;
   /** Set the cone resolution for the current renderer. */
@@ -3543,7 +3606,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   readonly GL_DEPTH_COMPONENT16: 33189;
   readonly GL_DEPTH_COMPONENT24: 33190;
   readonly GL_DEPTH_COMPONENT32: 33191;
-  readonly GL_DEPTH_COMPONENT32F: 36012;
+)types",
+    R"types(  readonly GL_DEPTH_COMPONENT32F: 36012;
   readonly GL_TEXTURE_2D: 3553;
   readonly GL_TEXTURE_RECTANGLE: 34037;
   // END generated ofTextureSettings
@@ -3621,8 +3685,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Save a response to a file and wait for it. Only successful responses replace an existing file. */
   saveURLTo(request: string | OfHttpRequest, path: string): OfHttpResponse;
   /** Save a response to a file in the background. */
-)types",
-    R"types(  saveURLAsync(request: string | OfHttpRequest, path: string, callback?: (response: OfHttpResponse) => void): OfURLRequest;
+  saveURLAsync(request: string | OfHttpRequest, path: string, callback?: (response: OfHttpResponse) => void): OfURLRequest;
   /** Ignore the response of a request and do not save it. Code that awaits it does not continue. */
   removeURLRequest(request: OfURLRequest | number): void;
   removeAllURLRequests(): void;
@@ -3756,7 +3819,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   isStringInString(haystack: string, needle: string): boolean;
   /** Check how many times a string contains another string. */
   stringTimesInString(haystack: string, needle: string): number;
-  /** Converts all characters in a string to lowercase. */
+)types",
+    R"types(  /** Converts all characters in a string to lowercase. */
   toLower(src: string, locale?: string): string;
   /** Converts all characters in the string to uppercase. */
   toUpper(src: string, locale?: string): string;
@@ -3807,8 +3871,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Convert a string representing an string in hexadecimal to a string. */
   hexToString(stringHexString: string): string;
   /** Converts any datatype value to a string of only 1s and 0s. */
-)types",
-    R"types(  toBinary(value: number): string;
+  toBinary(value: number): string;
   /** Converts a string value to a string of only 1s and 0s. */
   toBinary(value: string): string;
   /** Convert a binary string to an int. */
@@ -3905,7 +3968,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Calculates the difference between two angles in radians. */
   angleDifferenceRadians(currentAngle: number, targetAngle: number): number;
   /** Find a value within a given range, wrapping the value if it overflows. */
-  wrap(value: number, from: number, to: number): number;
+)types",
+    R"types(  wrap(value: number, from: number, to: number): number;
   wrapRadians(angle: number, from?: number, to?: number): number;
   wrapDegrees(angle: number, from?: number, to?: number): number;
   /** Calculates a one dimensional Perlin noise value between 0.0...1.0. */
@@ -3939,8 +4003,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   interpolateCubic(y0: number, y1: number, y2: number, y3: number, pct: number): number;
   interpolateCatmullRom(y0: number, y1: number, y2: number, y3: number, pct: number): number;
   interpolateHermite(y0: number, y1: number, y2: number, y3: number, pct: number): number;
-)types",
-    R"types(  interpolateHermite(y0: number, y1: number, y2: number, y3: number, pct: number, tension: number, bias: number): number;
+  interpolateHermite(y0: number, y1: number, y2: number, y3: number, pct: number, tension: number, bias: number): number;
   /** Calculates the next larger power of 2. */
   nextPow2(a: number): number;
   /** Returns the sign of a number. */
@@ -4071,7 +4134,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   readonly INTERPOLATE_NEAREST_NEIGHBOR: 1;
   readonly INTERPOLATE_BILINEAR: 2;
   readonly INTERPOLATE_BICUBIC: 3;
-  /** Test whether a point lies within the polygon through the given points. */
+)types",
+    R"types(  /** Test whether a point lies within the polygon through the given points. */
   insidePoly(x: number, y: number, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
   insidePoly(p: { x: number; y: number; z?: number }, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
 }
@@ -4133,8 +4197,7 @@ interface Console {
 }
 declare var console: Console;
 
-)types",
-    R"types(/** Call a function once, in the first frame after this time. */
+/** Call a function once, in the first frame after this time. */
 declare function setTimeout<A extends any[]>(callback: (...args: A) => void, milliseconds?: number, ...args: A): number;
 /** Call a function repeatedly, at most once per frame. */
 declare function setInterval<A extends any[]>(callback: (...args: A) => void, milliseconds?: number, ...args: A): number;

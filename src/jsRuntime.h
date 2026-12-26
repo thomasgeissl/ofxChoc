@@ -6,7 +6,9 @@
 #include <atomic>
 #include <string>
 #include <set>
+#include <algorithm>
 #include <dlfcn.h>
+#include "chocon.h"
 #include "./ofBindings/0-12-2/bindings.h"
 #include "./ofBindings/0-12-2/objectBindings.h"
 #include "./ofBindings/0-12-2/ownership.h"
@@ -34,6 +36,66 @@ namespace ofxChoc
         ofxChocModules::Files _files;
         ofxChocOwnership::Context* _engine = nullptr; // inside _context
 
+        // A plugin library, see chocon.h.
+        struct Chocon {
+            void* handle;
+            std::string name;
+            void (*bind)(choc::javascript::Context&);
+            void (*clear)();                   // optional, before a reload
+            void (*release)(const char*, int); // optional, for tokens of _ofxChoc_own() whose kind contains a dot
+        };
+        std::vector<Chocon> _chocons;
+
+        bool loadChocon(const std::filesystem::path& file)
+        {
+            const auto name = file.filename().string();
+            // Without RTLD_NOW, missing functions would end the app when the sketch calls them.
+            void* handle = dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL);
+            if (!handle) {
+                const char* reason = dlerror();
+                ofLogError("ofJsRuntime") << "Cannot load chocon " << name << ": " << (reason ? reason : "unknown error");
+                return false;
+            }
+            const auto find = [&](auto& function, const char* symbol) {
+                function = reinterpret_cast<std::decay_t<decltype(function)>>(dlsym(handle, symbol));
+            };
+            Chocon chocon { handle, name, nullptr, nullptr, nullptr };
+            const char* (*version)() = nullptr;
+            find(version, "ofxChoc_choconVersion");
+            find(chocon.bind, "ofxChoc_registerChocon");
+            find(chocon.clear, "ofxChoc_clearChocon");
+            find(chocon.release, "ofxChoc_releaseObject");
+            std::string problem;
+            if (!chocon.bind) problem = "it has no function ofxChoc_registerChocon";
+            else if (!version) problem = "it does not contain OFXCHOC_CHOCON, or was built for an older version of ofxChoc";
+            else if (std::string(version()) != OFXCHOC_CHOCON_VERSION)
+                problem = std::string("it was built for version ") + version() + ", but this app needs version " + OFXCHOC_CHOCON_VERSION;
+            if (!problem.empty()) {
+                ofLogError("ofJsRuntime") << "Cannot load chocon " << name << ": " << problem;
+                dlclose(handle);
+                return false;
+            }
+            // Also kept if this fails, because JavaScript may already know some of its functions.
+            _chocons.push_back(chocon);
+            if (!registerChocon(chocon)) return false;
+            ofLogNotice("ofJsRuntime") << "loaded chocon: " << name;
+            return true;
+        }
+
+        bool registerChocon(const Chocon& chocon)
+        {
+            std::string problem = "unknown error";
+            try {
+                chocon.bind(_context);
+                return true;
+            } catch (const std::exception& e) {
+                problem = e.what();
+            } catch (...) {
+            }
+            ofLogError("ofJsRuntime") << "Cannot register chocon " << chocon.name << ": " << problem;
+            return false;
+        }
+
         // The functions of modules are not global, so this makes the callbacks known to the runtime.
         static std::string exposeCallbacks()
         {
@@ -50,6 +112,9 @@ namespace ofxChoc
         {
             return ofxChocOwnership::createContext([this](const std::string& kind, int id) {
                 _registry.release(kind, id);
+                if (kind.find('.') == std::string::npos) return;
+                for (auto& chocon : _chocons)
+                    if (chocon.release) chocon.release(kind.c_str(), id);
             }, [this](const std::string& kind, int id) {
                 return _registry.access(kind, id);
             }, _files, _engine);
@@ -67,51 +132,37 @@ namespace ofxChoc
         {
             stopRepl();
             _context = {}; // Release native callbacks before unloading their libraries.
-            for (auto* h : _addonHandles)
-                dlclose(h);
+            for (auto& chocon : _chocons)
+                dlclose(chocon.handle);
         }
 
         void setup()
         {
         }
 
+        /// Loads plugins from the folder of the sketch and from those that come with the app. Broken ones are skipped.
         void loadChocons(const std::filesystem::path& scriptDir)
         {
+            namespace fs = std::filesystem;
 #if defined(TARGET_OSX)
-            const std::string ext = ".dylib";
+            const std::string extension = ".dylib";
 #else
-            const std::string ext = ".so";
+            const std::string extension = ".so";
 #endif
-            std::vector<std::filesystem::path> searchPaths = {
-                scriptDir / "chocons",
-                std::filesystem::path(ofToDataPath("chocons", true))
-            };
-
+            std::vector<fs::path> folders = { scriptDir / "chocons", ofToDataPath("chocons", true) };
+#if defined(TARGET_OSX)
+            // Releases contain them in the app bundle.
+            folders.push_back(fs::path(ofFilePath::getCurrentExeDir()) / "../Resources/data/chocons");
+#endif
             std::set<std::string> loaded;
-            for (auto& dir : searchPaths) {
-                if (!std::filesystem::exists(dir)) continue;
-                for (auto& entry : std::filesystem::directory_iterator(dir)) {
-                    if (entry.path().extension() != ext) continue;
-                    std::string stem = entry.path().stem().string();
-                    if (loaded.count(stem)) continue;
-
-                    void* handle = dlopen(entry.path().c_str(), RTLD_LAZY | RTLD_LOCAL);
-                    if (!handle) {
-                        ofLogError("ofJsRuntime") << "addon load failed: " << dlerror();
-                        continue;
-                    }
-                    using RegisterFn = void(*)(choc::javascript::Context&);
-                    auto fn = (RegisterFn)dlsym(handle, "ofxChoc_registerChocon");
-                    if (!fn) {
-                        ofLogWarning("ofJsRuntime") << entry.path().filename().string() << ": no ofxChoc_registerChocon symbol, skipping";
-                        dlclose(handle);
-                        continue;
-                    }
-                    fn(_context);
-                    _addonHandles.push_back(handle);
-                    loaded.insert(stem);
-                    ofLogNotice("ofJsRuntime") << "loaded chocon: " << entry.path().filename().string();
-                }
+            for (const auto& folder : folders) {
+                std::error_code error;
+                std::vector<fs::path> files;
+                for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
+                    if (it->path().extension() == extension) files.push_back(it->path());
+                std::sort(files.begin(), files.end());
+                for (const auto& file : files)
+                    if (!loaded.count(file.stem().string()) && loadChocon(file)) loaded.insert(file.stem().string());
             }
         }
 
@@ -190,14 +241,9 @@ namespace ofxChoc
                 _context = createContext();
                 _registry.clear();
                 registerBuiltins();
-                for (auto* h : _addonHandles) {
-                    using ClearFn = void(*)();
-                    using RegisterFn = void(*)(choc::javascript::Context&);
-                    if (auto clear = (ClearFn)dlsym(h, "ofxChoc_clearChocon"))
-                        clear();
-                    // loadChocons only keeps handles with a registration function.
-                    auto bind = (RegisterFn)dlsym(h, "ofxChoc_registerChocon");
-                    bind(_context);
+                for (auto& chocon : _chocons) {
+                    if (chocon.clear) chocon.clear();
+                    registerChocon(chocon);
                 }
             }
             // Even a failed evaluation can leave declarations behind.
@@ -402,6 +448,5 @@ namespace ofxChoc
         std::string _currentInput; // Stores the input from user until evaluation
         std::atomic<bool> _newInput; // Flag to indicate new input
         std::thread _inputThread; // Thread for reading console input
-        std::vector<void*> _addonHandles;
     };
 }

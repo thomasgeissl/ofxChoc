@@ -14,7 +14,7 @@ include $(OF_SHARED_MAKEFILES_PATH)/config.shared.mk
 
 # choc headers (resolved after OF_ROOT is known)
 OFXCHOC_ROOT ?= $(OF_ROOT)/addons/ofxChoc
-PROJECT_CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc
+PROJECT_CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc -I$(OFXCHOC_ROOT)/src
 
 ifeq ($(PLATFORM_OS),Darwin)
 	CHOCON_EXT = dylib
@@ -89,7 +89,7 @@ ifeq ($(findstring ABI,$(MAKECMDGOALS)),ABI)
 	TARGET_LIBS :=
 	OF_PROJECT_LIBS :=
 	LDFLAGS := $(strip $(PROJECT_LDFLAGS))
-	CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc
+	CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc -I$(OFXCHOC_ROOT)/src
 	-include $(OF_PROJECT_DEPENDENCY_FILES)
 endif
 

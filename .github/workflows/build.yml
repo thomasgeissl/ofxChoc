@@ -92,8 +92,21 @@ jobs:
             echo "::endgroup::"
           done
 
+          if ! make -C "$ADDON_DIR/chocons/ofxOsc" OF_ROOT="$(pwd)/openFrameworks"; then
+            FAILED+=("chocons/ofxOsc")
+          fi
+
           if [ ${#FAILED[@]} -ne 0 ]; then
             echo "The following examples failed to build:"
             printf '  - %s\n' "${FAILED[@]}"
             exit 1
           fi
+
+      # Needs a window, which was not tried on the runners for macOS.
+      - name: Test chocons
+        if: matrix.platform == 'linux64'
+        run: |
+          sudo apt-get install -y xvfb
+          cd openFrameworks/addons/ofxChoc
+          xvfb-run -a -s "-screen 0 1280x800x24" python3 ofJsRuntime/tests/chocons.py \
+            ofJsRuntime/bin/ofJsRuntime chocons/ofxOsc/ofxOscBindings.so

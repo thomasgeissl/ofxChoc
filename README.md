@@ -61,9 +61,9 @@ Chocons are shared libraries (`.dylib` / `.so`) that extend the JS runtime at lo
 When you run a script with `-f path/to/script.js`, the runtime loads every chocon from:
 
 1. `<scriptDir>/chocons/` (next to your script — overrides bundled copies)
-2. `data/chocons/` (shipped inside the app bundle in releases)
+2. `data/chocons/` (on macOS also inside the app bundle, as in releases)
 
-Each chocon exports `ofxChoc_registerChocon` and `ofxChoc_clearChocon`. Source and build scaffolding live in `chocons/`; the first one included is **ofxOsc** (`ofx.osc.Sender` / `ofx.osc.Receiver`).
+Chocons only load into the version of the runtime that they were built for. Source and build scaffolding live in `chocons/`; the first one included is **ofxOsc** (`ofx.osc.Sender` / `ofx.osc.Receiver`).
 
 Build a chocon locally:
 

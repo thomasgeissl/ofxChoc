@@ -243,9 +243,10 @@ Chocons are shared libraries (`.dylib` on macOS, `.so` on Linux) that extend the
 When you run `-f path/to/script.js`, the runtime searches in order:
 
 1. **`<scriptDir>/chocons/`** — next to your script (highest priority)
-2. **`data/chocons/`** — bundled with the app (via `ofToDataPath`)
+2. **`data/chocons/`** — next to the app
+3. **`Contents/Resources/data/chocons/`** — inside the app, only on macOS. Releases contain ofxOsc there.
 
-Only `.dylib` / `.so` files are loaded. If the same library name appears in both folders, the script-local copy wins.
+Only `.dylib` / `.so` files are loaded. If the same library name appears in several folders, the first one that loads wins.
 
 For the OSC examples in `examples-js/chocons/`, the built library belongs at:
 
@@ -264,7 +265,15 @@ make
 
 This produces `ofxOscBindings.dylib` in that directory. Copy it into your script's `chocons/` folder (see path above for the bundled examples).
 
-To author a new chocon, see `addons/ofxChoc/chocons/` — each chocon is a thin Makefile plus a binding `.cpp` that exports `ofxChoc_registerChocon` and `ofxChoc_clearChocon`.
+To author a new chocon, see `addons/ofxChoc/chocons/` — each chocon is a thin Makefile plus a binding `.cpp` that includes `chocon.h`, contains `OFXCHOC_CHOCON` once and exports these functions:
+
+| Function | Called |
+|---|---|
+| `ofxChoc_registerChocon(ctx)` | at the start and after each reload, to add functions and classes |
+| `ofxChoc_clearChocon()` | before a reload, to destroy all objects (optional) |
+| `ofxChoc_releaseObject(kind, id)` | when JavaScript drops the last reference to a token (optional) |
+
+A class gets a token with `_ofxChoc_own("osc.receiver", id)` and keeps it in a private field. The kind needs a dot, and all chocons are called, so compare it. Chocons can only use the openFrameworks functions that `ofJsRuntime` contains. Rebuild them for each version of openFrameworks, and restart `ofJsRuntime` after building.
 
 ### If a chocon is missing or fails to load
 
@@ -273,7 +282,8 @@ The runtime keeps running — a missing chocon is not fatal.
 | Situation | What happens |
 |---|---|
 | `chocons/` folder missing | Skipped silently |
-| `.dylib` / `.so` present but won't load | Error logged (`addon load failed: …`), file skipped |
+| Library is broken, was built for another version, or needs a function that the runtime does not have | Error logged (`Cannot load chocon …`), file skipped |
+| Error while adding its functions | Error logged (`Cannot register chocon …`), its functions may be incomplete |
 | Loads successfully | Notice logged: `loaded chocon: ofxOscBindings.dylib` |
 
 If the chocon never loaded but your script uses `ofx.*`, evaluation fails with a JS error such as `ReferenceError: ofx is not defined`. Code at the top level of the script (outside `setup()`) fails as soon as the file is loaded.
@@ -283,21 +293,35 @@ If the chocon never loaded but your script uses `ofx.*`, evaluation fails with a
 **Receiver**
 
 ```javascript
-var receiver = new ofx.osc.Receiver();
-receiver.setup(port);
+const receiver = new ofx.osc.Receiver();
+receiver.setup(port);                 // or (host, port), or { port, host, reuse }; false if it fails
 receiver.hasWaitingMessages();
-var m = receiver.getNextMessage();  // { address, args, remoteHost, remotePort } or null
+const m = receiver.getNextMessage();  // { address, args, remoteHost, remotePort } or null
+receiver.stop();                      // start() listens again
 ```
+
+By default, several programs can listen to the same port. With `reuse: false`, `setup()` fails if the port is in use.
 
 **Sender**
 
 ```javascript
-var sender = new ofx.osc.Sender();
-sender.setup(host, port);
-sender.send(address, ...args);            // numbers, strings, bools
+const sender = new ofx.osc.Sender();
+sender.setup(host, port);                 // or { host, port, broadcast, silent }; false if it fails
+sender.send(address, ...args);            // numbers, strings, booleans, null and blobs
 sender.sendBlobFromFile(address, path);   // returns bytes sent, or 0
 sender.sendBlob(address, base64);         // returns bytes sent, or 0
 ```
+
+Whole numbers are sent as int, or int64 if they are too large, and others as float. JavaScript cannot tell `1`
+from `1.0`, so use `ofx.osc.float(value)` for values such as a volume, where 0 and 1 are floats too.
+`ofx.osc.double(value)` keeps all digits, but not every program supports it. Other values, such as arrays, throw.
+
+A message can have at most 65507 bytes, larger ones throw. UDP does not tell whether a message arrived.
+Objects close their connection when the last reference is gone, or at once with `destroy()`.
+
+**Received values** — times are milliseconds since 1970 (0 means immediately), colors are `{ r, g, b, a }`, MIDI
+messages are arrays of four bytes and impulses are `null`. Integers above 2^53 are rounded. ofxOsc drops received
+null values and logs an error, so the following values move forward.
 
 **Blob arguments on receive** — blob args arrive as objects:
 
@@ -311,7 +335,9 @@ Use `ofx.osc.isBlob(arg)` to test. To load a received image:
 receivedImage.loadFromBase64(m.args[0].base64);
 ```
 
-Large blobs are base64-encoded for JS interop. Keep images small (same caveat as the C++ OSC examples) or split into multiple messages.
+Blobs are base64-encoded for JavaScript. Keep images small, or split them into several messages.
+
+To test chocons, run `python3 ofJsRuntime/tests/chocons.py /path/to/ofJsRuntime /path/to/ofxOscBindings.dylib` and look for `CHOCONS PASS`.
 
 ### Running the OSC examples
 

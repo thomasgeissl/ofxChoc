@@ -3035,12 +3035,75 @@ interface OfHttpResponse {
   json(): any;
 }
 
+interface OfxOscBlob { type: "blob"; size: number; base64: string; }
+/** A value to send. Whole numbers are sent as int, others as float. */
+type OfxOscArgument = number | string | boolean | null | { type: "blob"; base64: string } | OfxOscNumber;
+/** The result of ofx.osc.float() or ofx.osc.double(). */
+interface OfxOscNumber { readonly type: "float" | "double"; readonly value: number; }
+interface OfxOscMessage {
+  address: string;
+  /**
+   * Numbers, strings, booleans, null, blobs, colors as `{r, g, b, a}` and MIDI messages as four bytes.
+   * Times are milliseconds since 1970, or 0 for "immediately".
+   */
+  args: any[];
+  remoteHost: string;
+  remotePort: number;
+}
+interface OfxOscReceiver {
+  /** Starts listening. Returns false and logs the reason if that fails. */
+  setup(port: number): boolean;
+  setup(host: string, port: number): boolean;
+  /** With reuse: false, setup fails if another program uses the port. */
+  setup(settings: { port: number; host?: string; reuse?: boolean }): boolean;
+  start(): boolean;
+  stop(): void;
+  isListening(): boolean;
+  getPort(): number;
+  hasWaitingMessages(): boolean;
+  /** The oldest waiting message, or null. */
+  getNextMessage(): OfxOscMessage | null;
+  /** Stops listening at once, instead of when the last reference is gone. */
+  destroy(): void;
+}
+interface OfxOscSender {
+  /** Returns false and logs the reason if the host is not found. */
+  setup(host: string, port: number, silent?: boolean): boolean;
+  setup(settings: { port: number; host?: string; broadcast?: boolean; silent?: boolean }): boolean;
+  isReady(): boolean;
+  /** Returns false without a successful setup(). UDP does not tell whether the message arrived. */
+  send(address: string, ...args: OfxOscArgument[]): boolean;
+  /** Returns the number of bytes sent, or 0. */
+  sendBlob(address: string, base64: string): number;
+  /** Returns the number of bytes sent, or 0 if the file cannot be read. Relative paths start in the data folder. */
+  sendBlobFromFile(address: string, path: string): number;
+  destroy(): void;
+}
+interface OfxOscNamespace {
+  readonly Receiver: {
+    new(): OfxOscReceiver;
+    new(port: number): OfxOscReceiver;
+    new(host: string, port: number): OfxOscReceiver;
+    new(settings: { port: number; host?: string; reuse?: boolean }): OfxOscReceiver;
+  };
+  readonly Sender: {
+    new(): OfxOscSender;
+    new(host: string, port: number, silent?: boolean): OfxOscSender;
+    new(settings: { port: number; host?: string; broadcast?: boolean; silent?: boolean }): OfxOscSender;
+  };
+  /** Sends a whole number as float: `sender.send("/volume", ofx.osc.float(1))`. */
+  float(value: number): OfxOscNumber;
+  /** Sends a number with double precision. */
+  double(value: number): OfxOscNumber;
+  isBlob(value: unknown): value is OfxOscBlob;
+}
+
 interface OfxNamespace {
   readonly BaseGui: OfxBaseGuiConstructor;
   readonly GuiGroup: OfxGuiGroupConstructor;
   readonly Panel: OfxPanelConstructor;
-  /** From the ofxOsc chocon. */
-  readonly osc: any;
+  /** From the ofxOsc chocon, undefined without it. */
+  readonly osc: OfxOscNamespace;
   // BEGIN generated ofGui
   readonly EVENT_ORDER_BEFORE_APP: 0;
   readonly EVENT_ORDER_APP: 100;

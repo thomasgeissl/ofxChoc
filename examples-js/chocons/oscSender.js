@@ -35,7 +35,7 @@ function update() {
     if (!sender) return;
     var mx = of.map(of.getMouseX(), 0, of.getWidth(), 0, 1, true);
     var my = of.map(of.getMouseY(), 0, of.getHeight(), 0, 1, true);
-    sender.send("/mouse/position", mx, my);
+    sender.send("/mouse/position", ofx.osc.float(mx), ofx.osc.float(my)); // 0 and 1 would be sent as int
 }
 
 function draw() {
