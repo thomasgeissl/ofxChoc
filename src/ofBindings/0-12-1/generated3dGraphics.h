@@ -245,6 +245,99 @@ inline js::JSValue drawAxis_(Arguments& a) {
     return a.invalid("of.drawAxis");
 }
 
+inline js::JSValue drawGrid_(Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        ofDrawGrid();
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            ofDrawGrid(v0);
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        float v0;
+        size_t v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            ofDrawGrid(v0, v1);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        float v0;
+        size_t v1;
+        bool v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            ofDrawGrid(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0;
+        size_t v1;
+        bool v2, v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            ofDrawGrid(v0, v1, v2, v3);
+            return a.undefined();
+        }
+    }
+    if (a.size == 5) {
+        float v0;
+        size_t v1;
+        bool v2, v3, v4;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4)) {
+            ofDrawGrid(v0, v1, v2, v3, v4);
+            return a.undefined();
+        }
+    }
+    if (a.size == 6) {
+        float v0;
+        size_t v1;
+        bool v2, v3, v4, v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            ofDrawGrid(v0, v1, v2, v3, v4, v5);
+            return a.undefined();
+        }
+    }
+    return a.invalid("of.drawGrid");
+}
+
+inline js::JSValue drawGridPlane_(Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        ofDrawGridPlane();
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            ofDrawGridPlane(v0);
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        float v0;
+        size_t v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            ofDrawGridPlane(v0, v1);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        float v0;
+        size_t v1;
+        bool v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            ofDrawGridPlane(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    return a.invalid("of.drawGridPlane");
+}
+
 inline js::JSValue drawArrow_(Arguments& a) {
     a.trim();
     if (a.size == 2) {
@@ -306,6 +399,8 @@ inline void registerGenerated3dGraphics(choc::javascript::Context& ctx, ofxChocD
     of.add<ofxChocDirect3dGraphics::drawCone_>("drawCone");
     of.add<ofxChocDirect3dGraphics::drawBox_>("drawBox");
     of.add<ofxChocDirect3dGraphics::drawAxis_>("drawAxis");
+    of.add<ofxChocDirect3dGraphics::drawGrid_>("drawGrid");
+    of.add<ofxChocDirect3dGraphics::drawGridPlane_>("drawGridPlane");
     of.add<ofxChocDirect3dGraphics::drawArrow_>("drawArrow");
     of.add<ofxChocDirect3dGraphics::drawRotationAxes_>("drawRotationAxes");
     ctx.registerFunction("_of3dGraphics_setPlaneResolution_2_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
@@ -373,61 +468,6 @@ inline void registerGenerated3dGraphics(choc::javascript::Context& ctx, ofxChocD
         auto p = ofGetBoxResolution();
         return choc::value::createObject("", "x", p.x, "y", p.y, "z", p.z);
     });
-    ctx.registerFunction("_of3dGraphics_drawGrid_0_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 0) return {};
-        ofDrawGrid();
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGrid_1_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        ofDrawGrid(fromJS<float>(v[0]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGrid_2_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        ofDrawGrid(fromJS<float>(v[0]), fromJS<size_t>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGrid_3_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        ofDrawGrid(fromJS<float>(v[0]), fromJS<size_t>(v[1]), fromJS<bool>(v[2]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGrid_4_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        ofDrawGrid(fromJS<float>(v[0]), fromJS<size_t>(v[1]), fromJS<bool>(v[2]), fromJS<bool>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGrid_5_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        ofDrawGrid(fromJS<float>(v[0]), fromJS<size_t>(v[1]), fromJS<bool>(v[2]), fromJS<bool>(v[3]), fromJS<bool>(v[4]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGrid_6_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 6) return {};
-        ofDrawGrid(fromJS<float>(v[0]), fromJS<size_t>(v[1]), fromJS<bool>(v[2]), fromJS<bool>(v[3]), fromJS<bool>(v[4]), fromJS<bool>(v[5]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGridPlane_0_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 0) return {};
-        ofDrawGridPlane();
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGridPlane_1_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        ofDrawGridPlane(fromJS<float>(v[0]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGridPlane_2_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        ofDrawGridPlane(fromJS<float>(v[0]), fromJS<size_t>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_of3dGraphics_drawGridPlane_3_0", [](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        ofDrawGridPlane(fromJS<float>(v[0]), fromJS<size_t>(v[1]), fromJS<bool>(v[2]));
-        return {};
-    });
     ctx.run(R"3dgraphics((() => {
 const vec3 = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z);
 const asVec = p => new of.Vec2(p.x, p.y);
@@ -482,25 +522,6 @@ of.setBoxResolution = (...a) => {
 of.getBoxResolution = (...a) => {
     if (a.length === 0) return asVec3(_of3dGraphics_getBoxResolution_0_0());
     throw new TypeError("Invalid arguments for of.getBoxResolution");
-};
-of.drawGrid = (...a) => {
-    while (a.length && a[a.length - 1] === undefined) a.pop();
-    if (a.length === 0) return _of3dGraphics_drawGrid_0_0();
-    if (a.length === 1 && Number.isFinite(a[0])) return _of3dGraphics_drawGrid_1_0(a[0]);
-    if (a.length === 2 && Number.isFinite(a[0]) && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295) return _of3dGraphics_drawGrid_2_0(a[0], a[1]);
-    if (a.length === 3 && Number.isFinite(a[0]) && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && typeof a[2] === "boolean") return _of3dGraphics_drawGrid_3_0(a[0], a[1], a[2]);
-    if (a.length === 4 && Number.isFinite(a[0]) && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && typeof a[2] === "boolean" && typeof a[3] === "boolean") return _of3dGraphics_drawGrid_4_0(a[0], a[1], a[2], a[3]);
-    if (a.length === 5 && Number.isFinite(a[0]) && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && typeof a[2] === "boolean" && typeof a[3] === "boolean" && typeof a[4] === "boolean") return _of3dGraphics_drawGrid_5_0(a[0], a[1], a[2], a[3], a[4]);
-    if (a.length === 6 && Number.isFinite(a[0]) && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && typeof a[2] === "boolean" && typeof a[3] === "boolean" && typeof a[4] === "boolean" && typeof a[5] === "boolean") return _of3dGraphics_drawGrid_6_0(a[0], a[1], a[2], a[3], a[4], a[5]);
-    throw new TypeError("Invalid arguments for of.drawGrid");
-};
-of.drawGridPlane = (...a) => {
-    while (a.length && a[a.length - 1] === undefined) a.pop();
-    if (a.length === 0) return _of3dGraphics_drawGridPlane_0_0();
-    if (a.length === 1 && Number.isFinite(a[0])) return _of3dGraphics_drawGridPlane_1_0(a[0]);
-    if (a.length === 2 && Number.isFinite(a[0]) && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295) return _of3dGraphics_drawGridPlane_2_0(a[0], a[1]);
-    if (a.length === 3 && Number.isFinite(a[0]) && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && typeof a[2] === "boolean") return _of3dGraphics_drawGridPlane_3_0(a[0], a[1], a[2]);
-    throw new TypeError("Invalid arguments for of.drawGridPlane");
 };
 })())3dgraphics");
 }

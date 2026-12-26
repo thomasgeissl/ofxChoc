@@ -5,6 +5,7 @@ ENUMS = ("ofLightType",)
 PRELUDE = ['const color = c => c && [c.r, c.g, c.b, c.a ?? 255].every(Number.isFinite);',
            'const asColor = c => new of.Color(c.r, c.g, c.b, c.a);']
 ALIASES = []
+DIRECT = {}
 EXTRA_TYPES = []
 
 

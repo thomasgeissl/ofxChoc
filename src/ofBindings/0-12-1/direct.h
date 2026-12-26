@@ -92,6 +92,12 @@ public:
         result = static_cast<int>(value);
         return true;
     }
+    bool read(int i, size_t& result) {
+        double value;
+        if (!read(i, value) || value != std::trunc(value) || value < 0 || value > 4294967295.0) return false;
+        result = static_cast<size_t>(value);
+        return true;
+    }
     bool read(int i, bool& result) {
         if (!js::JS_IsBool(values[i])) return false;
         result = js::JS_ToBool(ctx, values[i]) != 0;

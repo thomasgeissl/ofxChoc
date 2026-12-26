@@ -3,6 +3,7 @@ HEADER = "events/ofEvents.h"
 ENUMS = ("ofKey",)
 PRELUDE = []
 ALIASES = []
+DIRECT = {}
 EXTRA_TYPES = []
 
 

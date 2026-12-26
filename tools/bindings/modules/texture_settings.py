@@ -5,6 +5,7 @@ NAME = "TextureSettings"
 HEADER = "gl/ofTexture.h"
 PRELUDE = []
 ALIASES = [f"Object.assign(of, {{ {', '.join(f'{k}: {v}' for k, v in CONSTANTS.items())} }});"]
+DIRECT = {}
 EXTRA_TYPES = [f"  readonly {k}: {v};" for k, v in CONSTANTS.items()]
 
 

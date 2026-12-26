@@ -16,14 +16,14 @@
 inline void registerOfBindings(choc::javascript::Context &context, ofxChocDirect::Engine &engine)
 {
     context.run("of = {};");
-    registerGeneratedEvents(context);
-    registerGeneratedAppRunner(context);
-    registerGeneratedUtils(context);
+    registerGeneratedEvents(context, engine);
+    registerGeneratedAppRunner(context, engine);
+    registerGeneratedUtils(context, engine);
     registerGeneratedMath(context, engine);
     registerGeneratedGraphics(context, engine);
     registerGenerated3dGraphics(context, engine);
-    registerGeneratedTextureSettings(context);
-    registerGeneratedLighting(context);
+    registerGeneratedTextureSettings(context, engine);
+    registerGeneratedLighting(context, engine);
     registerGeneratedFiles(context);
     registerGeneratedFilePath(context);
 }

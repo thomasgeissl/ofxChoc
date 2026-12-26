@@ -71,7 +71,7 @@ def convert(t, index, offset, enums, module):
                         [f"String({var})"], f"fromJS<std::string>({slot})", "std::string")
     if base == "size_t":
         check = f"Number.isSafeInteger({var}) && {var} >= 0 && {var} <= 4294967295"
-        return Argument("number", check, [var], f"fromJS<size_t>({slot})")
+        return Argument("number", check, [var], f"fromJS<size_t>({slot})", "size_t")
     if base == "bool":
         return Argument("boolean", f'typeof {var} === "boolean"', [var], f"fromJS<bool>({slot})", "bool")
     if base in ("T", "Type"):

@@ -3,6 +3,7 @@ HEADER = "utils/ofUtils.h"
 ENUMS = ("ofTargetPlatform",)
 PRELUDE = []
 ALIASES = []
+DIRECT = {}
 EXTRA_TYPES = ["  toString(): string;"]
 SKIP = {
     "ofSystem": "shell execution",

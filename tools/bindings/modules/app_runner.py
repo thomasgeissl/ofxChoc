@@ -8,6 +8,7 @@ PRELUDE = [
     'const asRect = r => new of.Rect(r.x, r.y, r.width, r.height);',
 ]
 ALIASES = []
+DIRECT = {}
 EXTRA_TYPES = []
 
 HOST = {"ofInit", "ofSetupOpenGL", "ofCreateWindow", "ofGetMainLoop", "ofSetMainLoop",
