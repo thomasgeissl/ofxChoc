@@ -122,7 +122,7 @@ inline js::JSValue addVertex_(const Object<ofMesh>& self, Arguments& a) {
         Coordinates v0;
         if (a.read(0, v0)) {
             auto& o = self.get();
-            o.addVertex(v0);
+            o.addVertex(glm::vec3(v0));
             return a.undefined();
         }
     }
@@ -172,7 +172,7 @@ inline js::JSValue setVertex_(const Object<ofMesh>& self, Arguments& a) {
         if (a.read(0, v0) && a.read(1, v1)) {
             auto& o = self.get();
             if (v0 < o.getNumVertices()) {
-                o.setVertex(toIndex(double(v0)), v1);
+                o.setVertex(toIndex(double(v0)), glm::vec3(v1));
                 return a.undefined();
             }
         }
@@ -269,7 +269,7 @@ inline js::JSValue addNormal_(const Object<ofMesh>& self, Arguments& a) {
         Coordinates v0;
         if (a.read(0, v0)) {
             auto& o = self.get();
-            o.addNormal(v0);
+            o.addNormal(glm::vec3(v0));
             return a.undefined();
         }
     }
@@ -319,7 +319,7 @@ inline js::JSValue setNormal_(const Object<ofMesh>& self, Arguments& a) {
         if (a.read(0, v0) && a.read(1, v1)) {
             auto& o = self.get();
             if (v0 < o.getNumNormals()) {
-                o.setNormal(toIndex(double(v0)), v1);
+                o.setNormal(toIndex(double(v0)), glm::vec3(v1));
                 return a.undefined();
             }
         }

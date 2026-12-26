@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
+#include "direct.h"
 #include "nodeStore.h"
 #include <stdexcept>
 
@@ -21,85 +22,282 @@ inline std::vector<glm::vec3> points(const choc::value::Value* v) {
         result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);
     return result;
 }
-inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
+namespace direct {
+using namespace ofxChocDirect;
+template <typename T, typename Item>
+std::vector<T> copy(const std::vector<Item>& items) { return { items.begin(), items.end() }; }
+inline js::JSValue reset_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.reset();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.reset");
+}
+inline js::JSValue setTarget_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setTarget(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Object<ofNode> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setTarget(v0.get().getGlobalPosition());
+            return a.undefined();
+        }
+    }
+    return a.invalid("EasyCam.setTarget");
+}
+inline js::JSValue setDistance_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 > 0) {
+                o.setDistance(v0);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("EasyCam.setDistance");
+}
+inline js::JSValue getDistance_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getDistance());
+    }
+    return a.invalid("EasyCam.getDistance");
+}
+inline js::JSValue setDrag_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setDrag(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("EasyCam.setDrag");
+}
+inline js::JSValue getDrag_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getDrag());
+    }
+    return a.invalid("EasyCam.getDrag");
+}
+inline js::JSValue setAutoDistance_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setAutoDistance(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("EasyCam.setAutoDistance");
+}
+inline js::JSValue setRotationSensitivity_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setRotationSensitivity(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setRotationSensitivity(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("EasyCam.setRotationSensitivity");
+}
+inline js::JSValue setTranslationSensitivity_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setTranslationSensitivity(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setTranslationSensitivity(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("EasyCam.setTranslationSensitivity");
+}
+inline js::JSValue enableMouseInput_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableMouseInput();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.enableMouseInput");
+}
+inline js::JSValue disableMouseInput_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableMouseInput();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.disableMouseInput");
+}
+inline js::JSValue getMouseInputEnabled_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getMouseInputEnabled());
+    }
+    return a.invalid("EasyCam.getMouseInputEnabled");
+}
+inline js::JSValue enableMouseMiddleButton_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableMouseMiddleButton();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.enableMouseMiddleButton");
+}
+inline js::JSValue disableMouseMiddleButton_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableMouseMiddleButton();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.disableMouseMiddleButton");
+}
+inline js::JSValue getMouseMiddleButtonEnabled_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getMouseMiddleButtonEnabled());
+    }
+    return a.invalid("EasyCam.getMouseMiddleButtonEnabled");
+}
+inline js::JSValue setRelativeYAxis_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.setRelativeYAxis();
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setRelativeYAxis(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("EasyCam.setRelativeYAxis");
+}
+inline js::JSValue getRelativeYAxis_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getRelativeYAxis());
+    }
+    return a.invalid("EasyCam.getRelativeYAxis");
+}
+inline js::JSValue setUpAxis_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setUpAxis(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("EasyCam.setUpAxis");
+}
+inline js::JSValue getUpAxis_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getUpAxis());
+    }
+    return a.invalid("EasyCam.getUpAxis");
+}
+inline js::JSValue enableInertia_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableInertia();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.enableInertia");
+}
+inline js::JSValue disableInertia_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableInertia();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.disableInertia");
+}
+inline js::JSValue getInertiaEnabled_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getInertiaEnabled());
+    }
+    return a.invalid("EasyCam.getInertiaEnabled");
+}
+inline js::JSValue setControlArea_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Area v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0.width > 0 && v0.height > 0) {
+                o.setControlArea(v0);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("EasyCam.setControlArea");
+}
+inline js::JSValue clearControlArea_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clearControlArea();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.clearControlArea");
+}
+inline js::JSValue getControlArea_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getControlArea());
+    }
+    return a.invalid("EasyCam.getControlArea");
+}
+inline js::JSValue removeAllInteractions_(const Object<ofxChocNodes::EasyCam, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.removeAllInteractions();
+        return a.undefined();
+    }
+    return a.invalid("EasyCam.removeAllInteractions");
+}
+}
+inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, ofxChocNodes::Store& store) {
+    const ofxChocDirect::Class<ofxChocNodes::EasyCam, ofNode> type(engine, "EasyCam");
     ctx.registerFunction("_ofEasyCam_constructor_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 0) return {};
         return toJS(store.add(std::make_shared<ofxChocNodes::EasyCam>()));
-    });
-    ctx.registerFunction("_ofEasyCam_reset_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.reset();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_setTarget_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setTarget(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_setTarget_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setTarget(ofxChocNodes::find(store, v[1]).getGlobalPosition());
-        return {};
     });
     ctx.registerFunction("_ofEasyCam_getTarget_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         auto& o = object(store, v[0]);
         return toJS(store.add(std::make_shared<ofNode>(o.getTarget())));
-    });
-    ctx.registerFunction("_ofEasyCam_setDistance_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setDistance(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getDistance_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getDistance());
-    });
-    ctx.registerFunction("_ofEasyCam_setDrag_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setDrag(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getDrag_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getDrag());
-    });
-    ctx.registerFunction("_ofEasyCam_setAutoDistance_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setAutoDistance(fromJS<bool>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_setRotationSensitivity_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setRotationSensitivity(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_setRotationSensitivity_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setRotationSensitivity(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_setTranslationSensitivity_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setTranslationSensitivity(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_setTranslationSensitivity_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setTranslationSensitivity(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
     });
     ctx.registerFunction("_ofEasyCam_setTranslationKey_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
@@ -111,103 +309,6 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
         if (v.size() != 1) return {};
         auto& o = object(store, v[0]);
         return toJS(std::string(1, o.getTranslationKey()));
-    });
-    ctx.registerFunction("_ofEasyCam_enableMouseInput_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableMouseInput();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_disableMouseInput_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableMouseInput();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getMouseInputEnabled_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getMouseInputEnabled());
-    });
-    ctx.registerFunction("_ofEasyCam_enableMouseMiddleButton_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableMouseMiddleButton();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_disableMouseMiddleButton_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableMouseMiddleButton();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getMouseMiddleButtonEnabled_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getMouseMiddleButtonEnabled());
-    });
-    ctx.registerFunction("_ofEasyCam_setRelativeYAxis_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.setRelativeYAxis();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_setRelativeYAxis_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setRelativeYAxis(fromJS<bool>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getRelativeYAxis_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getRelativeYAxis());
-    });
-    ctx.registerFunction("_ofEasyCam_setUpAxis_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setUpAxis(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getUpAxis_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getUpAxis());
-    });
-    ctx.registerFunction("_ofEasyCam_enableInertia_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableInertia();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_disableInertia_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableInertia();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getInertiaEnabled_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getInertiaEnabled());
-    });
-    ctx.registerFunction("_ofEasyCam_setControlArea_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.setControlArea(ofRectangle(numVal(v[1]), numVal(v[2]), numVal(v[3]), numVal(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_clearControlArea_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clearControlArea();
-        return {};
-    });
-    ctx.registerFunction("_ofEasyCam_getControlArea_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto r = o.getControlArea();
-        return choc::value::createObject("", "x", r.x, "y", r.y, "width", r.width, "height", r.height);
     });
     ctx.registerFunction("_ofEasyCam_addInteraction_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 3) return {};
@@ -243,12 +344,6 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
         auto& o = object(store, v[0]);
         return toJS(o.hasInteraction(ofEasyCam::TransformType(fromJS<int>(v[1])), fromJS<int>(v[2]), fromJS<int>(v[3])));
     });
-    ctx.registerFunction("_ofEasyCam_removeAllInteractions_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.removeAllInteractions();
-        return {};
-    });
     ctx.run(R"easycam(var EasyCam = (() => {
 const key = _ofNode_key;
 const asNode = id => new of.Node(key, id);
@@ -279,48 +374,9 @@ class EasyCam extends of.Camera {
         super(key, id, a[2]);
         this.#id = id;
     }
-    reset(...a) {
-        if (a.length === 0) { _ofEasyCam_reset_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.reset");
-    }
-    setTarget(...a) {
-        if (a.length === 1 && point(a[0])) { _ofEasyCam_setTarget_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        if (a.length === 1 && a[0] instanceof of.Node) { _ofEasyCam_setTarget_1_1(this.#id, _ofNode_id(a[0])); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setTarget");
-    }
     getTarget(...a) {
         if (a.length === 0) return asNode(_ofEasyCam_getTarget_0_0(this.#id));
         throw new TypeError("Invalid arguments for EasyCam.getTarget");
-    }
-    setDistance(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && a[0] > 0) { _ofEasyCam_setDistance_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setDistance");
-    }
-    getDistance(...a) {
-        if (a.length === 0) return _ofEasyCam_getDistance_0_0(this.#id);
-        throw new TypeError("Invalid arguments for EasyCam.getDistance");
-    }
-    setDrag(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofEasyCam_setDrag_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setDrag");
-    }
-    getDrag(...a) {
-        if (a.length === 0) return _ofEasyCam_getDrag_0_0(this.#id);
-        throw new TypeError("Invalid arguments for EasyCam.getDrag");
-    }
-    setAutoDistance(...a) {
-        if (a.length === 1 && typeof a[0] === "boolean") { _ofEasyCam_setAutoDistance_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setAutoDistance");
-    }
-    setRotationSensitivity(...a) {
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofEasyCam_setRotationSensitivity_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 1 && point(a[0])) { _ofEasyCam_setRotationSensitivity_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setRotationSensitivity");
-    }
-    setTranslationSensitivity(...a) {
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofEasyCam_setTranslationSensitivity_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 1 && point(a[0])) { _ofEasyCam_setTranslationSensitivity_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setTranslationSensitivity");
     }
     setTranslationKey(...a) {
         if (a.length === 1 && typeof a[0] === "string" && /^[\x20-\x7e]$/.test(a[0])) { _ofEasyCam_setTranslationKey_0_1(this.#id, a[0].charCodeAt(0)); return this; }
@@ -329,72 +385,6 @@ class EasyCam extends of.Camera {
     getTranslationKey(...a) {
         if (a.length === 0) return _ofEasyCam_getTranslationKey_0_0(this.#id);
         throw new TypeError("Invalid arguments for EasyCam.getTranslationKey");
-    }
-    enableMouseInput(...a) {
-        if (a.length === 0) { _ofEasyCam_enableMouseInput_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.enableMouseInput");
-    }
-    disableMouseInput(...a) {
-        if (a.length === 0) { _ofEasyCam_disableMouseInput_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.disableMouseInput");
-    }
-    getMouseInputEnabled(...a) {
-        if (a.length === 0) return _ofEasyCam_getMouseInputEnabled_0_0(this.#id);
-        throw new TypeError("Invalid arguments for EasyCam.getMouseInputEnabled");
-    }
-    enableMouseMiddleButton(...a) {
-        if (a.length === 0) { _ofEasyCam_enableMouseMiddleButton_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.enableMouseMiddleButton");
-    }
-    disableMouseMiddleButton(...a) {
-        if (a.length === 0) { _ofEasyCam_disableMouseMiddleButton_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.disableMouseMiddleButton");
-    }
-    getMouseMiddleButtonEnabled(...a) {
-        if (a.length === 0) return _ofEasyCam_getMouseMiddleButtonEnabled_0_0(this.#id);
-        throw new TypeError("Invalid arguments for EasyCam.getMouseMiddleButtonEnabled");
-    }
-    setRelativeYAxis(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) { _ofEasyCam_setRelativeYAxis_0_0(this.#id); return this; }
-        if (a.length === 1 && typeof a[0] === "boolean") { _ofEasyCam_setRelativeYAxis_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setRelativeYAxis");
-    }
-    getRelativeYAxis(...a) {
-        if (a.length === 0) return _ofEasyCam_getRelativeYAxis_0_0(this.#id);
-        throw new TypeError("Invalid arguments for EasyCam.getRelativeYAxis");
-    }
-    setUpAxis(...a) {
-        if (a.length === 1 && point(a[0])) { _ofEasyCam_setUpAxis_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setUpAxis");
-    }
-    getUpAxis(...a) {
-        if (a.length === 0) return asVec3(_ofEasyCam_getUpAxis_0_0(this.#id));
-        throw new TypeError("Invalid arguments for EasyCam.getUpAxis");
-    }
-    enableInertia(...a) {
-        if (a.length === 0) { _ofEasyCam_enableInertia_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.enableInertia");
-    }
-    disableInertia(...a) {
-        if (a.length === 0) { _ofEasyCam_disableInertia_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.disableInertia");
-    }
-    getInertiaEnabled(...a) {
-        if (a.length === 0) return _ofEasyCam_getInertiaEnabled_0_0(this.#id);
-        throw new TypeError("Invalid arguments for EasyCam.getInertiaEnabled");
-    }
-    setControlArea(...a) {
-        if (a.length === 1 && rect(a[0]) && a[0].width > 0 && a[0].height > 0) { _ofEasyCam_setControlArea_0_1(this.#id, a[0].x, a[0].y, a[0].width, a[0].height); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.setControlArea");
-    }
-    clearControlArea(...a) {
-        if (a.length === 0) { _ofEasyCam_clearControlArea_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.clearControlArea");
-    }
-    getControlArea(...a) {
-        if (a.length === 0) return asRect(_ofEasyCam_getControlArea_0_0(this.#id));
-        throw new TypeError("Invalid arguments for EasyCam.getControlArea");
     }
     addInteraction(...a) {
         while (a.length && a[a.length-1] === undefined) a.pop();
@@ -414,13 +404,35 @@ class EasyCam extends of.Camera {
         if (a.length === 3 && [0, 1, 2, 3, 4].includes(a[0]) && isInt(a[1]) && isInt(a[2])) return _ofEasyCam_hasInteraction_0_3(this.#id, a[0], a[1], a[2]);
         throw new TypeError("Invalid arguments for EasyCam.hasInteraction");
     }
-    removeAllInteractions(...a) {
-        if (a.length === 0) { _ofEasyCam_removeAllInteractions_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for EasyCam.removeAllInteractions");
-    }
 }
 Object.assign(EasyCam, { TRANSFORM_NONE: 0, TRANSFORM_ROTATE: 1, TRANSFORM_TRANSLATE_XY: 2, TRANSFORM_TRANSLATE_Z: 3, TRANSFORM_SCALE: 4 });
 return EasyCam;
 })())easycam");
+    type.add<direct::reset_>("reset");
+    type.add<direct::setTarget_>("setTarget");
+    type.add<direct::setDistance_>("setDistance");
+    type.add<direct::getDistance_>("getDistance");
+    type.add<direct::setDrag_>("setDrag");
+    type.add<direct::getDrag_>("getDrag");
+    type.add<direct::setAutoDistance_>("setAutoDistance");
+    type.add<direct::setRotationSensitivity_>("setRotationSensitivity");
+    type.add<direct::setTranslationSensitivity_>("setTranslationSensitivity");
+    type.add<direct::enableMouseInput_>("enableMouseInput");
+    type.add<direct::disableMouseInput_>("disableMouseInput");
+    type.add<direct::getMouseInputEnabled_>("getMouseInputEnabled");
+    type.add<direct::enableMouseMiddleButton_>("enableMouseMiddleButton");
+    type.add<direct::disableMouseMiddleButton_>("disableMouseMiddleButton");
+    type.add<direct::getMouseMiddleButtonEnabled_>("getMouseMiddleButtonEnabled");
+    type.add<direct::setRelativeYAxis_>("setRelativeYAxis");
+    type.add<direct::getRelativeYAxis_>("getRelativeYAxis");
+    type.add<direct::setUpAxis_>("setUpAxis");
+    type.add<direct::getUpAxis_>("getUpAxis");
+    type.add<direct::enableInertia_>("enableInertia");
+    type.add<direct::disableInertia_>("disableInertia");
+    type.add<direct::getInertiaEnabled_>("getInertiaEnabled");
+    type.add<direct::setControlArea_>("setControlArea");
+    type.add<direct::clearControlArea_>("clearControlArea");
+    type.add<direct::getControlArea_>("getControlArea");
+    type.add<direct::removeAllInteractions_>("removeAllInteractions");
 }
 }

@@ -8,18 +8,20 @@ HEADER = "graphics/ofPolyline.h"
 CLASS = "ofPolyline_"
 VERTEX = "ofPolyline::VertexType"
 RESOLUTIONS = ("circleResolution", "curveResolution")
-# Replaces the mutable operator[]. The store lookup comes from the emitter.
-EXTRA_NATIVE = objects.register("_ofPolyline_setVertex", 5, [
-    "object(store, v[0])[fromJS<int>(v[1])] =",
-    "    ofPolyline::VertexType(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]));",
-    "return {};"])
-EXTRA_JS = """    setVertex(i, p) {
-        if (!Number.isInteger(i) || i < 0 || i >= this.size() || !point(p))
-            throw new TypeError("Invalid arguments for Polyline.setVertex");
-        _ofPolyline_setVertex(this.#id, i, p.x, p.y, p.z ?? 0);
-        return this;
-    }
-    *[Symbol.iterator]() { yield* this.getVertices(); }""".split("\n")
+DIRECT = {}
+# Replaces the mutable operator[].
+DIRECT_NATIVE = """inline js::JSValue setVertex_(const Object<ofPolyline>& self, Arguments& a) {
+    Integer i;
+    Coordinates p;
+    if (a.size < 2 || !a.read(0, i) || !a.read(1, p)) return a.invalid("Polyline.setVertex");
+    auto& o = self.get();
+    if (i < 0 || size_t(i) >= o.size()) return a.invalid("Polyline.setVertex");
+    o[i] = p;
+    return a.undefined();
+}""".split("\n")
+EXTRA_DIRECT = {"setVertex": "direct::setVertex_"}
+EXTRA_NATIVE = []
+EXTRA_JS = ["    *[Symbol.iterator]() { yield* this.getVertices(); }"]
 # Lets other modules return polylines.
 EPILOGUE = ["globalThis._ofPolyline_wrap = wrap;"]
 EXTRA_TYPES = ["  setVertex(index: number, p: { x: number; y: number; z?: number }): this;",
@@ -71,9 +73,35 @@ def check(f, param, var):
     return ""
 
 
+def require(f, param, i):
+    """The checks of the methods that JavaScript calls directly."""
+    name = param["name"]
+    if name in RESOLUTIONS:
+        return f"v{i} > 0"
+    if f["js"] == "getVertex" and name == "index":
+        return f"v{i} >= 0 && size_t(v{i}) < o.size()"
+    if f["name"] == "insertVertex" and name == "index":
+        return f"v{i} >= 0 && size_t(v{i}) <= o.size()"
+    if name == "findex":
+        return f"std::abs(v{i}) < 2147483647.f"
+    if name == "axis":
+        return f"std::hypot(v{i}.x, v{i}.y, v{i}.z) > 0"
+    raise ValueError(f"No C++ check for {name} of Polyline.{f['js']}")
+
+
 def before(f):
-    # The native function reads the first vertex unconditionally.
-    return ["if (o.size() == 0) return toJS(false);"] if f["name"] == "inside" else []
+    return []
+
+
+def expression(f, values):
+    if f["name"] == "inside":
+        return f"o.size() > 0 && o.inside({values})"  # the native function reads the first vertex unconditionally
+    # The functions for mutable references mark the polyline as changed.
+    if f["js"] == "getVertex":
+        return f"std::as_const(o)[{values}]"
+    if f["name"] == "getVertices":
+        return "std::as_const(o).getVertices()"
+    return None
 
 
 def after(f):

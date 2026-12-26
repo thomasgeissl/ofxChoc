@@ -55,9 +55,11 @@ convert one argument. The functions try the overloads in the same order as befor
 A method stays in JavaScript if it returns an object, or has arrays or matrices as parameters. The same
 goes for JavaScript from `prepare()`, unless `DIRECT` contains the method with C++ lines that do the same.
 
-The object modules `mesh` and `pixels` also define `DIRECT`. There the JavaScript class extends a native
+The object modules `mesh`, `pixels`, `polyline`, `node`, `camera` and `easyCam` also define `DIRECT`. There the JavaScript class extends a native
 base class, whose instances hold the native object, and methods are C++ functions on the prototype.
-These can return points, colors and arrays of both. `require()` in the module contains the C++ versions of
+Subclasses such as `of.Camera` share the native object of `of.Node`, so they need no native base class.
+`STORED` names the C++ class in the store, and calls on other nodes throw.
+These functions can return points, colors, rectangles, quaternions, matrices and arrays of points and colors. `require()` in the module contains the C++ versions of
 the checks in `check()`. Generated functions look the native object up after reading the arguments,
 because getters can destroy it. Constructors, static functions and methods with other objects, strings or
 replaced C++ bodies still use JavaScript and CHOC.
@@ -1230,7 +1232,8 @@ Run `python3 ofJsRuntime/tests/bundler.py /path/to/ofJsRuntime /path/to/esbuild`
 `ownership.h`. When the wrapper becomes unreachable, the token's finalizer
 removes the native object. Temporaries are released at once, and `destroy()`
 releases an object early. To add a class, define its policy, add its store to
-`Registry` and handle its kind in `Registry::release()`. A module with `BASE` emits a
+`Registry` and handle its kind in `Registry::release()`. Classes with direct functions need
+neither a token nor `Registry::release()`, because their native base class removes the object. A module with `BASE` emits a
 subclass and shares the store and token of its base class. `BASE_KEY`, `BASE_OBJECT` and
 `BASE_TS` name base classes that do not derive from `of.Node`.
 

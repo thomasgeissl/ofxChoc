@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
+#include "direct.h"
 #include <stdexcept>
 
 namespace ofxChocGenerated::polyline {
@@ -20,7 +21,867 @@ inline std::vector<ofPolyline::VertexType> points(const choc::value::Value* v) {
         result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);
     return result;
 }
-inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPolyline>& store) {
+namespace direct {
+using namespace ofxChocDirect;
+template <typename T, typename Item>
+std::vector<T> copy(const std::vector<Item>& items) { return { items.begin(), items.end() }; }
+inline js::JSValue clear_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clear();
+        return a.undefined();
+    }
+    return a.invalid("Polyline.clear");
+}
+inline js::JSValue addVertex_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addVertex(ofPolyline::VertexType(v0));
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        float v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.addVertex(v0, v1);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.addVertex(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.addVertex");
+}
+inline js::JSValue addVertices_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        std::vector<Coordinates> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addVertices(copy<ofPolyline::VertexType>(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.addVertices");
+}
+inline js::JSValue insertVertex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 2) {
+        Coordinates v0;
+        Integer v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v1 >= 0 && size_t(v1) <= o.size()) {
+                o.insertVertex(ofPolyline::VertexType(v0), v1);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2;
+        Integer v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            if (v3 >= 0 && size_t(v3) <= o.size()) {
+                o.insertVertex(v0, v1, v2, v3);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.insertVertex");
+}
+inline js::JSValue removeVertex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.removeVertex(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.removeVertex");
+}
+inline js::JSValue resize_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.resize(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.resize");
+}
+inline js::JSValue size_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.size());
+    }
+    return a.invalid("Polyline.size");
+}
+inline js::JSValue getVertex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 >= 0 && size_t(v0) < o.size()) {
+                return a.result(std::as_const(o)[v0]);
+            }
+        }
+    }
+    return a.invalid("Polyline.getVertex");
+}
+inline js::JSValue getVertices_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(std::as_const(o).getVertices());
+    }
+    return a.invalid("Polyline.getVertices");
+}
+inline js::JSValue lineTo_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.lineTo(ofPolyline::VertexType(v0));
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        float v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.lineTo(v0, v1);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.lineTo(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.lineTo");
+}
+inline js::JSValue arc_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 6) {
+        Coordinates v0;
+        float v1, v2, v3, v4;
+        bool v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            auto& o = self.get();
+            o.arc(ofPolyline::VertexType(v0), v1, v2, v3, v4, v5);
+            return a.undefined();
+        }
+    }
+    if (a.size == 7) {
+        Coordinates v0;
+        float v1, v2, v3, v4;
+        bool v5;
+        Integer v6;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6)) {
+            auto& o = self.get();
+            if (v6 > 0) {
+                o.arc(ofPolyline::VertexType(v0), v1, v2, v3, v4, v5, v6);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 5) {
+        Coordinates v0;
+        float v1, v2, v3, v4;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4)) {
+            auto& o = self.get();
+            o.arc(ofPolyline::VertexType(v0), v1, v2, v3, v4);
+            return a.undefined();
+        }
+    }
+    if (a.size == 6) {
+        Coordinates v0;
+        float v1, v2, v3, v4;
+        Integer v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            auto& o = self.get();
+            if (v5 > 0) {
+                o.arc(ofPolyline::VertexType(v0), v1, v2, v3, v4, v5);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 6) {
+        float v0, v1, v2, v3, v4, v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            auto& o = self.get();
+            o.arc(v0, v1, v2, v3, v4, v5);
+            return a.undefined();
+        }
+    }
+    if (a.size == 7) {
+        float v0, v1, v2, v3, v4, v5;
+        Integer v6;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6)) {
+            auto& o = self.get();
+            if (v6 > 0) {
+                o.arc(v0, v1, v2, v3, v4, v5, v6);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 8) {
+        float v0, v1, v2, v3, v4, v5, v6;
+        Integer v7;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6) && a.read(7, v7)) {
+            auto& o = self.get();
+            if (v7 > 0) {
+                o.arc(v0, v1, v2, v3, v4, v5, v6, v7);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.arc");
+}
+inline js::JSValue arcNegative_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 5) {
+        Coordinates v0;
+        float v1, v2, v3, v4;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4)) {
+            auto& o = self.get();
+            o.arcNegative(ofPolyline::VertexType(v0), v1, v2, v3, v4);
+            return a.undefined();
+        }
+    }
+    if (a.size == 6) {
+        Coordinates v0;
+        float v1, v2, v3, v4;
+        Integer v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            auto& o = self.get();
+            if (v5 > 0) {
+                o.arcNegative(ofPolyline::VertexType(v0), v1, v2, v3, v4, v5);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 6) {
+        float v0, v1, v2, v3, v4, v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            auto& o = self.get();
+            o.arcNegative(v0, v1, v2, v3, v4, v5);
+            return a.undefined();
+        }
+    }
+    if (a.size == 7) {
+        float v0, v1, v2, v3, v4, v5;
+        Integer v6;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6)) {
+            auto& o = self.get();
+            if (v6 > 0) {
+                o.arcNegative(v0, v1, v2, v3, v4, v5, v6);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 8) {
+        float v0, v1, v2, v3, v4, v5, v6;
+        Integer v7;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6) && a.read(7, v7)) {
+            auto& o = self.get();
+            if (v7 > 0) {
+                o.arcNegative(v0, v1, v2, v3, v4, v5, v6, v7);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.arcNegative");
+}
+inline js::JSValue curveTo_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.curveTo(ofPolyline::VertexType(v0));
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        Coordinates v0;
+        Integer v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v1 > 0) {
+                o.curveTo(ofPolyline::VertexType(v0), v1);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 2) {
+        float v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.curveTo(v0, v1);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.curveTo(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2;
+        Integer v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            if (v3 > 0) {
+                o.curveTo(v0, v1, v2, v3);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.curveTo");
+}
+inline js::JSValue bezierTo_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 3) {
+        Coordinates v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.bezierTo(ofPolyline::VertexType(v0), ofPolyline::VertexType(v1), ofPolyline::VertexType(v2));
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        Coordinates v0, v1, v2;
+        Integer v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            if (v3 > 0) {
+                o.bezierTo(ofPolyline::VertexType(v0), ofPolyline::VertexType(v1), ofPolyline::VertexType(v2), v3);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 6) {
+        float v0, v1, v2, v3, v4, v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            auto& o = self.get();
+            o.bezierTo(v0, v1, v2, v3, v4, v5);
+            return a.undefined();
+        }
+    }
+    if (a.size == 7) {
+        float v0, v1, v2, v3, v4, v5;
+        Integer v6;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6)) {
+            auto& o = self.get();
+            if (v6 > 0) {
+                o.bezierTo(v0, v1, v2, v3, v4, v5, v6);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 9) {
+        float v0, v1, v2, v3, v4, v5, v6, v7, v8;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6) && a.read(7, v7) && a.read(8, v8)) {
+            auto& o = self.get();
+            o.bezierTo(v0, v1, v2, v3, v4, v5, v6, v7, v8);
+            return a.undefined();
+        }
+    }
+    if (a.size == 10) {
+        float v0, v1, v2, v3, v4, v5, v6, v7, v8;
+        Integer v9;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6) && a.read(7, v7) && a.read(8, v8) && a.read(9, v9)) {
+            auto& o = self.get();
+            if (v9 > 0) {
+                o.bezierTo(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.bezierTo");
+}
+inline js::JSValue quadBezierTo_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 9) {
+        float v0, v1, v2, v3, v4, v5, v6, v7, v8;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6) && a.read(7, v7) && a.read(8, v8)) {
+            auto& o = self.get();
+            o.quadBezierTo(v0, v1, v2, v3, v4, v5, v6, v7, v8);
+            return a.undefined();
+        }
+    }
+    if (a.size == 10) {
+        float v0, v1, v2, v3, v4, v5, v6, v7, v8;
+        Integer v9;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6) && a.read(7, v7) && a.read(8, v8) && a.read(9, v9)) {
+            auto& o = self.get();
+            if (v9 > 0) {
+                o.quadBezierTo(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 3) {
+        Coordinates v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.quadBezierTo(ofPolyline::VertexType(v0), ofPolyline::VertexType(v1), ofPolyline::VertexType(v2));
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        Coordinates v0, v1, v2;
+        Integer v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            if (v3 > 0) {
+                o.quadBezierTo(ofPolyline::VertexType(v0), ofPolyline::VertexType(v1), ofPolyline::VertexType(v2), v3);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 6) {
+        float v0, v1, v2, v3, v4, v5;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5)) {
+            auto& o = self.get();
+            o.quadBezierTo(v0, v1, v2, v3, v4, v5);
+            return a.undefined();
+        }
+    }
+    if (a.size == 7) {
+        float v0, v1, v2, v3, v4, v5;
+        Integer v6;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4) && a.read(5, v5) && a.read(6, v6)) {
+            auto& o = self.get();
+            if (v6 > 0) {
+                o.quadBezierTo(v0, v1, v2, v3, v4, v5, v6);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.quadBezierTo");
+}
+inline js::JSValue simplify_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.simplify();
+        o.flagHasChanged();
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.simplify(v0);
+            o.flagHasChanged();
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.simplify");
+}
+inline js::JSValue rotateDeg_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 2) {
+        float v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (std::hypot(v1.x, v1.y, v1.z) > 0) {
+                o.rotateDeg(v0, glm::vec3(v1));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.rotateDeg");
+}
+inline js::JSValue rotateRad_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 2) {
+        float v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (std::hypot(v1.x, v1.y, v1.z) > 0) {
+                o.rotateRad(v0, glm::vec3(v1));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Polyline.rotateRad");
+}
+inline js::JSValue translate_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.translate(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.translate");
+}
+inline js::JSValue scale_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 2) {
+        float v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.scale(v0, v1);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.scale");
+}
+inline js::JSValue close_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.close();
+        return a.undefined();
+    }
+    return a.invalid("Polyline.close");
+}
+inline js::JSValue setClosed_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setClosed(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.setClosed");
+}
+inline js::JSValue isClosed_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.isClosed());
+    }
+    return a.invalid("Polyline.isClosed");
+}
+inline js::JSValue hasChanged_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.hasChanged());
+    }
+    return a.invalid("Polyline.hasChanged");
+}
+inline js::JSValue flagHasChanged_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.flagHasChanged();
+        return a.undefined();
+    }
+    return a.invalid("Polyline.flagHasChanged");
+}
+inline js::JSValue inside_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 2) {
+        float v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            return a.result(o.size() > 0 && o.inside(v0, v1));
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.size() > 0 && o.inside(ofPolyline::VertexType(v0)));
+        }
+    }
+    return a.invalid("Polyline.inside");
+}
+inline js::JSValue getBoundingBox_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getBoundingBox());
+    }
+    return a.invalid("Polyline.getBoundingBox");
+}
+inline js::JSValue getPerimeter_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getPerimeter());
+    }
+    return a.invalid("Polyline.getPerimeter");
+}
+inline js::JSValue getArea_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getArea());
+    }
+    return a.invalid("Polyline.getArea");
+}
+inline js::JSValue getCentroid2D_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getCentroid2D());
+    }
+    return a.invalid("Polyline.getCentroid2D");
+}
+inline js::JSValue getClosestPoint_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getClosestPoint(ofPolyline::VertexType(v0)));
+        }
+    }
+    return a.invalid("Polyline.getClosestPoint");
+}
+inline js::JSValue getIndexAtLength_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getIndexAtLength(v0));
+        }
+    }
+    return a.invalid("Polyline.getIndexAtLength");
+}
+inline js::JSValue getIndexAtPercent_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getIndexAtPercent(v0));
+        }
+    }
+    return a.invalid("Polyline.getIndexAtPercent");
+}
+inline js::JSValue getLengthAtIndex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getLengthAtIndex(v0));
+        }
+    }
+    return a.invalid("Polyline.getLengthAtIndex");
+}
+inline js::JSValue getLengthAtIndexInterpolated_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (std::abs(v0) < 2147483647.f) {
+                return a.result(o.getLengthAtIndexInterpolated(v0));
+            }
+        }
+    }
+    return a.invalid("Polyline.getLengthAtIndexInterpolated");
+}
+inline js::JSValue getPointAtLength_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getPointAtLength(v0));
+        }
+    }
+    return a.invalid("Polyline.getPointAtLength");
+}
+inline js::JSValue getPointAtPercent_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getPointAtPercent(v0));
+        }
+    }
+    return a.invalid("Polyline.getPointAtPercent");
+}
+inline js::JSValue getPointAtIndexInterpolated_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (std::abs(v0) < 2147483647.f) {
+                return a.result(o.getPointAtIndexInterpolated(v0));
+            }
+        }
+    }
+    return a.invalid("Polyline.getPointAtIndexInterpolated");
+}
+inline js::JSValue getRotationAtIndex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getRotationAtIndex(v0));
+        }
+    }
+    return a.invalid("Polyline.getRotationAtIndex");
+}
+inline js::JSValue getRotationAtIndexInterpolated_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (std::abs(v0) < 2147483647.f) {
+                return a.result(o.getRotationAtIndexInterpolated(v0));
+            }
+        }
+    }
+    return a.invalid("Polyline.getRotationAtIndexInterpolated");
+}
+inline js::JSValue getDegreesAtIndex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getDegreesAtIndex(v0));
+        }
+    }
+    return a.invalid("Polyline.getDegreesAtIndex");
+}
+inline js::JSValue getDegreesAtIndexInterpolated_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (std::abs(v0) < 2147483647.f) {
+                return a.result(o.getDegreesAtIndexInterpolated(v0));
+            }
+        }
+    }
+    return a.invalid("Polyline.getDegreesAtIndexInterpolated");
+}
+inline js::JSValue getRadiansAtIndex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getRadiansAtIndex(v0));
+        }
+    }
+    return a.invalid("Polyline.getRadiansAtIndex");
+}
+inline js::JSValue getRadiansAtIndexInterpolated_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (std::abs(v0) < 2147483647.f) {
+                return a.result(o.getRadiansAtIndexInterpolated(v0));
+            }
+        }
+    }
+    return a.invalid("Polyline.getRadiansAtIndexInterpolated");
+}
+inline js::JSValue getTangentAtIndex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getTangentAtIndex(v0));
+        }
+    }
+    return a.invalid("Polyline.getTangentAtIndex");
+}
+inline js::JSValue getTangentAtIndexInterpolated_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (std::abs(v0) < 2147483647.f) {
+                return a.result(o.getTangentAtIndexInterpolated(v0));
+            }
+        }
+    }
+    return a.invalid("Polyline.getTangentAtIndexInterpolated");
+}
+inline js::JSValue getNormalAtIndex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getNormalAtIndex(v0));
+        }
+    }
+    return a.invalid("Polyline.getNormalAtIndex");
+}
+inline js::JSValue getNormalAtIndexInterpolated_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (std::abs(v0) < 2147483647.f) {
+                return a.result(o.getNormalAtIndexInterpolated(v0));
+            }
+        }
+    }
+    return a.invalid("Polyline.getNormalAtIndexInterpolated");
+}
+inline js::JSValue getWrappedIndex_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 1) {
+        Integer v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.getWrappedIndex(v0));
+        }
+    }
+    return a.invalid("Polyline.getWrappedIndex");
+}
+inline js::JSValue setRightVector_(const Object<ofPolyline>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.setRightVector();
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setRightVector(ofPolyline::VertexType(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Polyline.setRightVector");
+}
+inline js::JSValue getRightVector_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getRightVector());
+    }
+    return a.invalid("Polyline.getRightVector");
+}
+inline js::JSValue draw_(const Object<ofPolyline>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.draw();
+        return a.undefined();
+    }
+    return a.invalid("Polyline.draw");
+}
+inline js::JSValue setVertex_(const Object<ofPolyline>& self, Arguments& a) {
+    Integer i;
+    Coordinates p;
+    if (a.size < 2 || !a.read(0, i) || !a.read(1, p)) return a.invalid("Polyline.setVertex");
+    auto& o = self.get();
+    if (i < 0 || size_t(i) >= o.size()) return a.invalid("Polyline.setVertex");
+    o[i] = p;
+    return a.undefined();
+}
+}
+inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, ObjectStore<ofPolyline>& store) {
+    const ofxChocDirect::Class<ofPolyline> type(engine, "Polyline", store);
     ctx.registerFunction("_ofPolyline_destroy", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         store.remove(int(numVal(v[0], -1)));
@@ -30,12 +891,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPolyline>& store)
         if (v.size() != 1) return {};
         auto copy = object(store, v[0]);
         return toJS(store.add(std::make_shared<ofPolyline>(std::move(copy))));
-    });
-    ctx.registerFunction("_ofPolyline_setVertex", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        object(store, v[0])[fromJS<int>(v[1])] =
-            ofPolyline::VertexType(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]));
-        return {};
     });
     ctx.registerFunction("_ofPolyline_constructor_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 0) return {};
@@ -48,270 +903,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPolyline>& store)
     ctx.registerFunction("_ofPolyline_fromRectangle_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 4) return {};
         return toJS(store.add(std::make_shared<ofPolyline>(ofPolyline::fromRectangle(ofRectangle(numVal(v[0]), numVal(v[1]), numVal(v[2]), numVal(v[3]))))));
-    });
-    ctx.registerFunction("_ofPolyline_clear_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clear();
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_addVertex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.addVertex(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_addVertex_1_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.addVertex(fromJS<float>(v[1]), fromJS<float>(v[2]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_addVertex_1_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.addVertex(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_addVertices_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.addVertices(points(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_insertVertex_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.insertVertex(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<int>(v[4]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_insertVertex_1_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.insertVertex(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<int>(v[4]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_removeVertex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.removeVertex(fromJS<int>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_resize_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.resize(fromJS<size_t>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_size_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.size());
-    });
-    ctx.registerFunction("_ofPolyline_getVertex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o[fromJS<int>(v[1])];
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getVertices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto& p = o.getVertices();
-        return choc::value::createArray(uint32_t(p.size() * 3),
-            [&](uint32_t i) { return double(p[i / 3][i % 3]); });
-    });
-    ctx.registerFunction("_ofPolyline_lineTo_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.lineTo(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_lineTo_1_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.lineTo(fromJS<float>(v[1]), fromJS<float>(v[2]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_lineTo_1_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.lineTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arc_0_6", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 9) return {};
-        auto& o = object(store, v[0]);
-        o.arc(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<bool>(v[8]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arc_0_7", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 10) return {};
-        auto& o = object(store, v[0]);
-        o.arc(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<bool>(v[8]), fromJS<int>(v[9]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arc_1_5", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.arc(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arc_1_6", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 9) return {};
-        auto& o = object(store, v[0]);
-        o.arc(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<int>(v[8]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arc_2_6", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.arc(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arc_2_7", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.arc(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<int>(v[7]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arc_3_8", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 9) return {};
-        auto& o = object(store, v[0]);
-        o.arc(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<int>(v[8]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arcNegative_0_5", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.arcNegative(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arcNegative_0_6", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 9) return {};
-        auto& o = object(store, v[0]);
-        o.arcNegative(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<int>(v[8]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arcNegative_1_6", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.arcNegative(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arcNegative_1_7", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.arcNegative(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<int>(v[7]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_arcNegative_2_8", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 9) return {};
-        auto& o = object(store, v[0]);
-        o.arcNegative(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<int>(v[8]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_curveTo_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.curveTo(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_curveTo_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.curveTo(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), fromJS<int>(v[4]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_curveTo_1_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.curveTo(fromJS<float>(v[1]), fromJS<float>(v[2]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_curveTo_1_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.curveTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_curveTo_1_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.curveTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<int>(v[4]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_bezierTo_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 10) return {};
-        auto& o = object(store, v[0]);
-        o.bezierTo(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofPolyline::VertexType(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])), ofPolyline::VertexType(fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_bezierTo_0_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 11) return {};
-        auto& o = object(store, v[0]);
-        o.bezierTo(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofPolyline::VertexType(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])), ofPolyline::VertexType(fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9])), fromJS<int>(v[10]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_bezierTo_1_6", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.bezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_bezierTo_1_7", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.bezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<int>(v[7]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_bezierTo_2_9", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 10) return {};
-        auto& o = object(store, v[0]);
-        o.bezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_bezierTo_2_10", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 11) return {};
-        auto& o = object(store, v[0]);
-        o.bezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9]), fromJS<int>(v[10]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_quadBezierTo_0_9", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 10) return {};
-        auto& o = object(store, v[0]);
-        o.quadBezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_quadBezierTo_0_10", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 11) return {};
-        auto& o = object(store, v[0]);
-        o.quadBezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9]), fromJS<int>(v[10]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_quadBezierTo_1_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 10) return {};
-        auto& o = object(store, v[0]);
-        o.quadBezierTo(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofPolyline::VertexType(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])), ofPolyline::VertexType(fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_quadBezierTo_1_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 11) return {};
-        auto& o = object(store, v[0]);
-        o.quadBezierTo(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofPolyline::VertexType(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])), ofPolyline::VertexType(fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9])), fromJS<int>(v[10]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_quadBezierTo_2_6", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.quadBezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_quadBezierTo_2_7", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.quadBezierTo(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<int>(v[7]));
-        return {};
     });
     ctx.registerFunction("_ofPolyline_getSmoothed_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
@@ -332,235 +923,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPolyline>& store)
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
         return toJS(store.add(std::make_shared<ofPolyline>(o.getResampledByCount(fromJS<int>(v[1])))));
-    });
-    ctx.registerFunction("_ofPolyline_simplify_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.simplify();
-        o.flagHasChanged();
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_simplify_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.simplify(fromJS<float>(v[1]));
-        o.flagHasChanged();
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_rotateDeg_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.rotateDeg(fromJS<float>(v[1]), glm::vec3(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_rotateRad_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.rotateRad(fromJS<float>(v[1]), glm::vec3(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_translate_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.translate(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_scale_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.scale(fromJS<float>(v[1]), fromJS<float>(v[2]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_close_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.close();
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_setClosed_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setClosed(fromJS<bool>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_isClosed_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.isClosed());
-    });
-    ctx.registerFunction("_ofPolyline_hasChanged_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.hasChanged());
-    });
-    ctx.registerFunction("_ofPolyline_flagHasChanged_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.flagHasChanged();
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_inside_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        if (o.size() == 0) return toJS(false);
-        return toJS(o.inside(fromJS<float>(v[1]), fromJS<float>(v[2])));
-    });
-    ctx.registerFunction("_ofPolyline_inside_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        if (o.size() == 0) return toJS(false);
-        return toJS(o.inside(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]))));
-    });
-    ctx.registerFunction("_ofPolyline_getBoundingBox_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto r = o.getBoundingBox();
-        return choc::value::createObject("", "x", r.x, "y", r.y, "width", r.width, "height", r.height);
-    });
-    ctx.registerFunction("_ofPolyline_getPerimeter_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getPerimeter());
-    });
-    ctx.registerFunction("_ofPolyline_getArea_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getArea());
-    });
-    ctx.registerFunction("_ofPolyline_getCentroid2D_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getCentroid2D();
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getClosestPoint_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getClosestPoint(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getIndexAtLength_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getIndexAtLength(fromJS<float>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getIndexAtPercent_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getIndexAtPercent(fromJS<float>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getLengthAtIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getLengthAtIndex(fromJS<int>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getLengthAtIndexInterpolated_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getLengthAtIndexInterpolated(fromJS<float>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getPointAtLength_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getPointAtLength(fromJS<float>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getPointAtPercent_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getPointAtPercent(fromJS<float>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getPointAtIndexInterpolated_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getPointAtIndexInterpolated(fromJS<float>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getRotationAtIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getRotationAtIndex(fromJS<int>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getRotationAtIndexInterpolated_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getRotationAtIndexInterpolated(fromJS<float>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getDegreesAtIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getDegreesAtIndex(fromJS<int>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getDegreesAtIndexInterpolated_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getDegreesAtIndexInterpolated(fromJS<float>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getRadiansAtIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getRadiansAtIndex(fromJS<int>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getRadiansAtIndexInterpolated_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getRadiansAtIndexInterpolated(fromJS<float>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_getTangentAtIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getTangentAtIndex(fromJS<int>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getTangentAtIndexInterpolated_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getTangentAtIndexInterpolated(fromJS<float>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getNormalAtIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getNormalAtIndex(fromJS<int>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getNormalAtIndexInterpolated_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getNormalAtIndexInterpolated(fromJS<float>(v[1]));
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_getWrappedIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getWrappedIndex(fromJS<int>(v[1])));
-    });
-    ctx.registerFunction("_ofPolyline_setRightVector_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.setRightVector();
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_setRightVector_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setRightVector(ofPolyline::VertexType(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofPolyline_getRightVector_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getRightVector();
-        return pointValue(p);
-    });
-    ctx.registerFunction("_ofPolyline_draw_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.draw();
-        return {};
     });
     ctx.run(R"polyline(var Polyline = (() => {
 const key = Symbol();
@@ -584,113 +946,16 @@ const create = a => {
         if (a.length === 1 && points(a[0])) return _ofPolyline_constructor_1_1(flat(a[0]));
     throw new TypeError("Invalid arguments for Polyline");
 };
-class Polyline {
+class Polyline extends _ofPolyline_Object {
     #id;
-    #owner;
     constructor(...a) {
-        this.#id = a[0] === key ? a[1] : create(a);
-        this.#owner = _ofxChoc_own("polyline", this.#id);
+        const id = a[0] === key ? a[1] : create(a);
+        super(id);
+        this.#id = id;
     }
     static fromRectangle(...a) {
         if (a.length === 1 && rect(a[0])) return wrap(_ofPolyline_fromRectangle_0_1(a[0].x, a[0].y, a[0].width, a[0].height));
         throw new TypeError("Invalid arguments for Polyline.fromRectangle");
-    }
-    clear(...a) {
-        if (a.length === 0) { _ofPolyline_clear_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Polyline.clear");
-    }
-    addVertex(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 1 && point(a[0])) { _ofPolyline_addVertex_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        if (a.length === 2 && Number.isFinite(a[0]) && Number.isFinite(a[1])) { _ofPolyline_addVertex_1_2(this.#id, a[0], a[1]); return this; }
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofPolyline_addVertex_1_3(this.#id, a[0], a[1], a[2]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.addVertex");
-    }
-    addVertices(...a) {
-        if (a.length === 1 && points(a[0])) { _ofPolyline_addVertices_0_1(this.#id, flat(a[0])); return this; }
-        throw new TypeError("Invalid arguments for Polyline.addVertices");
-    }
-    insertVertex(...a) {
-        if (a.length === 2 && point(a[0]) && Number.isInteger(a[1]) && Math.abs(a[1]) <= 2147483647 && a[1] >= 0 && a[1] <= this.size()) { _ofPolyline_insertVertex_0_2(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1]); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isInteger(a[3]) && Math.abs(a[3]) <= 2147483647 && a[3] >= 0 && a[3] <= this.size()) { _ofPolyline_insertVertex_1_4(this.#id, a[0], a[1], a[2], a[3]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.insertVertex");
-    }
-    removeVertex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) { _ofPolyline_removeVertex_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.removeVertex");
-    }
-    resize(...a) {
-        if (a.length === 1 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295) { _ofPolyline_resize_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.resize");
-    }
-    size(...a) {
-        if (a.length === 0) return _ofPolyline_size_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Polyline.size");
-    }
-    getVertex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647 && a[0] >= 0 && a[0] < this.size()) return asVec3(_ofPolyline_getVertex_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getVertex");
-    }
-    getVertices(...a) {
-        if (a.length === 0) return asPoints(_ofPolyline_getVertices_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Polyline.getVertices");
-    }
-    lineTo(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 1 && point(a[0])) { _ofPolyline_lineTo_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        if (a.length === 2 && Number.isFinite(a[0]) && Number.isFinite(a[1])) { _ofPolyline_lineTo_1_2(this.#id, a[0], a[1]); return this; }
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofPolyline_lineTo_1_3(this.#id, a[0], a[1], a[2]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.lineTo");
-    }
-    arc(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 6 && point(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && typeof a[5] === "boolean") { _ofPolyline_arc_0_6(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1], a[2], a[3], a[4], a[5]); return this; }
-        if (a.length === 7 && point(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && typeof a[5] === "boolean" && Number.isInteger(a[6]) && Math.abs(a[6]) <= 2147483647 && a[6] > 0) { _ofPolyline_arc_0_7(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1], a[2], a[3], a[4], a[5], a[6]); return this; }
-        if (a.length === 5 && point(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4])) { _ofPolyline_arc_1_5(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1], a[2], a[3], a[4]); return this; }
-        if (a.length === 6 && point(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isInteger(a[5]) && Math.abs(a[5]) <= 2147483647 && a[5] > 0) { _ofPolyline_arc_1_6(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1], a[2], a[3], a[4], a[5]); return this; }
-        if (a.length === 6 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5])) { _ofPolyline_arc_2_6(this.#id, a[0], a[1], a[2], a[3], a[4], a[5]); return this; }
-        if (a.length === 7 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isInteger(a[6]) && Math.abs(a[6]) <= 2147483647 && a[6] > 0) { _ofPolyline_arc_2_7(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return this; }
-        if (a.length === 8 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isInteger(a[7]) && Math.abs(a[7]) <= 2147483647 && a[7] > 0) { _ofPolyline_arc_3_8(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.arc");
-    }
-    arcNegative(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 5 && point(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4])) { _ofPolyline_arcNegative_0_5(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1], a[2], a[3], a[4]); return this; }
-        if (a.length === 6 && point(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isInteger(a[5]) && Math.abs(a[5]) <= 2147483647 && a[5] > 0) { _ofPolyline_arcNegative_0_6(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1], a[2], a[3], a[4], a[5]); return this; }
-        if (a.length === 6 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5])) { _ofPolyline_arcNegative_1_6(this.#id, a[0], a[1], a[2], a[3], a[4], a[5]); return this; }
-        if (a.length === 7 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isInteger(a[6]) && Math.abs(a[6]) <= 2147483647 && a[6] > 0) { _ofPolyline_arcNegative_1_7(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return this; }
-        if (a.length === 8 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isInteger(a[7]) && Math.abs(a[7]) <= 2147483647 && a[7] > 0) { _ofPolyline_arcNegative_2_8(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.arcNegative");
-    }
-    curveTo(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 1 && point(a[0])) { _ofPolyline_curveTo_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        if (a.length === 2 && point(a[0]) && Number.isInteger(a[1]) && Math.abs(a[1]) <= 2147483647 && a[1] > 0) { _ofPolyline_curveTo_0_2(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1]); return this; }
-        if (a.length === 2 && Number.isFinite(a[0]) && Number.isFinite(a[1])) { _ofPolyline_curveTo_1_2(this.#id, a[0], a[1]); return this; }
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofPolyline_curveTo_1_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isInteger(a[3]) && Math.abs(a[3]) <= 2147483647 && a[3] > 0) { _ofPolyline_curveTo_1_4(this.#id, a[0], a[1], a[2], a[3]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.curveTo");
-    }
-    bezierTo(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 3 && point(a[0]) && point(a[1]) && point(a[2])) { _ofPolyline_bezierTo_0_3(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0); return this; }
-        if (a.length === 4 && point(a[0]) && point(a[1]) && point(a[2]) && Number.isInteger(a[3]) && Math.abs(a[3]) <= 2147483647 && a[3] > 0) { _ofPolyline_bezierTo_0_4(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0, a[3]); return this; }
-        if (a.length === 6 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5])) { _ofPolyline_bezierTo_1_6(this.#id, a[0], a[1], a[2], a[3], a[4], a[5]); return this; }
-        if (a.length === 7 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isInteger(a[6]) && Math.abs(a[6]) <= 2147483647 && a[6] > 0) { _ofPolyline_bezierTo_1_7(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return this; }
-        if (a.length === 9 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8])) { _ofPolyline_bezierTo_2_9(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]); return this; }
-)polyline" R"polyline(
-        if (a.length === 10 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8]) && Number.isInteger(a[9]) && Math.abs(a[9]) <= 2147483647 && a[9] > 0) { _ofPolyline_bezierTo_2_10(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.bezierTo");
-    }
-    quadBezierTo(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 9 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8])) { _ofPolyline_quadBezierTo_0_9(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]); return this; }
-        if (a.length === 10 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isFinite(a[6]) && Number.isFinite(a[7]) && Number.isFinite(a[8]) && Number.isInteger(a[9]) && Math.abs(a[9]) <= 2147483647 && a[9] > 0) { _ofPolyline_quadBezierTo_0_10(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]); return this; }
-        if (a.length === 3 && point(a[0]) && point(a[1]) && point(a[2])) { _ofPolyline_quadBezierTo_1_3(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0); return this; }
-        if (a.length === 4 && point(a[0]) && point(a[1]) && point(a[2]) && Number.isInteger(a[3]) && Math.abs(a[3]) <= 2147483647 && a[3] > 0) { _ofPolyline_quadBezierTo_1_4(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0, a[3]); return this; }
-        if (a.length === 6 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5])) { _ofPolyline_quadBezierTo_2_6(this.#id, a[0], a[1], a[2], a[3], a[4], a[5]); return this; }
-        if (a.length === 7 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]) && Number.isFinite(a[5]) && Number.isInteger(a[6]) && Math.abs(a[6]) <= 2147483647 && a[6] > 0) { _ofPolyline_quadBezierTo_2_7(this.#id, a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.quadBezierTo");
     }
     getSmoothed(...a) {
         while (a.length && a[a.length-1] === undefined) a.pop();
@@ -706,173 +971,65 @@ class Polyline {
         if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647 && a[0] <= 1e6) return wrap(_ofPolyline_getResampledByCount_0_1(this.#id, a[0]));
         throw new TypeError("Invalid arguments for Polyline.getResampledByCount");
     }
-    simplify(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) { _ofPolyline_simplify_0_0(this.#id); return this; }
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofPolyline_simplify_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.simplify");
-    }
-    rotateDeg(...a) {
-        if (a.length === 2 && Number.isFinite(a[0]) && point(a[1]) && Math.hypot(a[1].x, a[1].y, a[1].z ?? 0) > 0) { _ofPolyline_rotateDeg_0_2(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Polyline.rotateDeg");
-    }
-    rotateRad(...a) {
-        if (a.length === 2 && Number.isFinite(a[0]) && point(a[1]) && Math.hypot(a[1].x, a[1].y, a[1].z ?? 0) > 0) { _ofPolyline_rotateRad_0_2(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Polyline.rotateRad");
-    }
-    translate(...a) {
-        if (a.length === 1 && point(a[0])) { _ofPolyline_translate_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Polyline.translate");
-    }
-    scale(...a) {
-        if (a.length === 2 && Number.isFinite(a[0]) && Number.isFinite(a[1])) { _ofPolyline_scale_0_2(this.#id, a[0], a[1]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.scale");
-    }
-    close(...a) {
-        if (a.length === 0) { _ofPolyline_close_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Polyline.close");
-    }
-    setClosed(...a) {
-        if (a.length === 1 && typeof a[0] === "boolean") { _ofPolyline_setClosed_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Polyline.setClosed");
-    }
-    isClosed(...a) {
-        if (a.length === 0) return _ofPolyline_isClosed_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Polyline.isClosed");
-    }
-    hasChanged(...a) {
-        if (a.length === 0) return _ofPolyline_hasChanged_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Polyline.hasChanged");
-    }
-    flagHasChanged(...a) {
-        if (a.length === 0) { _ofPolyline_flagHasChanged_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Polyline.flagHasChanged");
-    }
-    inside(...a) {
-        if (a.length === 2 && Number.isFinite(a[0]) && Number.isFinite(a[1])) return _ofPolyline_inside_0_2(this.#id, a[0], a[1]);
-        if (a.length === 1 && point(a[0])) return _ofPolyline_inside_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0);
-        throw new TypeError("Invalid arguments for Polyline.inside");
-    }
-    getBoundingBox(...a) {
-        if (a.length === 0) return asRect(_ofPolyline_getBoundingBox_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Polyline.getBoundingBox");
-    }
-    getPerimeter(...a) {
-        if (a.length === 0) return _ofPolyline_getPerimeter_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Polyline.getPerimeter");
-    }
-    getArea(...a) {
-        if (a.length === 0) return _ofPolyline_getArea_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Polyline.getArea");
-    }
-    getCentroid2D(...a) {
-        if (a.length === 0) return asVec3(_ofPolyline_getCentroid2D_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Polyline.getCentroid2D");
-    }
-    getClosestPoint(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 1 && point(a[0])) return asVec3(_ofPolyline_getClosestPoint_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0));
-        throw new TypeError("Invalid arguments for Polyline.getClosestPoint");
-    }
-    getIndexAtLength(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) return _ofPolyline_getIndexAtLength_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getIndexAtLength");
-    }
-    getIndexAtPercent(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) return _ofPolyline_getIndexAtPercent_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getIndexAtPercent");
-    }
-    getLengthAtIndex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) return _ofPolyline_getLengthAtIndex_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getLengthAtIndex");
-    }
-    getLengthAtIndexInterpolated(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return _ofPolyline_getLengthAtIndexInterpolated_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getLengthAtIndexInterpolated");
-    }
-    getPointAtLength(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) return asVec3(_ofPolyline_getPointAtLength_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getPointAtLength");
-    }
-    getPointAtPercent(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) return asVec3(_ofPolyline_getPointAtPercent_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getPointAtPercent");
-    }
-    getPointAtIndexInterpolated(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return asVec3(_ofPolyline_getPointAtIndexInterpolated_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getPointAtIndexInterpolated");
-    }
-    getRotationAtIndex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) return asVec3(_ofPolyline_getRotationAtIndex_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getRotationAtIndex");
-    }
-    getRotationAtIndexInterpolated(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return asVec3(_ofPolyline_getRotationAtIndexInterpolated_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getRotationAtIndexInterpolated");
-    }
-    getDegreesAtIndex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) return _ofPolyline_getDegreesAtIndex_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getDegreesAtIndex");
-    }
-    getDegreesAtIndexInterpolated(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return _ofPolyline_getDegreesAtIndexInterpolated_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getDegreesAtIndexInterpolated");
-    }
-    getRadiansAtIndex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) return _ofPolyline_getRadiansAtIndex_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getRadiansAtIndex");
-    }
-    getRadiansAtIndexInterpolated(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return _ofPolyline_getRadiansAtIndexInterpolated_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getRadiansAtIndexInterpolated");
-    }
-    getTangentAtIndex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) return asVec3(_ofPolyline_getTangentAtIndex_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getTangentAtIndex");
-    }
-    getTangentAtIndexInterpolated(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return asVec3(_ofPolyline_getTangentAtIndexInterpolated_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getTangentAtIndexInterpolated");
-    }
-    getNormalAtIndex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) return asVec3(_ofPolyline_getNormalAtIndex_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Polyline.getNormalAtIndex");
-    }
-    getNormalAtIndexInterpolated(...a) {
-        if (a.length === 1 && Number.isFinite(a[0]) && Math.abs(a[0]) < 2147483647) return asVec3(_ofPolyline_getNormalAtIndexInterpolated_0_1(this.#id, a[0]));
-)polyline" R"polyline(
-        throw new TypeError("Invalid arguments for Polyline.getNormalAtIndexInterpolated");
-    }
-    getWrappedIndex(...a) {
-        if (a.length === 1 && Number.isInteger(a[0]) && Math.abs(a[0]) <= 2147483647) return _ofPolyline_getWrappedIndex_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Polyline.getWrappedIndex");
-    }
-    setRightVector(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) { _ofPolyline_setRightVector_0_0(this.#id); return this; }
-        if (a.length === 1 && point(a[0])) { _ofPolyline_setRightVector_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Polyline.setRightVector");
-    }
-    getRightVector(...a) {
-        if (a.length === 0) return asVec3(_ofPolyline_getRightVector_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Polyline.getRightVector");
-    }
-    draw(...a) {
-        if (a.length === 0) { _ofPolyline_draw_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Polyline.draw");
-    }
     clone() { return wrap(_ofPolyline_clone(this.#id)); }
     destroy() { _ofPolyline_destroy(this.#id); }
-    setVertex(i, p) {
-        if (!Number.isInteger(i) || i < 0 || i >= this.size() || !point(p))
-            throw new TypeError("Invalid arguments for Polyline.setVertex");
-        _ofPolyline_setVertex(this.#id, i, p.x, p.y, p.z ?? 0);
-        return this;
-    }
     *[Symbol.iterator]() { yield* this.getVertices(); }
 }
 globalThis._ofPolyline_wrap = wrap;
 return Polyline;
 })())polyline");
+    type.add<direct::clear_>("clear");
+    type.add<direct::addVertex_>("addVertex");
+    type.add<direct::addVertices_>("addVertices");
+    type.add<direct::insertVertex_>("insertVertex");
+    type.add<direct::removeVertex_>("removeVertex");
+    type.add<direct::resize_>("resize");
+    type.add<direct::size_>("size");
+    type.add<direct::getVertex_>("getVertex");
+    type.add<direct::getVertices_>("getVertices");
+    type.add<direct::lineTo_>("lineTo");
+    type.add<direct::arc_>("arc");
+    type.add<direct::arcNegative_>("arcNegative");
+    type.add<direct::curveTo_>("curveTo");
+    type.add<direct::bezierTo_>("bezierTo");
+    type.add<direct::quadBezierTo_>("quadBezierTo");
+    type.add<direct::simplify_>("simplify");
+    type.add<direct::rotateDeg_>("rotateDeg");
+    type.add<direct::rotateRad_>("rotateRad");
+    type.add<direct::translate_>("translate");
+    type.add<direct::scale_>("scale");
+    type.add<direct::close_>("close");
+    type.add<direct::setClosed_>("setClosed");
+    type.add<direct::isClosed_>("isClosed");
+    type.add<direct::hasChanged_>("hasChanged");
+    type.add<direct::flagHasChanged_>("flagHasChanged");
+    type.add<direct::inside_>("inside");
+    type.add<direct::getBoundingBox_>("getBoundingBox");
+    type.add<direct::getPerimeter_>("getPerimeter");
+    type.add<direct::getArea_>("getArea");
+    type.add<direct::getCentroid2D_>("getCentroid2D");
+    type.add<direct::getClosestPoint_>("getClosestPoint");
+    type.add<direct::getIndexAtLength_>("getIndexAtLength");
+    type.add<direct::getIndexAtPercent_>("getIndexAtPercent");
+    type.add<direct::getLengthAtIndex_>("getLengthAtIndex");
+    type.add<direct::getLengthAtIndexInterpolated_>("getLengthAtIndexInterpolated");
+    type.add<direct::getPointAtLength_>("getPointAtLength");
+    type.add<direct::getPointAtPercent_>("getPointAtPercent");
+    type.add<direct::getPointAtIndexInterpolated_>("getPointAtIndexInterpolated");
+    type.add<direct::getRotationAtIndex_>("getRotationAtIndex");
+    type.add<direct::getRotationAtIndexInterpolated_>("getRotationAtIndexInterpolated");
+    type.add<direct::getDegreesAtIndex_>("getDegreesAtIndex");
+    type.add<direct::getDegreesAtIndexInterpolated_>("getDegreesAtIndexInterpolated");
+    type.add<direct::getRadiansAtIndex_>("getRadiansAtIndex");
+    type.add<direct::getRadiansAtIndexInterpolated_>("getRadiansAtIndexInterpolated");
+    type.add<direct::getTangentAtIndex_>("getTangentAtIndex");
+    type.add<direct::getTangentAtIndexInterpolated_>("getTangentAtIndexInterpolated");
+    type.add<direct::getNormalAtIndex_>("getNormalAtIndex");
+    type.add<direct::getNormalAtIndexInterpolated_>("getNormalAtIndexInterpolated");
+    type.add<direct::getWrappedIndex_>("getWrappedIndex");
+    type.add<direct::setRightVector_>("setRightVector");
+    type.add<direct::getRightVector_>("getRightVector");
+    type.add<direct::draw_>("draw");
+    type.add<direct::setVertex_>("setVertex");
 }
 }

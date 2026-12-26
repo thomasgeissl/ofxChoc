@@ -30,7 +30,7 @@ struct Engine : js::QuickJSContext {
         return *static_cast<Engine*>(static_cast<js::QuickJSContext*>(js::JS_GetContextOpaque(ctx)));
     }
 
-    js::JSValue vec2 = undefined(), vec3 = undefined(), color = undefined(); // prototypes
+    js::JSValue vec2 = undefined(), vec3 = undefined(), color = undefined(), rect = undefined(); // prototypes
     std::map<js::JSClassID, void*> stores; // of native objects, for Class
 
     /// Call this when `of` contains the classes of values.
@@ -47,13 +47,14 @@ struct Engine : js::QuickJSContext {
         vec2 = find("Vec2");
         vec3 = find("Vec3");
         color = find("Color");
+        rect = find("Rect");
         js::JS_FreeValue(context, of);
         js::JS_FreeValue(context, global);
     }
 
     /// Call this before the context ends.
     void releasePrototypes() {
-        for (auto* prototype : { &vec2, &vec3, &color }) {
+        for (auto* prototype : { &vec2, &vec3, &color, &rect }) {
             js::JS_FreeValue(context, *prototype);
             *prototype = undefined();
         }
@@ -89,11 +90,54 @@ struct Channels {
     static double clamp(double channel) { return std::max(0.0, std::min(255.0, channel)); }
 };
 
+/// A rectangle that may have other properties, unlike `ofRectangle`.
+struct Area {
+    double x = 0, y = 0, width = 0, height = 0;
+    operator ofRectangle() const { return ofRectangle(x, y, width, height); }
+};
+
+struct Quaternion {
+    double x = 0, y = 0, z = 0, w = 1;
+    operator glm::quat() const { return glm::quat(float(w), float(x), float(y), float(z)); }
+};
+
+/// A number without a fraction.
+struct Integer {
+    int value = 0;
+    operator int() const { return value; }
+};
+
 /// The elements of a typed array. JavaScript owns them, or the mesh whose data a function returns.
 template <typename T>
 struct Elements {
     const T* data = nullptr;
     size_t size = 0;
+};
+
+/// The class of the JavaScript objects that own a native T, see Class.
+template <typename T>
+js::JSClassID& classId() {
+    static js::JSClassID value = 0;
+    return value;
+}
+
+/// The native object of a JavaScript object, which owns it. The store can contain a base class of T.
+template <typename T, typename Stored = T>
+struct Object {
+    ObjectStore<Stored>* store = nullptr;
+    int id = -1;
+    const char* name = "";
+
+    /// Look the object up after reading the arguments, because their getters can destroy it.
+    T& get() const {
+        auto* object = store->get(id);
+        if (!object) throw std::runtime_error(std::string(name) + " was destroyed");
+        if constexpr (std::is_same_v<T, Stored>) return *object;
+        else {
+            if (auto* derived = dynamic_cast<T*>(object)) return *derived;
+            throw std::runtime_error(std::string("Expected a ") + name + " object");
+        }
+    }
 };
 
 /// The arguments of a call. `read()` returns false if an argument has another type,
@@ -211,6 +255,30 @@ public:
     }
     bool read(int i, Coordinates& p) { return convert(values[i], p); }
     bool read(int i, Channels& c) { return convert(values[i], c); }
+    bool read(int i, Area& r) {
+        Coordinates p;
+        if (!read(i, p) || !coordinate(values[i], engine().width, r.width) || !coordinate(values[i], engine().height, r.height)) return false;
+        r.x = p.x;
+        r.y = p.y;
+        return true;
+    }
+    bool read(int i, Quaternion& q) {
+        return coordinate(values[i], engine().x, q.x) && coordinate(values[i], engine().y, q.y) &&
+               coordinate(values[i], engine().z, q.z) && coordinate(values[i], engine().w, q.w);
+    }
+    bool read(int i, Integer& result) {
+        double value;
+        if (!read(i, value) || value != std::trunc(value) || std::abs(value) > 2147483647.0) return false;
+        result.value = static_cast<int>(value);
+        return true;
+    }
+    /// An object whose class owns a native T, or a subclass.
+    template <typename T>
+    bool read(int i, Object<T>& result) {
+        const auto* object = static_cast<const Object<T>*>(js::JS_GetOpaque(values[i], classId<T>()));
+        if (object) result = *object;
+        return object != nullptr;
+    }
     /// An array of numbers, points or colors.
     template <typename Item>
     bool read(int i, std::vector<Item>& result) {
@@ -281,6 +349,19 @@ public:
     js::JSValue result(const ofFloatColor& c) const {
         const auto channel = [](float value) { return std::lround(glm::clamp(value, 0.f, 1.f) * 255.f); };
         return result(ofColor(channel(c.r), channel(c.g), channel(c.b), channel(c.a)));
+    }
+    js::JSValue result(const ofRectangle& r) const {
+        return object(engine().rect, { { engine().x, number(r.x) }, { engine().y, number(r.y) }, { engine().width, number(r.width) }, { engine().height, number(r.height) } });
+    }
+    /// A plain object.
+    js::JSValue result(const glm::quat& q) const {
+        return define(js::JS_NewObject(ctx), { { engine().x, number(q.x) }, { engine().y, number(q.y) }, { engine().z, number(q.z) }, { engine().w, number(q.w) } });
+    }
+    /// The 16 elements by column.
+    js::JSValue result(const glm::mat4& m) const {
+        std::vector<float> elements(16);
+        for (int i = 0; i < 16; ++i) elements[i] = m[i / 4][i % 4];
+        return result(elements);
     }
     template <typename T>
     js::JSValue result(const std::vector<T>& items) const {
@@ -366,7 +447,10 @@ private:
     }
 
     js::JSValue object(js::JSValue prototype, std::initializer_list<std::pair<js::JSAtom, js::JSValue>> properties) const {
-        auto result = js::JS_NewObjectProto(ctx, prototype);
+        return define(js::JS_NewObjectProto(ctx, prototype), properties);
+    }
+
+    js::JSValue define(js::JSValue result, std::initializer_list<std::pair<js::JSAtom, js::JSValue>> properties) const {
         for (const auto& [name, value] : properties)
             js::JS_DefinePropertyValue(ctx, result, name, value, JS_PROP_C_W_E);
         return result;
@@ -426,35 +510,21 @@ private:
     js::JSValue object;
 };
 
-/// The native object of a JavaScript object, which owns it.
-template <typename T>
-struct Object {
-    ObjectStore<T>* store;
-    int id;
-    const char* name;
-
-    /// Look the object up after reading the arguments, because their getters can destroy it.
-    T& get() const {
-        if (auto* object = store->get(id)) return *object;
-        throw std::runtime_error(std::string(name) + " was destroyed");
-    }
-};
-
 /// The base of a JavaScript class whose methods QuickJS calls directly. Its constructor takes the
 /// id of an object in the store, and the finalizer removes the object.
-template <typename T>
+/// If `Stored` is a base class of T, then the class extends the one of `Stored`.
+template <typename T, typename Stored = T>
 class Class {
 public:
-    using Method = js::JSValue (*)(const Object<T>&, Arguments&);
+    using Method = js::JSValue (*)(const Object<T, Stored>&, Arguments&);
 
     /// Creates the global `_ofNAME_Object`, which the class NAME extends.
-    Class(Engine& engine, const char* n, ObjectStore<T>& store) : ctx(engine.get()), name(n) {
+    Class(Engine& engine, const char* n, ObjectStore<T>& store) : Class(engine, n) {
         js::JS_NewClassID(&id());
         js::JSClassDef definition {};
         definition.class_name = n;
         definition.finalizer = finalize;
         js::JS_NewClass(js::JS_GetRuntime(ctx), id(), &definition);
-        label() = n;
         engine.stores[id()] = &store;
         const auto base = "_of" + std::string(n) + "_Object";
         auto constructor = js::JS_NewCFunction2(ctx, construct, base.c_str(), 1, js::JS_CFUNC_constructor, 0);
@@ -464,25 +534,27 @@ public:
         setGlobal(base.c_str(), constructor);
     }
 
-    /// Adds a method after the class exists.
+    /// For a subclass, whose objects belong to the base class.
+    Class(Engine& engine, const char* n) : ctx(engine.get()), name(n) { label() = n; }
+
+    /// Adds a method after the class exists, which is a global or a part of `of`.
     template <Method method>
     void add(const char* function) const {
         auto global = js::JS_GetGlobalObject(ctx);
+        auto of = js::JS_GetPropertyStr(ctx, global, "of");
         auto type = js::JS_GetPropertyStr(ctx, global, name);
+        if (js::JS_IsUndefined(type)) type = js::JS_GetPropertyStr(ctx, of, name);
         auto prototype = js::JS_GetPropertyStr(ctx, type, "prototype");
         js::JS_DefinePropertyValueStr(ctx, prototype, function, js::JS_NewCFunction(ctx, call<method>, function, 0),
                                       JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
-        for (auto value : { prototype, type, global }) js::JS_FreeValue(ctx, value);
+        for (auto value : { prototype, type, of, global }) js::JS_FreeValue(ctx, value);
     }
 
 private:
     js::JSContext* ctx;
     const char* name;
 
-    static js::JSClassID& id() {
-        static js::JSClassID value = 0;
-        return value;
-    }
+    static js::JSClassID& id() { return classId<Stored>(); }
     static const char*& label() {
         static const char* value = nullptr;
         return value;
@@ -519,11 +591,11 @@ private:
 
     template <Method method>
     static js::JSValue call(js::JSContext* ctx, js::JSValue self, int count, js::JSValue* values) {
-        const auto* object = static_cast<const Object<T>*>(js::JS_GetOpaque(self, id()));
+        const auto* object = static_cast<const Object<Stored>*>(js::JS_GetOpaque(self, id()));
         if (!object) return js::JS_ThrowTypeError(ctx, "Expected a %s object", label());
         return guard(ctx, [&] {
             Arguments arguments(ctx, count, values);
-            const auto result = method(*object, arguments);
+            const auto result = method({ object->store, object->id, label() }, arguments);
             // Methods without a result return the object.
             return js::JS_IsUndefined(result) ? js::JS_DupValue(ctx, self) : result;
         });

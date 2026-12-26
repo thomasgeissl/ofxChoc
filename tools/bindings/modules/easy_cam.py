@@ -11,6 +11,8 @@ CLASS = "ofEasyCam"
 BASE = "Camera"
 VERTEX = node.VERTEX
 STORE = node.STORE
+STORED = node.CPP
+DIRECT = {}
 CLONE = False
 INCLUDES = node.INCLUDES
 RESULTS = {**node.RESULTS,
@@ -51,6 +53,7 @@ def argument(param, var, offset, enums):
         # The native target is a copy of the node that breaks when the parent of the node is destroyed.
         arg = node.argument(param, var, offset, enums)
         arg.cpp += ".getGlobalPosition()"
+        arg.value += ".getGlobalPosition()"
         return arg
     return node.argument(param, var, offset, enums)
 
@@ -65,6 +68,15 @@ def check(f, param, var):
     if param["name"] == "controlArea":
         return f"{var}.width > 0 && {var}.height > 0"
     return ""
+
+
+def require(f, param, i):
+    """The checks of the methods that JavaScript calls directly."""
+    if f["name"] == "setDistance":
+        return f"v{i} > 0"
+    if param["name"] == "controlArea":
+        return f"v{i}.width > 0 && v{i}.height > 0"
+    raise ValueError(f"No C++ check for {param['name']} of EasyCam.{f['js']}")
 
 
 def before(f):

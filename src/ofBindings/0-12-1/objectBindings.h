@@ -105,13 +105,11 @@ struct Registry {
 
     // Objects whose wrappers hold an ownership token, see ownership.h.
     void release(const std::string& kind, int id) {
-        if (kind == "polyline") polylines.remove(id);
-        else if (kind == "path") paths.remove(id);
+        if (kind == "path") paths.remove(id);
         else if (kind == "image") images.remove(id);
         else if (kind == "fbo") fbos.remove(id);
         else if (kind == "shader") shaders.remove(id);
         else if (kind == "font") fonts.remove(id);
-        else if (kind == "node") nodes.remove(id);
         else if (kind == "videoplayer") videoPlayers.remove(id);
         else if (kind == "videograbber") videoGrabbers.remove(id);
         else if (kind == "soundplayer") soundPlayers.remove(id);
@@ -190,7 +188,7 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, ofxChocDire
     ofxChocGenerated::vec3::bind(ctx);
     ofxChocGenerated::rect::bind(ctx);
     ofxChocGenerated::registerColor(ctx);
-    ofxChocGenerated::polyline::bind(ctx, reg.polylines);
+    ofxChocGenerated::polyline::bind(ctx, engine, reg.polylines);
     ofxChocGenerated::mesh::bind(ctx, engine, reg.meshes);
     ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
     ofxChocGenerated::pixels::bind(ctx, engine, reg.pixels);
@@ -199,10 +197,10 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, ofxChocDire
     ofxChocGenerated::fbo::bind(ctx, reg.fbos, reg.pixels);
     ofxChocGenerated::shader::bind(ctx, reg.shaders);
     ofxChocGenerated::font::bind(ctx, reg.fonts, reg.paths, reg.meshes, reg.pixels, reg.textures);
-    ofxChocGenerated::node::bind(ctx, reg.nodes);
-    ofxChocGenerated::camera::bind(ctx, reg.nodes);
+    ofxChocGenerated::node::bind(ctx, engine, reg.nodes);
+    ofxChocGenerated::camera::bind(ctx, engine, reg.nodes);
     ctx.run("of.Camera = Camera;"); // the base class of EasyCam
-    ofxChocGenerated::easycam::bind(ctx, reg.nodes);
+    ofxChocGenerated::easycam::bind(ctx, engine, reg.nodes);
     ofxChocGenerated::light::bind(ctx, reg.nodes);
     ofxChocGenerated::shadow::bind(ctx, reg.nodes);
     ofxChocGenerated::material::bind(ctx, reg.materials);

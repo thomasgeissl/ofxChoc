@@ -10,9 +10,17 @@ HEADER = "3d/ofNode.h"
 CLASS = "ofNode"
 VERTEX = "glm::vec3"
 STORE = "ofxChocNodes::Store"  # shared by all nodes, so that any of them can be a parent
+DIRECT = {
+    "lookAt": """if (a.size == 3) {
+    double x, y, z;
+    if (!a.read(0, x) || !a.read(1, y) || !a.read(2, z)) return a.invalid("Node.lookAt");
+    self.get().lookAt(glm::vec3(x, y, z));
+    return a.undefined();
+}""".split("\n"),
+}
 CLONE = False  # written by hand to keep the parent
 INCLUDES = ("nodeStore.h",)
-QUAT = "{ x: number; y: number; z: number; w: number }"
+QUAT = objects.QUAT
 ROTATIONS = ("rotateDeg", "rotateRad")
 
 EXTRA_NATIVE = [
@@ -21,7 +29,6 @@ EXTRA_NATIVE = [
     *objects.register("_ofNode_setParent", 3, [
         "ofxChocNodes::setParent(object(store, v[0]), ofxChocNodes::find(store, v[1]), fromJS<bool>(v[2]));", "return {};"]),
 ]
-PRELUDE = ["const quat = q => q && [q.x, q.y, q.z, q.w].every(Number.isFinite);"]
 PRIVATE = ("#parent;",)  # keeps the parent alive
 CONSTRUCTOR = ("this.#parent = a[2];",)
 EXTRA_JS = """    static idOf(node) { return node.#id; }
@@ -66,13 +73,16 @@ def policy(f):
 def argument(param, var, offset, enums):
     base = param["type"].removeprefix("const ").removesuffix(" &")
     if base == "ofNode":
-        return Argument("OfNode", f"{var} instanceof of.Node", [f"_ofNode_id({var})"], f"ofxChocNodes::find(store, v[{offset}])")
+        return Argument("OfNode", f"{var} instanceof of.Node", [f"_ofNode_id({var})"], f"ofxChocNodes::find(store, v[{offset}])",
+                        "Object<ofNode>", value="{}.get()")
     if base == "glm::quat":
         return Argument(QUAT, f"quat({var})", [f"{var}.{k}" for k in "wxyz"],
-                        f"ofxChocNodes::quaternion({', '.join(f'fromJS<float>(v[{offset + i}])' for i in range(4))})")
+                        f"ofxChocNodes::quaternion({', '.join(f'fromJS<float>(v[{offset + i}])' for i in range(4))})",
+                        "Quaternion", value="ofxChocNodes::quaternion({})")
     if base == "glm::vec3" and param["name"] in ("v", "axis"):
         return Argument(objects.POINT, f"point({var})", [f"{var}.x", f"{var}.y", f"{var}.z ?? 0"],
-                        f"ofxChocNodes::axis({', '.join(f'fromJS<float>(v[{offset + i}])' for i in range(3))})")
+                        f"ofxChocNodes::axis({', '.join(f'fromJS<float>(v[{offset + i}])' for i in range(3))})",
+                        "Coordinates", value="ofxChocNodes::axis(glm::vec3({}))")
     return None
 
 

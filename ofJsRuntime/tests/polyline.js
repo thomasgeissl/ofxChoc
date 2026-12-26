@@ -69,6 +69,18 @@ function setup() {
     let message = "";
     try { gone.size(); } catch (e) { message = e.message; }
     check(message === "Polyline was destroyed", "destroyed");
+    // C++ calls these getters while it reads the arguments.
+    const error = f => { try { f(); } catch (e) { return e.message; } return ""; };
+    const brief = square.clone();
+    check(error(() => brief.addVertex({ get x() { brief.destroy(); return 1; }, y: 2 })) === "Polyline was destroyed", "destroyed by getter");
+    check(error(() => square.lineTo({ get x() { throw new Error("mine"); }, y: 2 })) === "mine", "throwing getter");
+    check(error(() => P.prototype.size.call({})) === "Expected a Polyline object", "wrong object");
+    square.flagHasChanged().hasChanged();
+    square.getVertex(0);
+    square.getVertices();
+    check(!square.hasChanged(), "reading changes nothing");
+    class Loop extends P { constructor(points) { super(points); this.close(); } }
+    check(new Loop([{x:0, y:0}, {x:3, y:4}]).getPerimeter() === 10, "subclass");
 }
 let frames = 0;
 function draw() {

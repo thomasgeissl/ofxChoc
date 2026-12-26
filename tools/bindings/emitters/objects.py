@@ -10,6 +10,7 @@ wrapper of its owner alive. STATIC names the native class of static functions.
 A module with DIRECT gets C++ functions for the methods that need no JavaScript, see
 "Direct functions" in the README. DIRECT maps the names of methods with other forms to
 C++ lines that handle these, and `require()` contains the C++ versions of `check()`.
+STORED names the C++ class in the store of the base class.
 """
 from itertools import groupby
 
@@ -23,7 +24,9 @@ RESULTS = {"void": "this", "bool": "boolean", "T": "OfVec3", "const T &": "OfVec
            "std::string": "string", "float": "number", "int": "number", "size_t": "number", "ofPolyWindingMode": "number",
            "ofFloatColor": "OfColor", "const std::vector<ofPolyline> &": "OfPolyline[]",
            "const ofMesh &": "OfMesh"}
-DIRECT_RESULTS = {"this", "boolean", "number", "OfVec2", "OfVec3", "OfColor", "OfVec2[]", "OfVec3[]", "OfColor[]", "number[]", "OfPrimitiveMode"}
+QUAT = "{ x: number; y: number; z: number; w: number }"
+DIRECT_RESULTS = {"this", "boolean", "number", "OfVec2", "OfVec3", "OfColor", "OfVec2[]", "OfVec3[]", "OfColor[]", "number[]", "OfPrimitiveMode",
+                  "OfRect", QUAT}
 POINT = "{ x: number; y: number; z?: number }"
 
 
@@ -36,7 +39,7 @@ def argument(module, param, index, offset, enums):
     if base in ("T", "glm::vec3"):
         cpp = "glm::vec3" if base == "glm::vec3" else module.VERTEX
         return Argument(POINT, f"point({var})", [f"{var}.x", f"{var}.y", f"{var}.z ?? 0"],
-                        f"{cpp}({', '.join(f'fromJS<float>(v[{offset+i}])' for i in range(3))})", "Coordinates")
+                        f"{cpp}({', '.join(f'fromJS<float>(v[{offset+i}])' for i in range(3))})", "Coordinates", value=f"{cpp}({{}})")
     if base == "std::vector<T>":
         return Argument(f"ReadonlyArray<{POINT}>", f"points({var})", [f"flat({var})"], f"points(v[{offset}])", "std::vector<Coordinates>",
                         value=f"copy<{module.VERTEX}>({{}})")
@@ -51,7 +54,9 @@ def argument(module, param, index, offset, enums):
         arg.local, arg.value = "Channels", "ofColor({})"
     if base == "int":
         arg.check = f"Number.isInteger({var}) && Math.abs({var}) <= 2147483647"
-        arg.local = ""
+        arg.local = "Integer"
+    if base == "ofRectangle":
+        arg.local = "Area"
     return arg
 
 
@@ -157,22 +162,30 @@ def method(module, f, ordinal, native, js, types, enums):
             js.append(f"        if ({condition}) return {f'{wrap}({call})' if wrap else call};")
 
 
+def native_type(module):
+    stored = getattr(module, "STORED", None)
+    return f"{module.CPP}, {stored}" if stored else module.CPP
+
+
 def direct(module, js_name, overloads, enums, types):
     """Returns a C++ function that checks its arguments itself, or None if the method needs JavaScript."""
-    lines = module.DIRECT.get(js_name, None if module.prepare(js_name) else [])
+    prepare, replace, expression = (getattr(module, name, lambda *_: None) for name in ("prepare", "replace", "expression"))
+    lines = module.DIRECT.get(js_name, None if prepare(js_name) else [])
     if lines is None or any(f["static"] for f in overloads):
         return None
+    trim = any(p["optional"] for f in overloads for p in f["params"])
+    overloads = [{**f, "params": [p for p in f["params"] if not p["type"].endswith("*")]} for f in overloads]
     converted = []
     for f in overloads:
         custom = getattr(module, "RESULTS", {}).get(f["result"])
         result = custom[0] if custom else module.TS if f["result"].startswith(module.CLASS) else RESULTS[f["result"]]
         args = [argument(module, p, i, 0, enums) for i, p in enumerate(f["params"])]
-        if (result not in DIRECT_RESULTS or not all(arg.local for arg in args) or module.replace(f, "")
+        if (result not in DIRECT_RESULTS or not all(arg.local for arg in args) or replace(f, "")
                 or any("return" in line for line in module.before(f))):
             return None
         converted.append((f, args, result))
-    code = [f"inline js::JSValue {js_name}_(const Object<{module.CPP}>& self, Arguments& a) {{", *("    " + line for line in lines)]
-    if any(p["optional"] for f in overloads for p in f["params"]):
+    code = [f"inline js::JSValue {js_name}_(const Object<{native_type(module)}>& self, Arguments& a) {{", *("    " + line for line in lines)]
+    if trim:
         code.append("    a.trim();")
     for f, args, result in converted:
         before = module.before(f)
@@ -184,7 +197,7 @@ def direct(module, js_name, overloads, enums, types):
                 if module.check(f, p, f"a[{i}]"):
                     required.append(module.require(f, p, i))
             values = ", ".join(arg.value.format(f"v{i}") for i, arg in enumerate(chosen))
-            call = module.expression(f, values) or f"o.{f['name']}({values})"
+            call = expression(f, values) or f"o.{f['name']}({values})"
             after = module.after(f)
             if result == "this":
                 body = [*before, f"{call};", *after, "return a.undefined();"]
@@ -241,7 +254,7 @@ def render(module, model, enums):
     start = len(native)
     native.append(f'inline void bind(choc::javascript::Context& ctx, {"ofxChocDirect::Engine& engine, " if fast else ""}{store}& store{parameters}) {{')
     if fast:
-        native.append(f'    const ofxChocDirect::Class<{cpp}> type(engine, "{name}", store);')
+        native.append(f'    const ofxChocDirect::Class<{native_type(module)}> type(engine, "{name}"{"" if base else ", store"});')
     kind = name.lower()
     if not base and not owner:
         native.extend(register(f"_of{name}_destroy", 1, ["store.remove(int(numVal(v[0], -1)));", "return {};"], names))
@@ -282,8 +295,10 @@ const create = a => {{
               # The base class is native and owns the native object.
               [f'    throw new TypeError("Invalid arguments for {name}");', '};', f'class {name} extends _of{name}_Object {{',
                '    #id;', '    constructor(...a) {', '        const id = a[0] === key ? a[1] : create(a);',
-               '        super(id);', '        this.#id = id;', '    }']
-              if fast else
+               '        super(id);', '        this.#id = id;',
+               *("        " + line for line in getattr(module, "CONSTRUCTOR", ())), '    }',
+               *("    " + line for line in getattr(module, "PRIVATE", ()))]
+              if fast and not base else
               [f'    throw new TypeError("Invalid arguments for {name}");', '};', f'class {name} {{',
                '    #id;', '    #owner;', '    constructor(...a) {',
                '        this.#id = a[0] === key ? a[1] : create(a);',

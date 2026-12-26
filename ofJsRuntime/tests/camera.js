@@ -174,6 +174,19 @@ const pixel = (f, x = 50, y = 50) => {
     return canvas.readToPixels().getColor(x, y);
 };
 
+// Methods are C++ functions, also for subclasses.
+function classes() {
+    class Orbiter extends E { constructor() { super(); this.setDistance(50); } turn() { return this.panDeg(90); } }
+    const o = new Orbiter();
+    check(o instanceof C && o.getDistance() === 50 && o.turn() === o && o.getFov() === 60 && at(new N().lookAt(o).getLookAtDir(), 0, 0, -1) === at(new N().lookAt(o.getGlobalPosition()).getLookAtDir(), 0, 0, -1), "subclass");
+    check(message(() => C.prototype.getFov.call(new N())) === "Expected a Camera object" && message(() => E.prototype.getDistance.call(new C())) === "Expected a EasyCam object" &&
+          message(() => N.prototype.getX.call({})) === "Expected a Node object" && N.prototype.getX.call(new C().setPosition(4, 0, 0)) === 4, "wrong object");
+    const n = new N(), c = new C(), gone = new N();
+    check(message(() => n.setPosition({ get x() { n.destroy(); return 1; }, y: 2 })) === "Node was destroyed" &&
+          message(() => c.worldToScreen({ get x() { c.destroy(); return 1; }, y: 2 }, VIEW)) === "Camera was destroyed" &&
+          message(() => new N().lookAt(gone, { get x() { gone.destroy(); return 1; }, y: 2 })) === "Node was destroyed", "destroyed by getter");
+}
+
 function drawing() {
     const matrix = () => of.getCurrentMatrix(of.MATRIX_MODELVIEW), outside = matrix();
     const front = new C().setPosition(0, 0, 50), side = new C().setPosition(50, 0, 0).lookAt(0, 0, 0);
@@ -223,6 +236,7 @@ function draw() {
         cameras();
         easyCams();
         rejected();
+        classes();
         drawing();
     }
     of.background(30);

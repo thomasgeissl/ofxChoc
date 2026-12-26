@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
+#include "direct.h"
 #include "nodeStore.h"
 #include <stdexcept>
 
@@ -21,7 +22,381 @@ inline std::vector<glm::vec3> points(const choc::value::Value* v) {
         result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);
     return result;
 }
-inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
+namespace direct {
+using namespace ofxChocDirect;
+template <typename T, typename Item>
+std::vector<T> copy(const std::vector<Item>& items) { return { items.begin(), items.end() }; }
+inline js::JSValue setFov_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setFov(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setFov");
+}
+inline js::JSValue setNearClip_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setNearClip(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setNearClip");
+}
+inline js::JSValue setFarClip_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setFarClip(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setFarClip");
+}
+inline js::JSValue setLensOffset_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setLensOffset(glm::vec2(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setLensOffset");
+}
+inline js::JSValue setAspectRatio_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setAspectRatio(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setAspectRatio");
+}
+inline js::JSValue setForceAspectRatio_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setForceAspectRatio(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setForceAspectRatio");
+}
+inline js::JSValue getFov_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getFov());
+    }
+    return a.invalid("Camera.getFov");
+}
+inline js::JSValue getNearClip_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNearClip());
+    }
+    return a.invalid("Camera.getNearClip");
+}
+inline js::JSValue getFarClip_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getFarClip());
+    }
+    return a.invalid("Camera.getFarClip");
+}
+inline js::JSValue getLensOffset_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getLensOffset());
+    }
+    return a.invalid("Camera.getLensOffset");
+}
+inline js::JSValue getForceAspectRatio_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getForceAspectRatio());
+    }
+    return a.invalid("Camera.getForceAspectRatio");
+}
+inline js::JSValue getAspectRatio_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getAspectRatio());
+    }
+    return a.invalid("Camera.getAspectRatio");
+}
+inline js::JSValue setupPerspective_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.setupPerspective();
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setupPerspective(v0);
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        bool v0;
+        float v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.setupPerspective(v0, v1);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        bool v0;
+        float v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setupPerspective(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        bool v0;
+        float v1, v2, v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            o.setupPerspective(v0, v1, v2, v3);
+            return a.undefined();
+        }
+    }
+    if (a.size == 5) {
+        bool v0;
+        float v1, v2, v3;
+        Coordinates v4;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3) && a.read(4, v4)) {
+            auto& o = self.get();
+            o.setupPerspective(v0, v1, v2, v3, glm::vec2(v4));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setupPerspective");
+}
+inline js::JSValue setupOffAxisViewPortal_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        Coordinates v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setupOffAxisViewPortal(glm::vec3(v0), glm::vec3(v1), glm::vec3(v2));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setupOffAxisViewPortal");
+}
+inline js::JSValue setVFlip_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setVFlip(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Camera.setVFlip");
+}
+inline js::JSValue isVFlipped_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.isVFlipped());
+    }
+    return a.invalid("Camera.isVFlipped");
+}
+inline js::JSValue enableOrtho_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableOrtho();
+        return a.undefined();
+    }
+    return a.invalid("Camera.enableOrtho");
+}
+inline js::JSValue disableOrtho_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableOrtho();
+        return a.undefined();
+    }
+    return a.invalid("Camera.disableOrtho");
+}
+inline js::JSValue getOrtho_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getOrtho());
+    }
+    return a.invalid("Camera.getOrtho");
+}
+inline js::JSValue getImagePlaneDistance_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getImagePlaneDistance(ofGetCurrentViewport()));
+    }
+    if (a.size == 1) {
+        Area v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0.width > 0 && v0.height > 0) {
+                return a.result(o.getImagePlaneDistance(v0));
+            }
+        }
+    }
+    return a.invalid("Camera.getImagePlaneDistance");
+}
+inline js::JSValue getProjectionMatrix_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getProjectionMatrix());
+    }
+    if (a.size == 1) {
+        Area v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0.width > 0 && v0.height > 0) {
+                return a.result(o.getProjectionMatrix(v0));
+            }
+        }
+    }
+    return a.invalid("Camera.getProjectionMatrix");
+}
+inline js::JSValue getModelViewMatrix_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getModelViewMatrix());
+    }
+    return a.invalid("Camera.getModelViewMatrix");
+}
+inline js::JSValue getModelViewProjectionMatrix_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Area v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0.width > 0 && v0.height > 0) {
+                return a.result(o.getModelViewProjectionMatrix(v0));
+            }
+        }
+    }
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getModelViewProjectionMatrix());
+    }
+    return a.invalid("Camera.getModelViewProjectionMatrix");
+}
+inline js::JSValue worldToScreen_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 2) {
+        Coordinates v0;
+        Area v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v1.width > 0 && v1.height > 0) {
+                return a.result(o.worldToScreen(glm::vec3(v0), v1));
+            }
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.worldToScreen(glm::vec3(v0)));
+        }
+    }
+    return a.invalid("Camera.worldToScreen");
+}
+inline js::JSValue screenToWorld_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 2) {
+        Coordinates v0;
+        Area v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v1.width > 0 && v1.height > 0) {
+                return a.result(o.screenToWorld(glm::vec3(v0), v1));
+            }
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.screenToWorld(glm::vec3(v0)));
+        }
+    }
+    return a.invalid("Camera.screenToWorld");
+}
+inline js::JSValue worldToCamera_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 2) {
+        Coordinates v0;
+        Area v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v1.width > 0 && v1.height > 0) {
+                return a.result(o.worldToCamera(glm::vec3(v0), v1));
+            }
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.worldToCamera(glm::vec3(v0)));
+        }
+    }
+    return a.invalid("Camera.worldToCamera");
+}
+inline js::JSValue cameraToWorld_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 2) {
+        Coordinates v0;
+        Area v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v1.width > 0 && v1.height > 0) {
+                return a.result(o.cameraToWorld(glm::vec3(v0), v1));
+            }
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            return a.result(o.cameraToWorld(glm::vec3(v0)));
+        }
+    }
+    return a.invalid("Camera.cameraToWorld");
+}
+inline js::JSValue drawFrustum_(const Object<ofCamera, ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Area v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0.width > 0 && v0.height > 0) {
+                o.drawFrustum(v0);
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.drawFrustum();
+        return a.undefined();
+    }
+    return a.invalid("Camera.drawFrustum");
+}
+}
+inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, ofxChocNodes::Store& store) {
+    const ofxChocDirect::Class<ofCamera, ofNode> type(engine, "Camera");
     ctx.registerFunction("_ofCamera_clone", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         return toJS(store.add(std::make_shared<ofCamera>(object(store, v[0]))));
@@ -29,153 +404,6 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
     ctx.registerFunction("_ofCamera_constructor_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 0) return {};
         return toJS(store.add(std::make_shared<ofCamera>()));
-    });
-    ctx.registerFunction("_ofCamera_setFov_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setFov(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setNearClip_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setNearClip(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setFarClip_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setFarClip(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setLensOffset_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.setLensOffset(glm::vec2(fromJS<float>(v[1]), fromJS<float>(v[2])));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setAspectRatio_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setAspectRatio(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setForceAspectRatio_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setForceAspectRatio(fromJS<bool>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_getFov_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getFov());
-    });
-    ctx.registerFunction("_ofCamera_getNearClip_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getNearClip());
-    });
-    ctx.registerFunction("_ofCamera_getFarClip_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getFarClip());
-    });
-    ctx.registerFunction("_ofCamera_getLensOffset_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getLensOffset();
-        return choc::value::createObject("", "x", p.x, "y", p.y);
-    });
-    ctx.registerFunction("_ofCamera_getForceAspectRatio_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getForceAspectRatio());
-    });
-    ctx.registerFunction("_ofCamera_getAspectRatio_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getAspectRatio());
-    });
-    ctx.registerFunction("_ofCamera_setupPerspective_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.setupPerspective();
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setupPerspective_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setupPerspective(fromJS<bool>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setupPerspective_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.setupPerspective(fromJS<bool>(v[1]), fromJS<float>(v[2]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setupPerspective_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setupPerspective(fromJS<bool>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setupPerspective_0_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.setupPerspective(fromJS<bool>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setupPerspective_0_5", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.setupPerspective(fromJS<bool>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4]), glm::vec2(fromJS<float>(v[5]), fromJS<float>(v[6])));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setupOffAxisViewPortal_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 10) return {};
-        auto& o = object(store, v[0]);
-        o.setupOffAxisViewPortal(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), glm::vec3(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])), glm::vec3(fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9])));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_setVFlip_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setVFlip(fromJS<bool>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_isVFlipped_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.isVFlipped());
-    });
-    ctx.registerFunction("_ofCamera_enableOrtho_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableOrtho();
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_disableOrtho_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableOrtho();
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_getOrtho_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getOrtho());
-    });
-    ctx.registerFunction("_ofCamera_getImagePlaneDistance_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getImagePlaneDistance(ofGetCurrentViewport()));
-    });
-    ctx.registerFunction("_ofCamera_getImagePlaneDistance_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getImagePlaneDistance(ofRectangle(numVal(v[1]), numVal(v[2]), numVal(v[3]), numVal(v[4]))));
     });
     ctx.registerFunction("_ofCamera_begin_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
@@ -194,88 +422,6 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
         auto& o = object(store, v[0]);
         (void)o;
         store.end(int(numVal(v[0])));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_getProjectionMatrix_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto m = o.getProjectionMatrix();
-        return choc::value::createArray(16, [&](uint32_t i) { return m[int(i / 4)][int(i % 4)]; });
-    });
-    ctx.registerFunction("_ofCamera_getProjectionMatrix_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        const auto m = o.getProjectionMatrix(ofRectangle(numVal(v[1]), numVal(v[2]), numVal(v[3]), numVal(v[4])));
-        return choc::value::createArray(16, [&](uint32_t i) { return m[int(i / 4)][int(i % 4)]; });
-    });
-    ctx.registerFunction("_ofCamera_getModelViewMatrix_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto m = o.getModelViewMatrix();
-        return choc::value::createArray(16, [&](uint32_t i) { return m[int(i / 4)][int(i % 4)]; });
-    });
-    ctx.registerFunction("_ofCamera_getModelViewProjectionMatrix_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        const auto m = o.getModelViewProjectionMatrix(ofRectangle(numVal(v[1]), numVal(v[2]), numVal(v[3]), numVal(v[4])));
-        return choc::value::createArray(16, [&](uint32_t i) { return m[int(i / 4)][int(i % 4)]; });
-    });
-    ctx.registerFunction("_ofCamera_getModelViewProjectionMatrix_1_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto m = o.getModelViewProjectionMatrix();
-        return choc::value::createArray(16, [&](uint32_t i) { return m[int(i / 4)][int(i % 4)]; });
-    });
-    ctx.registerFunction("_ofCamera_worldToScreen_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.worldToScreen(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofRectangle(numVal(v[4]), numVal(v[5]), numVal(v[6]), numVal(v[7]))));
-    });
-    ctx.registerFunction("_ofCamera_worldToScreen_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.worldToScreen(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]))));
-    });
-    ctx.registerFunction("_ofCamera_screenToWorld_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.screenToWorld(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofRectangle(numVal(v[4]), numVal(v[5]), numVal(v[6]), numVal(v[7]))));
-    });
-    ctx.registerFunction("_ofCamera_screenToWorld_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.screenToWorld(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]))));
-    });
-    ctx.registerFunction("_ofCamera_worldToCamera_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.worldToCamera(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofRectangle(numVal(v[4]), numVal(v[5]), numVal(v[6]), numVal(v[7]))));
-    });
-    ctx.registerFunction("_ofCamera_worldToCamera_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.worldToCamera(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]))));
-    });
-    ctx.registerFunction("_ofCamera_cameraToWorld_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.cameraToWorld(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofRectangle(numVal(v[4]), numVal(v[5]), numVal(v[6]), numVal(v[7]))));
-    });
-    ctx.registerFunction("_ofCamera_cameraToWorld_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.cameraToWorld(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]))));
-    });
-    ctx.registerFunction("_ofCamera_drawFrustum_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.drawFrustum(ofRectangle(numVal(v[1]), numVal(v[2]), numVal(v[3]), numVal(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofCamera_drawFrustum_1_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.drawFrustum();
         return {};
     });
     ctx.run(R"camera(var Camera = (() => {
@@ -307,94 +453,6 @@ class Camera extends of.Node {
         super(key, id, a[2]);
         this.#id = id;
     }
-    setFov(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofCamera_setFov_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Camera.setFov");
-    }
-    setNearClip(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofCamera_setNearClip_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Camera.setNearClip");
-    }
-    setFarClip(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofCamera_setFarClip_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Camera.setFarClip");
-    }
-    setLensOffset(...a) {
-        if (a.length === 1 && point(a[0])) { _ofCamera_setLensOffset_0_1(this.#id, a[0].x, a[0].y); return this; }
-        throw new TypeError("Invalid arguments for Camera.setLensOffset");
-    }
-    setAspectRatio(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofCamera_setAspectRatio_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Camera.setAspectRatio");
-    }
-    setForceAspectRatio(...a) {
-        if (a.length === 1 && typeof a[0] === "boolean") { _ofCamera_setForceAspectRatio_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Camera.setForceAspectRatio");
-    }
-    getFov(...a) {
-        if (a.length === 0) return _ofCamera_getFov_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getFov");
-    }
-    getNearClip(...a) {
-        if (a.length === 0) return _ofCamera_getNearClip_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getNearClip");
-    }
-    getFarClip(...a) {
-        if (a.length === 0) return _ofCamera_getFarClip_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getFarClip");
-    }
-    getLensOffset(...a) {
-        if (a.length === 0) return asVec2(_ofCamera_getLensOffset_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Camera.getLensOffset");
-    }
-    getForceAspectRatio(...a) {
-        if (a.length === 0) return _ofCamera_getForceAspectRatio_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getForceAspectRatio");
-    }
-    getAspectRatio(...a) {
-        if (a.length === 0) return _ofCamera_getAspectRatio_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getAspectRatio");
-    }
-    setupPerspective(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) { _ofCamera_setupPerspective_0_0(this.#id); return this; }
-        if (a.length === 1 && typeof a[0] === "boolean") { _ofCamera_setupPerspective_0_1(this.#id, a[0]); return this; }
-        if (a.length === 2 && typeof a[0] === "boolean" && Number.isFinite(a[1])) { _ofCamera_setupPerspective_0_2(this.#id, a[0], a[1]); return this; }
-        if (a.length === 3 && typeof a[0] === "boolean" && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofCamera_setupPerspective_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 4 && typeof a[0] === "boolean" && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3])) { _ofCamera_setupPerspective_0_4(this.#id, a[0], a[1], a[2], a[3]); return this; }
-        if (a.length === 5 && typeof a[0] === "boolean" && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]) && point(a[4])) { _ofCamera_setupPerspective_0_5(this.#id, a[0], a[1], a[2], a[3], a[4].x, a[4].y); return this; }
-        throw new TypeError("Invalid arguments for Camera.setupPerspective");
-    }
-    setupOffAxisViewPortal(...a) {
-        if (a.length === 3 && point(a[0]) && point(a[1]) && point(a[2])) { _ofCamera_setupOffAxisViewPortal_0_3(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Camera.setupOffAxisViewPortal");
-    }
-    setVFlip(...a) {
-        if (a.length === 1 && typeof a[0] === "boolean") { _ofCamera_setVFlip_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Camera.setVFlip");
-    }
-    isVFlipped(...a) {
-        if (a.length === 0) return _ofCamera_isVFlipped_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.isVFlipped");
-    }
-    enableOrtho(...a) {
-        if (a.length === 0) { _ofCamera_enableOrtho_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Camera.enableOrtho");
-    }
-    disableOrtho(...a) {
-        if (a.length === 0) { _ofCamera_disableOrtho_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Camera.disableOrtho");
-    }
-    getOrtho(...a) {
-        if (a.length === 0) return _ofCamera_getOrtho_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getOrtho");
-    }
-    getImagePlaneDistance(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) return _ofCamera_getImagePlaneDistance_0_0(this.#id);
-        if (a.length === 1 && rect(a[0]) && a[0].width > 0 && a[0].height > 0) return _ofCamera_getImagePlaneDistance_0_1(this.#id, a[0].x, a[0].y, a[0].width, a[0].height);
-        throw new TypeError("Invalid arguments for Camera.getImagePlaneDistance");
-    }
     begin(...a) {
         if (a.length === 0) { _ofCamera_begin_0_0(this.#id); return this; }
         if (a.length === 1 && rect(a[0]) && a[0].width > 0 && a[0].height > 0) { _ofCamera_begin_1_1(this.#id, a[0].x, a[0].y, a[0].width, a[0].height); return this; }
@@ -404,45 +462,6 @@ class Camera extends of.Node {
         if (a.length === 0) { _ofCamera_end_0_0(this.#id); return this; }
         throw new TypeError("Invalid arguments for Camera.end");
     }
-    getProjectionMatrix(...a) {
-        if (a.length === 0) return _ofCamera_getProjectionMatrix_0_0(this.#id);
-        if (a.length === 1 && rect(a[0]) && a[0].width > 0 && a[0].height > 0) return _ofCamera_getProjectionMatrix_1_1(this.#id, a[0].x, a[0].y, a[0].width, a[0].height);
-        throw new TypeError("Invalid arguments for Camera.getProjectionMatrix");
-    }
-    getModelViewMatrix(...a) {
-        if (a.length === 0) return _ofCamera_getModelViewMatrix_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getModelViewMatrix");
-    }
-    getModelViewProjectionMatrix(...a) {
-        if (a.length === 1 && rect(a[0]) && a[0].width > 0 && a[0].height > 0) return _ofCamera_getModelViewProjectionMatrix_0_1(this.#id, a[0].x, a[0].y, a[0].width, a[0].height);
-        if (a.length === 0) return _ofCamera_getModelViewProjectionMatrix_1_0(this.#id);
-        throw new TypeError("Invalid arguments for Camera.getModelViewProjectionMatrix");
-    }
-    worldToScreen(...a) {
-        if (a.length === 2 && point(a[0]) && rect(a[1]) && a[1].width > 0 && a[1].height > 0) return asVec3(_ofCamera_worldToScreen_0_2(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].width, a[1].height));
-        if (a.length === 1 && point(a[0])) return asVec3(_ofCamera_worldToScreen_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0));
-        throw new TypeError("Invalid arguments for Camera.worldToScreen");
-    }
-    screenToWorld(...a) {
-        if (a.length === 2 && point(a[0]) && rect(a[1]) && a[1].width > 0 && a[1].height > 0) return asVec3(_ofCamera_screenToWorld_0_2(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].width, a[1].height));
-        if (a.length === 1 && point(a[0])) return asVec3(_ofCamera_screenToWorld_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0));
-        throw new TypeError("Invalid arguments for Camera.screenToWorld");
-    }
-    worldToCamera(...a) {
-        if (a.length === 2 && point(a[0]) && rect(a[1]) && a[1].width > 0 && a[1].height > 0) return asVec3(_ofCamera_worldToCamera_0_2(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].width, a[1].height));
-        if (a.length === 1 && point(a[0])) return asVec3(_ofCamera_worldToCamera_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0));
-        throw new TypeError("Invalid arguments for Camera.worldToCamera");
-    }
-    cameraToWorld(...a) {
-        if (a.length === 2 && point(a[0]) && rect(a[1]) && a[1].width > 0 && a[1].height > 0) return asVec3(_ofCamera_cameraToWorld_0_2(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].width, a[1].height));
-        if (a.length === 1 && point(a[0])) return asVec3(_ofCamera_cameraToWorld_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0));
-        throw new TypeError("Invalid arguments for Camera.cameraToWorld");
-    }
-    drawFrustum(...a) {
-        if (a.length === 1 && rect(a[0]) && a[0].width > 0 && a[0].height > 0) { _ofCamera_drawFrustum_0_1(this.#id, a[0].x, a[0].y, a[0].width, a[0].height); return this; }
-        if (a.length === 0) { _ofCamera_drawFrustum_1_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Camera.drawFrustum");
-    }
     clone() { return new Camera(key, _ofCamera_clone(this.#id), this.getParent()); }
     tilt(degrees) { return this.tiltDeg(degrees); }
     pan(degrees) { return this.panDeg(degrees); }
@@ -451,5 +470,33 @@ class Camera extends of.Node {
 }
 return Camera;
 })())camera");
+    type.add<direct::setFov_>("setFov");
+    type.add<direct::setNearClip_>("setNearClip");
+    type.add<direct::setFarClip_>("setFarClip");
+    type.add<direct::setLensOffset_>("setLensOffset");
+    type.add<direct::setAspectRatio_>("setAspectRatio");
+    type.add<direct::setForceAspectRatio_>("setForceAspectRatio");
+    type.add<direct::getFov_>("getFov");
+    type.add<direct::getNearClip_>("getNearClip");
+    type.add<direct::getFarClip_>("getFarClip");
+    type.add<direct::getLensOffset_>("getLensOffset");
+    type.add<direct::getForceAspectRatio_>("getForceAspectRatio");
+    type.add<direct::getAspectRatio_>("getAspectRatio");
+    type.add<direct::setupPerspective_>("setupPerspective");
+    type.add<direct::setupOffAxisViewPortal_>("setupOffAxisViewPortal");
+    type.add<direct::setVFlip_>("setVFlip");
+    type.add<direct::isVFlipped_>("isVFlipped");
+    type.add<direct::enableOrtho_>("enableOrtho");
+    type.add<direct::disableOrtho_>("disableOrtho");
+    type.add<direct::getOrtho_>("getOrtho");
+    type.add<direct::getImagePlaneDistance_>("getImagePlaneDistance");
+    type.add<direct::getProjectionMatrix_>("getProjectionMatrix");
+    type.add<direct::getModelViewMatrix_>("getModelViewMatrix");
+    type.add<direct::getModelViewProjectionMatrix_>("getModelViewProjectionMatrix");
+    type.add<direct::worldToScreen_>("worldToScreen");
+    type.add<direct::screenToWorld_>("screenToWorld");
+    type.add<direct::worldToCamera_>("worldToCamera");
+    type.add<direct::cameraToWorld_>("cameraToWorld");
+    type.add<direct::drawFrustum_>("drawFrustum");
 }
 }

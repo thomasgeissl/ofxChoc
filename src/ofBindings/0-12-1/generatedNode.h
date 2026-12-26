@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
+#include "direct.h"
 #include "nodeStore.h"
 #include <stdexcept>
 
@@ -21,7 +22,687 @@ inline std::vector<glm::vec3> points(const choc::value::Value* v) {
         result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);
     return result;
 }
-inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
+namespace direct {
+using namespace ofxChocDirect;
+template <typename T, typename Item>
+std::vector<T> copy(const std::vector<Item>& items) { return { items.begin(), items.end() }; }
+inline js::JSValue clearParent_(const Object<ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clearParent();
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.clearParent(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.clearParent");
+}
+inline js::JSValue getPosition_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getPosition());
+    }
+    return a.invalid("Node.getPosition");
+}
+inline js::JSValue getX_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getX());
+    }
+    return a.invalid("Node.getX");
+}
+inline js::JSValue getY_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getY());
+    }
+    return a.invalid("Node.getY");
+}
+inline js::JSValue getZ_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getZ());
+    }
+    return a.invalid("Node.getZ");
+}
+inline js::JSValue getXAxis_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getXAxis());
+    }
+    return a.invalid("Node.getXAxis");
+}
+inline js::JSValue getYAxis_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getYAxis());
+    }
+    return a.invalid("Node.getYAxis");
+}
+inline js::JSValue getZAxis_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getZAxis());
+    }
+    return a.invalid("Node.getZAxis");
+}
+inline js::JSValue getSideDir_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getSideDir());
+    }
+    return a.invalid("Node.getSideDir");
+}
+inline js::JSValue getLookAtDir_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getLookAtDir());
+    }
+    return a.invalid("Node.getLookAtDir");
+}
+inline js::JSValue getUpDir_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getUpDir());
+    }
+    return a.invalid("Node.getUpDir");
+}
+inline js::JSValue getPitchDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getPitchDeg());
+    }
+    return a.invalid("Node.getPitchDeg");
+}
+inline js::JSValue getHeadingDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getHeadingDeg());
+    }
+    return a.invalid("Node.getHeadingDeg");
+}
+inline js::JSValue getRollDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getRollDeg());
+    }
+    return a.invalid("Node.getRollDeg");
+}
+inline js::JSValue getPitchRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getPitchRad());
+    }
+    return a.invalid("Node.getPitchRad");
+}
+inline js::JSValue getHeadingRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getHeadingRad());
+    }
+    return a.invalid("Node.getHeadingRad");
+}
+inline js::JSValue getRollRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getRollRad());
+    }
+    return a.invalid("Node.getRollRad");
+}
+inline js::JSValue getOrientationQuat_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getOrientationQuat());
+    }
+    return a.invalid("Node.getOrientationQuat");
+}
+inline js::JSValue getOrientationEulerDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getOrientationEulerDeg());
+    }
+    return a.invalid("Node.getOrientationEulerDeg");
+}
+inline js::JSValue getOrientationEulerRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getOrientationEulerRad());
+    }
+    return a.invalid("Node.getOrientationEulerRad");
+}
+inline js::JSValue getScale_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getScale());
+    }
+    return a.invalid("Node.getScale");
+}
+inline js::JSValue getLocalTransformMatrix_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getLocalTransformMatrix());
+    }
+    return a.invalid("Node.getLocalTransformMatrix");
+}
+inline js::JSValue getGlobalTransformMatrix_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getGlobalTransformMatrix());
+    }
+    return a.invalid("Node.getGlobalTransformMatrix");
+}
+inline js::JSValue getGlobalPosition_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getGlobalPosition());
+    }
+    return a.invalid("Node.getGlobalPosition");
+}
+inline js::JSValue getGlobalOrientation_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getGlobalOrientation());
+    }
+    return a.invalid("Node.getGlobalOrientation");
+}
+inline js::JSValue getGlobalScale_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getGlobalScale());
+    }
+    return a.invalid("Node.getGlobalScale");
+}
+inline js::JSValue setPosition_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setPosition(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setPosition(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.setPosition");
+}
+inline js::JSValue setGlobalPosition_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setGlobalPosition(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setGlobalPosition(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.setGlobalPosition");
+}
+inline js::JSValue setOrientation_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Quaternion v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setOrientation(ofxChocNodes::quaternion(v0));
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setOrientation(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.setOrientation");
+}
+inline js::JSValue setGlobalOrientation_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Quaternion v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setGlobalOrientation(ofxChocNodes::quaternion(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.setGlobalOrientation");
+}
+inline js::JSValue setScale_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setScale(v0);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setScale(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setScale(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.setScale");
+}
+inline js::JSValue setPositionOrientationScale_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        Coordinates v0;
+        Quaternion v1;
+        Coordinates v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setPositionOrientationScale(glm::vec3(v0), ofxChocNodes::quaternion(v1), glm::vec3(v2));
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        Coordinates v0;
+        Quaternion v1;
+        float v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setPositionOrientationScale(glm::vec3(v0), ofxChocNodes::quaternion(v1), v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        Coordinates v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setPositionOrientationScale(glm::vec3(v0), glm::vec3(v1), glm::vec3(v2));
+            return a.undefined();
+        }
+    }
+    if (a.size == 3) {
+        Coordinates v0, v1;
+        float v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.setPositionOrientationScale(glm::vec3(v0), glm::vec3(v1), v2);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.setPositionOrientationScale");
+}
+inline js::JSValue move_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.move(v0, v1, v2);
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.move(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.move");
+}
+inline js::JSValue truck_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.truck(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.truck");
+}
+inline js::JSValue boom_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.boom(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.boom");
+}
+inline js::JSValue dolly_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.dolly(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.dolly");
+}
+inline js::JSValue tiltDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.tiltDeg(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.tiltDeg");
+}
+inline js::JSValue tiltRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.tiltRad(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.tiltRad");
+}
+inline js::JSValue panDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.panDeg(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.panDeg");
+}
+inline js::JSValue panRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.panRad(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.panRad");
+}
+inline js::JSValue rollDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.rollDeg(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rollDeg");
+}
+inline js::JSValue rollRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        float v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.rollRad(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rollRad");
+}
+inline js::JSValue rotate_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 1) {
+        Quaternion v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.rotate(ofxChocNodes::quaternion(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rotate");
+}
+inline js::JSValue rotateDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 2) {
+        float v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.rotateDeg(v0, ofxChocNodes::axis(glm::vec3(v1)));
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2, v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            o.rotateDeg(v0, ofxChocNodes::axis(v1, v2, v3));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rotateDeg");
+}
+inline js::JSValue rotateRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 2) {
+        float v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.rotateRad(v0, ofxChocNodes::axis(glm::vec3(v1)));
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2, v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            o.rotateRad(v0, ofxChocNodes::axis(v1, v2, v3));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rotateRad");
+}
+inline js::JSValue rotateAround_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 2) {
+        Quaternion v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.rotateAround(ofxChocNodes::quaternion(v0), glm::vec3(v1));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rotateAround");
+}
+inline js::JSValue rotateAroundDeg_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        float v0;
+        Coordinates v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.rotateAroundDeg(v0, ofxChocNodes::axis(glm::vec3(v1)), glm::vec3(v2));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rotateAroundDeg");
+}
+inline js::JSValue rotateAroundRad_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        float v0;
+        Coordinates v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.rotateAroundRad(v0, ofxChocNodes::axis(glm::vec3(v1)), glm::vec3(v2));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.rotateAroundRad");
+}
+inline js::JSValue lookAt_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 3) {
+        double x, y, z;
+        if (!a.read(0, x) || !a.read(1, y) || !a.read(2, z)) return a.invalid("Node.lookAt");
+        self.get().lookAt(glm::vec3(x, y, z));
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.lookAt(glm::vec3(v0));
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        Coordinates v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            ofxChocNodes::lookAt(o, glm::vec3(v0), glm::vec3(v1));
+            return a.undefined();
+        }
+    }
+    if (a.size == 1) {
+        Object<ofNode> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.lookAt(v0.get());
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        Object<ofNode> v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            ofxChocNodes::lookAt(o, v0.get(), glm::vec3(v1));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.lookAt");
+}
+inline js::JSValue orbitDeg_(const Object<ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.orbitDeg(v0, v1, v2);
+            if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2;
+        Coordinates v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            o.orbitDeg(v0, v1, v2, glm::vec3(v3));
+            if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2;
+        Object<ofNode> v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            o.orbitDeg(v0, v1, v2, v3.get());
+            if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.orbitDeg");
+}
+inline js::JSValue orbitRad_(const Object<ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 3) {
+        float v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.orbitRad(v0, v1, v2);
+            if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2;
+        Coordinates v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            o.orbitRad(v0, v1, v2, glm::vec3(v3));
+            if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
+            return a.undefined();
+        }
+    }
+    if (a.size == 4) {
+        float v0, v1, v2;
+        Object<ofNode> v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            o.orbitRad(v0, v1, v2, v3.get());
+            if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
+            return a.undefined();
+        }
+    }
+    return a.invalid("Node.orbitRad");
+}
+inline js::JSValue transformGL_(const Object<ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.transformGL();
+        return a.undefined();
+    }
+    return a.invalid("Node.transformGL");
+}
+inline js::JSValue restoreTransformGL_(const Object<ofNode>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.restoreTransformGL();
+        return a.undefined();
+    }
+    return a.invalid("Node.restoreTransformGL");
+}
+inline js::JSValue resetTransform_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.resetTransform();
+        return a.undefined();
+    }
+    return a.invalid("Node.resetTransform");
+}
+inline js::JSValue draw_(const Object<ofNode>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.draw();
+        return a.undefined();
+    }
+    return a.invalid("Node.draw");
+}
+}
+inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, ofxChocNodes::Store& store) {
+    const ofxChocDirect::Class<ofNode> type(engine, "Node", store);
     ctx.registerFunction("_ofNode_destroy", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         store.remove(int(numVal(v[0], -1)));
@@ -44,438 +725,8 @@ inline void bind(choc::javascript::Context& ctx, ofxChocNodes::Store& store) {
         if (v.size() != 0) return {};
         return toJS(store.add(std::make_shared<ofNode>()));
     });
-    ctx.registerFunction("_ofNode_clearParent_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clearParent();
-        return {};
-    });
-    ctx.registerFunction("_ofNode_clearParent_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.clearParent(fromJS<bool>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_getPosition_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getPosition());
-    });
-    ctx.registerFunction("_ofNode_getX_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getX());
-    });
-    ctx.registerFunction("_ofNode_getY_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getY());
-    });
-    ctx.registerFunction("_ofNode_getZ_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getZ());
-    });
-    ctx.registerFunction("_ofNode_getXAxis_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getXAxis());
-    });
-    ctx.registerFunction("_ofNode_getYAxis_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getYAxis());
-    });
-    ctx.registerFunction("_ofNode_getZAxis_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getZAxis());
-    });
-    ctx.registerFunction("_ofNode_getSideDir_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getSideDir());
-    });
-    ctx.registerFunction("_ofNode_getLookAtDir_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getLookAtDir());
-    });
-    ctx.registerFunction("_ofNode_getUpDir_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getUpDir());
-    });
-    ctx.registerFunction("_ofNode_getPitchDeg_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getPitchDeg());
-    });
-    ctx.registerFunction("_ofNode_getHeadingDeg_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getHeadingDeg());
-    });
-    ctx.registerFunction("_ofNode_getRollDeg_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getRollDeg());
-    });
-    ctx.registerFunction("_ofNode_getPitchRad_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getPitchRad());
-    });
-    ctx.registerFunction("_ofNode_getHeadingRad_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getHeadingRad());
-    });
-    ctx.registerFunction("_ofNode_getRollRad_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getRollRad());
-    });
-    ctx.registerFunction("_ofNode_getOrientationQuat_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto q = o.getOrientationQuat();
-        return choc::value::createObject("", "x", q.x, "y", q.y, "z", q.z, "w", q.w);
-    });
-    ctx.registerFunction("_ofNode_getOrientationEulerDeg_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getOrientationEulerDeg());
-    });
-    ctx.registerFunction("_ofNode_getOrientationEulerRad_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getOrientationEulerRad());
-    });
-    ctx.registerFunction("_ofNode_getScale_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getScale());
-    });
-    ctx.registerFunction("_ofNode_getLocalTransformMatrix_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto m = o.getLocalTransformMatrix();
-        return choc::value::createArray(16, [&](uint32_t i) { return m[int(i / 4)][int(i % 4)]; });
-    });
-    ctx.registerFunction("_ofNode_getGlobalTransformMatrix_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto m = o.getGlobalTransformMatrix();
-        return choc::value::createArray(16, [&](uint32_t i) { return m[int(i / 4)][int(i % 4)]; });
-    });
-    ctx.registerFunction("_ofNode_getGlobalPosition_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getGlobalPosition());
-    });
-    ctx.registerFunction("_ofNode_getGlobalOrientation_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto q = o.getGlobalOrientation();
-        return choc::value::createObject("", "x", q.x, "y", q.y, "z", q.z, "w", q.w);
-    });
-    ctx.registerFunction("_ofNode_getGlobalScale_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getGlobalScale());
-    });
-    ctx.registerFunction("_ofNode_setPosition_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setPosition(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setPosition_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setPosition(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setGlobalPosition_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setGlobalPosition(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setGlobalPosition_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setGlobalPosition(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setOrientation_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.setOrientation(ofxChocNodes::quaternion(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setOrientation_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setOrientation(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setGlobalOrientation_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.setGlobalOrientation(ofxChocNodes::quaternion(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setScale_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.setScale(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setScale_1_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setScale(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setScale_2_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setScale(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setPositionOrientationScale_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 11) return {};
-        auto& o = object(store, v[0]);
-        o.setPositionOrientationScale(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofxChocNodes::quaternion(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7])), glm::vec3(fromJS<float>(v[8]), fromJS<float>(v[9]), fromJS<float>(v[10])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setPositionOrientationScale_1_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 9) return {};
-        auto& o = object(store, v[0]);
-        o.setPositionOrientationScale(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), ofxChocNodes::quaternion(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7])), fromJS<float>(v[8]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setPositionOrientationScale_2_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 10) return {};
-        auto& o = object(store, v[0]);
-        o.setPositionOrientationScale(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), glm::vec3(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])), glm::vec3(fromJS<float>(v[7]), fromJS<float>(v[8]), fromJS<float>(v[9])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_setPositionOrientationScale_3_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.setPositionOrientationScale(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), glm::vec3(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])), fromJS<float>(v[7]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_move_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.move(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_move_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.move(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_truck_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.truck(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_boom_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.boom(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_dolly_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.dolly(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_tiltDeg_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.tiltDeg(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_tiltRad_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.tiltRad(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_panDeg_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.panDeg(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_panRad_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.panRad(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rollDeg_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.rollDeg(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rollRad_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.rollRad(fromJS<float>(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotate_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.rotate(ofxChocNodes::quaternion(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotateDeg_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.rotateDeg(fromJS<float>(v[1]), ofxChocNodes::axis(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotateDeg_1_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.rotateDeg(fromJS<float>(v[1]), ofxChocNodes::axis(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotateRad_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.rotateRad(fromJS<float>(v[1]), ofxChocNodes::axis(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotateRad_1_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.rotateRad(fromJS<float>(v[1]), ofxChocNodes::axis(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotateAround_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.rotateAround(ofxChocNodes::quaternion(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])), glm::vec3(fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotateAroundDeg_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.rotateAroundDeg(fromJS<float>(v[1]), ofxChocNodes::axis(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])), glm::vec3(fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_rotateAroundRad_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 8) return {};
-        auto& o = object(store, v[0]);
-        o.rotateAroundRad(fromJS<float>(v[1]), ofxChocNodes::axis(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])), glm::vec3(fromJS<float>(v[5]), fromJS<float>(v[6]), fromJS<float>(v[7])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_lookAt_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.lookAt(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_lookAt_1_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        ofxChocNodes::lookAt(o, glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])), glm::vec3(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_lookAt_2_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.lookAt(ofxChocNodes::find(store, v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_lookAt_3_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        ofxChocNodes::lookAt(o, ofxChocNodes::find(store, v[1]), glm::vec3(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofNode_orbitDeg_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.orbitDeg(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
-        return {};
-    });
-    ctx.registerFunction("_ofNode_orbitDeg_0_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.orbitDeg(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), glm::vec3(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])));
-        if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
-        return {};
-    });
-    ctx.registerFunction("_ofNode_orbitDeg_1_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.orbitDeg(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), ofxChocNodes::find(store, v[4]));
-        if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
-        return {};
-    });
-    ctx.registerFunction("_ofNode_orbitRad_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.orbitRad(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]));
-        if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
-        return {};
-    });
-    ctx.registerFunction("_ofNode_orbitRad_0_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.orbitRad(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), glm::vec3(fromJS<float>(v[4]), fromJS<float>(v[5]), fromJS<float>(v[6])));
-        if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
-        return {};
-    });
-    ctx.registerFunction("_ofNode_orbitRad_1_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.orbitRad(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3]), ofxChocNodes::find(store, v[4]));
-        if (o.getParent()) o.setGlobalOrientation(o.getOrientationQuat());
-        return {};
-    });
-    ctx.registerFunction("_ofNode_transformGL_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.transformGL();
-        return {};
-    });
-    ctx.registerFunction("_ofNode_restoreTransformGL_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.restoreTransformGL();
-        return {};
-    });
-    ctx.registerFunction("_ofNode_resetTransform_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.resetTransform();
-        return {};
-    });
-    ctx.registerFunction("_ofNode_draw_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.draw();
-        return {};
-    });
     ctx.run(R"node(of.Node = (() => {
 const key = Symbol();
-const quat = q => q && [q.x, q.y, q.z, q.w].every(Number.isFinite);
 const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.z === undefined || Number.isFinite(p.z));
 const points = p => Array.isArray(p) && Array.from(p).every(point);
 const flat = p => p.flatMap(q => [q.x, q.y, q.z ?? 0]);
@@ -495,261 +746,15 @@ const create = a => {
         if (a.length === 0) return _ofNode_constructor_0_0();
     throw new TypeError("Invalid arguments for Node");
 };
-class Node {
+class Node extends _ofNode_Object {
     #id;
-    #owner;
     constructor(...a) {
-        this.#id = a[0] === key ? a[1] : create(a);
-        this.#owner = _ofxChoc_own("node", this.#id);
+        const id = a[0] === key ? a[1] : create(a);
+        super(id);
+        this.#id = id;
         this.#parent = a[2];
     }
     #parent;
-    clearParent(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) { _ofNode_clearParent_0_0(this.#id); return this; }
-        if (a.length === 1 && typeof a[0] === "boolean") { _ofNode_clearParent_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.clearParent");
-    }
-    getPosition(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getPosition_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getPosition");
-    }
-    getX(...a) {
-        if (a.length === 0) return _ofNode_getX_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getX");
-    }
-    getY(...a) {
-        if (a.length === 0) return _ofNode_getY_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getY");
-    }
-    getZ(...a) {
-        if (a.length === 0) return _ofNode_getZ_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getZ");
-    }
-    getXAxis(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getXAxis_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getXAxis");
-    }
-    getYAxis(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getYAxis_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getYAxis");
-    }
-    getZAxis(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getZAxis_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getZAxis");
-    }
-    getSideDir(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getSideDir_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getSideDir");
-    }
-    getLookAtDir(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getLookAtDir_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getLookAtDir");
-    }
-    getUpDir(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getUpDir_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getUpDir");
-    }
-    getPitchDeg(...a) {
-        if (a.length === 0) return _ofNode_getPitchDeg_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getPitchDeg");
-    }
-    getHeadingDeg(...a) {
-        if (a.length === 0) return _ofNode_getHeadingDeg_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getHeadingDeg");
-    }
-    getRollDeg(...a) {
-        if (a.length === 0) return _ofNode_getRollDeg_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getRollDeg");
-    }
-    getPitchRad(...a) {
-        if (a.length === 0) return _ofNode_getPitchRad_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getPitchRad");
-    }
-    getHeadingRad(...a) {
-        if (a.length === 0) return _ofNode_getHeadingRad_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getHeadingRad");
-    }
-    getRollRad(...a) {
-        if (a.length === 0) return _ofNode_getRollRad_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getRollRad");
-    }
-    getOrientationQuat(...a) {
-        if (a.length === 0) return _ofNode_getOrientationQuat_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getOrientationQuat");
-    }
-    getOrientationEulerDeg(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getOrientationEulerDeg_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getOrientationEulerDeg");
-    }
-    getOrientationEulerRad(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getOrientationEulerRad_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getOrientationEulerRad");
-    }
-    getScale(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getScale_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getScale");
-    }
-    getLocalTransformMatrix(...a) {
-        if (a.length === 0) return _ofNode_getLocalTransformMatrix_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getLocalTransformMatrix");
-    }
-    getGlobalTransformMatrix(...a) {
-        if (a.length === 0) return _ofNode_getGlobalTransformMatrix_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getGlobalTransformMatrix");
-    }
-    getGlobalPosition(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getGlobalPosition_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getGlobalPosition");
-    }
-    getGlobalOrientation(...a) {
-        if (a.length === 0) return _ofNode_getGlobalOrientation_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Node.getGlobalOrientation");
-    }
-    getGlobalScale(...a) {
-        if (a.length === 0) return asVec3(_ofNode_getGlobalScale_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Node.getGlobalScale");
-    }
-    setPosition(...a) {
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofNode_setPosition_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 1 && point(a[0])) { _ofNode_setPosition_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.setPosition");
-    }
-    setGlobalPosition(...a) {
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofNode_setGlobalPosition_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 1 && point(a[0])) { _ofNode_setGlobalPosition_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.setGlobalPosition");
-    }
-    setOrientation(...a) {
-        if (a.length === 1 && quat(a[0])) { _ofNode_setOrientation_0_1(this.#id, a[0].w, a[0].x, a[0].y, a[0].z); return this; }
-        if (a.length === 1 && point(a[0])) { _ofNode_setOrientation_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.setOrientation");
-    }
-    setGlobalOrientation(...a) {
-        if (a.length === 1 && quat(a[0])) { _ofNode_setGlobalOrientation_0_1(this.#id, a[0].w, a[0].x, a[0].y, a[0].z); return this; }
-        throw new TypeError("Invalid arguments for Node.setGlobalOrientation");
-    }
-    setScale(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_setScale_0_1(this.#id, a[0]); return this; }
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofNode_setScale_1_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 1 && point(a[0])) { _ofNode_setScale_2_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.setScale");
-    }
-    setPositionOrientationScale(...a) {
-        if (a.length === 3 && point(a[0]) && quat(a[1]) && point(a[2])) { _ofNode_setPositionOrientationScale_0_3(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].w, a[1].x, a[1].y, a[1].z, a[2].x, a[2].y, a[2].z ?? 0); return this; }
-        if (a.length === 3 && point(a[0]) && quat(a[1]) && Number.isFinite(a[2])) { _ofNode_setPositionOrientationScale_1_3(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].w, a[1].x, a[1].y, a[1].z, a[2]); return this; }
-        if (a.length === 3 && point(a[0]) && point(a[1]) && point(a[2])) { _ofNode_setPositionOrientationScale_2_3(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0); return this; }
-        if (a.length === 3 && point(a[0]) && point(a[1]) && Number.isFinite(a[2])) { _ofNode_setPositionOrientationScale_3_3(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0, a[2]); return this; }
-        throw new TypeError("Invalid arguments for Node.setPositionOrientationScale");
-    }
-    move(...a) {
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofNode_move_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 1 && point(a[0])) { _ofNode_move_1_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.move");
-    }
-    truck(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_truck_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.truck");
-    }
-    boom(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_boom_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.boom");
-    }
-    dolly(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_dolly_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.dolly");
-    }
-    tiltDeg(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_tiltDeg_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.tiltDeg");
-    }
-    tiltRad(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_tiltRad_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.tiltRad");
-    }
-    panDeg(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_panDeg_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.panDeg");
-    }
-    panRad(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_panRad_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.panRad");
-    }
-    rollDeg(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_rollDeg_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.rollDeg");
-    }
-    rollRad(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofNode_rollRad_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Node.rollRad");
-    }
-    rotate(...a) {
-        if (a.length === 1 && quat(a[0])) { _ofNode_rotate_0_1(this.#id, a[0].w, a[0].x, a[0].y, a[0].z); return this; }
-        throw new TypeError("Invalid arguments for Node.rotate");
-    }
-    rotateDeg(...a) {
-        if (a.length === 2 && Number.isFinite(a[0]) && point(a[1])) { _ofNode_rotateDeg_0_2(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3])) { _ofNode_rotateDeg_1_4(this.#id, a[0], a[1], a[2], a[3]); return this; }
-        throw new TypeError("Invalid arguments for Node.rotateDeg");
-    }
-    rotateRad(...a) {
-)node" R"node(
-        if (a.length === 2 && Number.isFinite(a[0]) && point(a[1])) { _ofNode_rotateRad_0_2(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3])) { _ofNode_rotateRad_1_4(this.#id, a[0], a[1], a[2], a[3]); return this; }
-        throw new TypeError("Invalid arguments for Node.rotateRad");
-    }
-    rotateAround(...a) {
-        if (a.length === 2 && quat(a[0]) && point(a[1])) { _ofNode_rotateAround_0_2(this.#id, a[0].w, a[0].x, a[0].y, a[0].z, a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.rotateAround");
-    }
-    rotateAroundDeg(...a) {
-        if (a.length === 3 && Number.isFinite(a[0]) && point(a[1]) && point(a[2])) { _ofNode_rotateAroundDeg_0_3(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.rotateAroundDeg");
-    }
-    rotateAroundRad(...a) {
-        if (a.length === 3 && Number.isFinite(a[0]) && point(a[1]) && point(a[2])) { _ofNode_rotateAroundRad_0_3(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0, a[2].x, a[2].y, a[2].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.rotateAroundRad");
-    }
-    lookAt(...a) {
-        if (a.length === 3 && a.every(Number.isFinite)) a = [{ x: a[0], y: a[1], z: a[2] }];
-        if (a.length === 1 && point(a[0])) { _ofNode_lookAt_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        if (a.length === 2 && point(a[0]) && point(a[1])) { _ofNode_lookAt_1_2(this.#id, a[0].x, a[0].y, a[0].z ?? 0, a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        if (a.length === 1 && a[0] instanceof of.Node) { _ofNode_lookAt_2_1(this.#id, _ofNode_id(a[0])); return this; }
-        if (a.length === 2 && a[0] instanceof of.Node && point(a[1])) { _ofNode_lookAt_3_2(this.#id, _ofNode_id(a[0]), a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Node.lookAt");
-    }
-    orbitDeg(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofNode_orbitDeg_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && point(a[3])) { _ofNode_orbitDeg_0_4(this.#id, a[0], a[1], a[2], a[3].x, a[3].y, a[3].z ?? 0); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && a[3] instanceof of.Node) { _ofNode_orbitDeg_1_4(this.#id, a[0], a[1], a[2], _ofNode_id(a[3])); return this; }
-        throw new TypeError("Invalid arguments for Node.orbitDeg");
-    }
-    orbitRad(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 3 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2])) { _ofNode_orbitRad_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && point(a[3])) { _ofNode_orbitRad_0_4(this.#id, a[0], a[1], a[2], a[3].x, a[3].y, a[3].z ?? 0); return this; }
-        if (a.length === 4 && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && a[3] instanceof of.Node) { _ofNode_orbitRad_1_4(this.#id, a[0], a[1], a[2], _ofNode_id(a[3])); return this; }
-        throw new TypeError("Invalid arguments for Node.orbitRad");
-    }
-    transformGL(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) { _ofNode_transformGL_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Node.transformGL");
-    }
-    restoreTransformGL(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) { _ofNode_restoreTransformGL_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Node.restoreTransformGL");
-    }
-    resetTransform(...a) {
-        if (a.length === 0) { _ofNode_resetTransform_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Node.resetTransform");
-    }
-    draw(...a) {
-        if (a.length === 0) { _ofNode_draw_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Node.draw");
-    }
     destroy() { _ofNode_destroy(this.#id); }
     static idOf(node) { return node.#id; }
     clone() { return new of.Node(key, _ofNode_clone(this.#id), this.getParent()); }
@@ -766,5 +771,60 @@ delete Node.idOf;
 globalThis._ofNode_key = key;
 return Node;
 })())node");
+    type.add<direct::clearParent_>("clearParent");
+    type.add<direct::getPosition_>("getPosition");
+    type.add<direct::getX_>("getX");
+    type.add<direct::getY_>("getY");
+    type.add<direct::getZ_>("getZ");
+    type.add<direct::getXAxis_>("getXAxis");
+    type.add<direct::getYAxis_>("getYAxis");
+    type.add<direct::getZAxis_>("getZAxis");
+    type.add<direct::getSideDir_>("getSideDir");
+    type.add<direct::getLookAtDir_>("getLookAtDir");
+    type.add<direct::getUpDir_>("getUpDir");
+    type.add<direct::getPitchDeg_>("getPitchDeg");
+    type.add<direct::getHeadingDeg_>("getHeadingDeg");
+    type.add<direct::getRollDeg_>("getRollDeg");
+    type.add<direct::getPitchRad_>("getPitchRad");
+    type.add<direct::getHeadingRad_>("getHeadingRad");
+    type.add<direct::getRollRad_>("getRollRad");
+    type.add<direct::getOrientationQuat_>("getOrientationQuat");
+    type.add<direct::getOrientationEulerDeg_>("getOrientationEulerDeg");
+    type.add<direct::getOrientationEulerRad_>("getOrientationEulerRad");
+    type.add<direct::getScale_>("getScale");
+    type.add<direct::getLocalTransformMatrix_>("getLocalTransformMatrix");
+    type.add<direct::getGlobalTransformMatrix_>("getGlobalTransformMatrix");
+    type.add<direct::getGlobalPosition_>("getGlobalPosition");
+    type.add<direct::getGlobalOrientation_>("getGlobalOrientation");
+    type.add<direct::getGlobalScale_>("getGlobalScale");
+    type.add<direct::setPosition_>("setPosition");
+    type.add<direct::setGlobalPosition_>("setGlobalPosition");
+    type.add<direct::setOrientation_>("setOrientation");
+    type.add<direct::setGlobalOrientation_>("setGlobalOrientation");
+    type.add<direct::setScale_>("setScale");
+    type.add<direct::setPositionOrientationScale_>("setPositionOrientationScale");
+    type.add<direct::move_>("move");
+    type.add<direct::truck_>("truck");
+    type.add<direct::boom_>("boom");
+    type.add<direct::dolly_>("dolly");
+    type.add<direct::tiltDeg_>("tiltDeg");
+    type.add<direct::tiltRad_>("tiltRad");
+    type.add<direct::panDeg_>("panDeg");
+    type.add<direct::panRad_>("panRad");
+    type.add<direct::rollDeg_>("rollDeg");
+    type.add<direct::rollRad_>("rollRad");
+    type.add<direct::rotate_>("rotate");
+    type.add<direct::rotateDeg_>("rotateDeg");
+    type.add<direct::rotateRad_>("rotateRad");
+    type.add<direct::rotateAround_>("rotateAround");
+    type.add<direct::rotateAroundDeg_>("rotateAroundDeg");
+    type.add<direct::rotateAroundRad_>("rotateAroundRad");
+    type.add<direct::lookAt_>("lookAt");
+    type.add<direct::orbitDeg_>("orbitDeg");
+    type.add<direct::orbitRad_>("orbitRad");
+    type.add<direct::transformGL_>("transformGL");
+    type.add<direct::restoreTransformGL_>("restoreTransformGL");
+    type.add<direct::resetTransform_>("resetTransform");
+    type.add<direct::draw_>("draw");
 }
 }

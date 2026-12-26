@@ -67,12 +67,16 @@ inline glm::vec3 axis(float x, float y, float z) {
     return v / length;
 }
 
+inline glm::vec3 axis(const glm::vec3& v) { return axis(v.x, v.y, v.z); }
+
 inline glm::quat quaternion(float w, float x, float y, float z) {
     const glm::quat q(w, x, y, z);
     const float length = glm::length(q);
     if (!(length > 0)) throw std::invalid_argument("The quaternion has no length");
     return q / length;
 }
+
+inline glm::quat quaternion(const glm::quat& q) { return quaternion(q.w, q.x, q.y, q.z); }
 
 /// The native function recurses endlessly for cycles, and keeps the global
 /// transform only if the parent is not rotated or scaled.
