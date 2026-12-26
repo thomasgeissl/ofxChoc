@@ -7,9 +7,9 @@
 #include <string>
 #include <set>
 #include <dlfcn.h>
-#include "./ofBindings/0-12-1/bindings.h"
-#include "./ofBindings/0-12-1/objectBindings.h"
-#include "./ofBindings/0-12-1/ownership.h"
+#include "./ofBindings/0-12-2/bindings.h"
+#include "./ofBindings/0-12-2/objectBindings.h"
+#include "./ofBindings/0-12-2/ownership.h"
 
 namespace ofxChoc
 {

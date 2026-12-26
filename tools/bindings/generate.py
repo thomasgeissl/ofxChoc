@@ -74,7 +74,7 @@ def main():
                 print(f["name"], f["signature"], "-", f["policy"])
             continue
         cpp, lines = getattr(module, "render", render)(module, model, enums)
-        outputs[ROOT / f"src/ofBindings/0-12-1/generated{module.NAME}.h"] = cpp
+        outputs[ROOT / f"src/ofBindings/0-12-2/generated{module.NAME}.h"] = cpp
         types = replace_block(types, module.NAME, lines)
     if opts.json:
         opts.json.write_text(json.dumps(report, indent=2)+"\n")

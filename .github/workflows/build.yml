@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  OF_VERSION: 0.12.1
+  OF_VERSION: 0.12.2-RC1
 
 jobs:
   build:
@@ -22,10 +22,10 @@ jobs:
         include:
           - os: ubuntu-24.04
             platform: linux64
-            of_package: of_v0.12.1_linux64_gcc6_release
+            of_package: of_v0.12.2-RC1_linux_64_gcc10_release
           - os: macos-15
             platform: osx
-            of_package: of_v0.12.1_osx_release
+            of_package: of_v0.12.2-RC1_osx_release
 
     runs-on: ${{ matrix.os }}
 
