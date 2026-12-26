@@ -32,10 +32,10 @@ jobs:
 
       - name: Cache openFrameworks
         id: cache-of
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: openFrameworks
-          key: of-${{ matrix.of_package }}
+          key: unmodified-${{ matrix.of_package }}
 
       - name: Download openFrameworks
         if: steps.cache-of.outputs.cache-hit != 'true'
@@ -43,6 +43,14 @@ jobs:
           wget -q "https://github.com/openframeworks/openFrameworks/releases/download/${{ env.OF_VERSION }}/${{ matrix.of_package }}.tar.gz"
           tar -xzf "${{ matrix.of_package }}.tar.gz"
           mv "${{ matrix.of_package }}" openFrameworks
+
+      # Before the addon is inside, otherwise later runs would get an old version of it.
+      - name: Save openFrameworks
+        if: steps.cache-of.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: openFrameworks
+          key: unmodified-${{ matrix.of_package }}
 
       - name: Place addon in OF addons directory
         run: mv ofxChoc openFrameworks/addons/ofxChoc
