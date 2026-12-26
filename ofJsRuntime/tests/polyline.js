@@ -75,6 +75,10 @@ function setup() {
     check(error(() => brief.addVertex({ get x() { brief.destroy(); return 1; }, y: 2 })) === "Polyline was destroyed", "destroyed by getter");
     check(error(() => square.lineTo({ get x() { throw new Error("mine"); }, y: 2 })) === "mine", "throwing getter");
     check(error(() => P.prototype.size.call({})) === "Expected a Polyline object", "wrong object");
+    // The length of this line does not fit into a float.
+    const far = new P([{x:0, y:0}, {x:1e30, y:0}]);
+    check(error(() => far.getResampledByCount(5)).includes("too far apart") && error(() => far.getResampledBySpacing(1e29)), "infinite length");
+    check(new P([{x:0, y:0}, {x:1e18, y:0}]).getResampledByCount(5).size() >= 5, "long line");
     square.flagHasChanged().hasChanged();
     square.getVertex(0);
     square.getVertices();

@@ -8,6 +8,9 @@ HEADER = "graphics/ofPolyline.h"
 CLASS = "ofPolyline_"
 VERTEX = "ofPolyline::VertexType"
 RESOLUTIONS = ("circleResolution", "curveResolution")
+HELPERS = """inline void checkLength(const ofPolyline& o) {
+    if (!std::isfinite(o.getPerimeter())) throw std::runtime_error("The points of the Polyline are too far apart to measure its length");
+}""".split("\n")
 DIRECT = {}
 # Replaces the mutable operator[].
 DIRECT_NATIVE = """inline js::JSValue setVertex_(const Object<ofPolyline>& self, Arguments& a) {
@@ -90,7 +93,8 @@ def require(f, param, i):
 
 
 def before(f):
-    return []
+    # The native function never ends if the length overflows a float.
+    return ["checkLength(o);"] if f["name"] == "getResampledByCount" else []
 
 
 def expression(f, values):

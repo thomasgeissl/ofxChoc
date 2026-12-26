@@ -21,6 +21,9 @@ inline std::vector<ofPolyline::VertexType> points(const choc::value::Value* v) {
         result[i / 3][i % 3] = (*v)[i].getWithDefault<float>(0);
     return result;
 }
+inline void checkLength(const ofPolyline& o) {
+    if (!std::isfinite(o.getPerimeter())) throw std::runtime_error("The points of the Polyline are too far apart to measure its length");
+}
 namespace direct {
 using namespace ofxChocDirect;
 template <typename T, typename Item>
@@ -922,6 +925,7 @@ inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, 
     ctx.registerFunction("_ofPolyline_getResampledByCount_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
+        checkLength(o);
         return toJS(store.add(std::make_shared<ofPolyline>(o.getResampledByCount(fromJS<int>(v[1])))));
     });
     ctx.run(R"polyline(var Polyline = (() => {
