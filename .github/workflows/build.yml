@@ -29,6 +29,10 @@ jobs:
 
     runs-on: ${{ matrix.os }}
 
+    env:
+      # With the default, Xcode 16.4, building the bindings did not end. Not used on Linux.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
     steps:
       - name: Checkout ofxChoc
         uses: actions/checkout@v4

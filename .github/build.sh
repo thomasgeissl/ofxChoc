@@ -6,14 +6,32 @@ ADDON="$OF_ROOT/addons/ofxChoc"
 JOBS=$(nproc 2>/dev/null || sysctl -n hw.logicalcpu)
 LOG=$(mktemp)
 FAILED=()
+LIMIT=${BUILD_LIMIT:-900} # seconds for each build
 
 build() {
     local name=$1
     shift
     local start=$SECONDS
     echo "::group::Building $name"
-    "$@" 2>&1 | tee "$LOG"
-    local result=${PIPESTATUS[0]}
+    # In its own process group, so that it can be stopped with all compilers
+    set -m
+    ("$@" 2>&1 | tee "$LOG"; exit "${PIPESTATUS[0]}") &
+    local pid=$!
+    set +m
+    while kill -0 $pid 2>/dev/null; do
+        if [ $((SECONDS - start)) -ge "$LIMIT" ]; then
+            local running
+            # The name of the source file is at the end of the long command.
+            running=$({ ps -A -o pgid=,etime=,time=,command= 2>/dev/null || ps; } | awk -v group=$pid '$1 == group' \
+                | sed -E 's/^(.{100}).*(.{100})$/\1 ... \2/' | head -20 | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$name was stopped after $LIMIT seconds::$running"
+            kill -- -$pid
+            break
+        fi
+        sleep 1
+    done
+    wait $pid
+    local result=$?
     echo "::endgroup::"
     if [ "$result" -eq 0 ]; then
         echo "::notice title=$name::built in $((SECONDS - start)) seconds"
