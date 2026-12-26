@@ -224,7 +224,7 @@ def render(module, model, enums):
         js.extend([f'    throw new TypeError("Invalid arguments for {target}.{method}");', '};'])
     js.extend([*module.ALIASES, '})())'+tag+'");', '}'])
     if fast:
-        native[3:3] = ['#include "direct.h"']
+        native[3:3] = ['#include "directCalls.h"']
         native.extend([f'namespace ofxChocDirect{name} {{', 'using namespace ofxChocDirect;', '', *functions, f'}} // namespace ofxChocDirect{name}', ''])
         register.insert(2, '    ofxChocDirect::Namespace of(engine);')
     native.extend(register + calls)

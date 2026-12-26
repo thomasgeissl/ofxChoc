@@ -8,7 +8,7 @@ class Argument:
     check: str
     inputs: list[str]
     cpp: str
-    local: str = ""  # C++ type that Arguments::read() of direct.h accepts
+    local: str = ""  # C++ type that Arguments::read() of directCalls.h accepts
     choices: str = ""  # values of an enum
     value: str = "{}"  # C++ expression for the native argument, made from the local variable
 

@@ -3,7 +3,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
-#include "direct.h"
+#include "directCalls.h"
 #include <stdexcept>
 
 namespace ofxChocGenerated::pixels {

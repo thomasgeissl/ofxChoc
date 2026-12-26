@@ -9,7 +9,7 @@ PRELUDE = [
     'const asColor = c => new of.Color(c.r,c.g,c.b,c.a);',
 ]
 ALIASES = []
-# C++ instead of the JavaScript in prepare(), see direct.h
+# C++ instead of the JavaScript in prepare(), see directCalls.h
 DIRECT = {"clear": ["if (a.size == 3 || (a.size == 1 && a.isNumber(0))) a.push(0);"],
           "rotateDeg": ["if (a.size == 2) a.push(0);", "if (a.size == 3) a.replaceMissing(2, 0);", "if (a.size == 3) a.push(1);"]}
 EXTRA_TYPES = ["  clear(brightness: number): void;", "  rotateDeg(degrees: number, x: number, y?: number): void;"]

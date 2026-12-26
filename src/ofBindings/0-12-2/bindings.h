@@ -1,7 +1,7 @@
 #pragma once
 
 #include "./helpers.h"
-#include "./direct.h"
+#include "./directCalls.h"
 #include "./generatedMath.h"
 #include "./generatedGraphics.h"
 #include "./generatedAppRunner.h"

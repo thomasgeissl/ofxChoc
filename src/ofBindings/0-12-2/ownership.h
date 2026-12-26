@@ -1,7 +1,7 @@
 #pragma once
 #include "ofLog.h"
 #include "../../libs/choc/javascript/choc_javascript_QuickJS.h"
-#include "direct.h"
+#include "directCalls.h"
 #include "modules.h"
 #include <cstring>
 #include <functional>

@@ -49,7 +49,7 @@ registration function into `bindings.h`.
 
 Most functions check their arguments in JavaScript and pass them through CHOC, which costs up to 1 µs
 per call. Modules that define `DIRECT`, such as `math`, `graphics` and `appRunner`, get C++ functions that
-QuickJS calls directly instead. `direct.h` contains `Arguments`, whose `read()` functions check and
+QuickJS calls directly instead. `directCalls.h` contains `Arguments`, whose `read()` functions check and
 convert one argument. The functions try the overloads in the same order as before, and throw the same errors.
 
 A method stays in JavaScript if it returns an object, or has arrays or matrices as parameters. The same
