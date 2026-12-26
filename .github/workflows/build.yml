@@ -82,6 +82,7 @@ jobs:
             libwebkit2gtk-4.1-dev
 
       - name: Build all examples
+        timeout-minutes: 60
         run: openFrameworks/addons/ofxChoc/.github/build.sh openFrameworks
 
       - name: Test file watcher

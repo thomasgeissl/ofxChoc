@@ -10,11 +10,15 @@ FAILED=()
 build() {
     local name=$1
     shift
+    local start=$SECONDS
     echo "::group::Building $name"
     "$@" 2>&1 | tee "$LOG"
     local result=${PIPESTATUS[0]}
     echo "::endgroup::"
-    [ "$result" -eq 0 ] && return
+    if [ "$result" -eq 0 ]; then
+        echo "::notice title=$name::built in $((SECONDS - start)) seconds"
+        return
+    fi
     FAILED+=("$name")
     # %0A is a line break
     local errors

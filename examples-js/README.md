@@ -301,7 +301,7 @@ const m = receiver.getNextMessage();  // { address, args, remoteHost, remotePort
 receiver.stop();                      // start() listens again
 ```
 
-By default, several programs can listen to the same port. With `reuse: false`, `setup()` fails if the port is in use.
+By default, several programs can listen to the same port. With `reuse: false`, `setup()` fails if the port is in use. On Windows, it only notices programs that listen with the same `host`.
 
 **Sender**
 

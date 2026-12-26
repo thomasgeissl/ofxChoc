@@ -220,7 +220,7 @@ def sending():
         const port = {free_port()}, receiver = new osc.Receiver();
         check(receiver.getNextMessage() === null && !receiver.isListening(), "not listening");
         check(receiver.setup({{ host: "127.0.0.1", port, reuse: false }}) === true && receiver.getPort() === port, "settings");
-        check(new osc.Receiver().setup({{ port, reuse: false }}) === false, "used port");
+        check(new osc.Receiver().setup({{ host: "127.0.0.1", port, reuse: false }}) === false, "used port");
         receiver.stop();
         check(!receiver.isListening() && receiver.start() && receiver.isListening(), "start again");
         receiver.destroy();
