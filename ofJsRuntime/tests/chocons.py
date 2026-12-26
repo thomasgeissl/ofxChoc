@@ -113,6 +113,36 @@ def loading():
         check("osc object" in log, "chocon in the app bundle", log)
 
 
+def folders():
+    entry = 'extern "C" void ofxChoc_registerChocon(choc::javascript::Context& c)'
+    version = next(line for line in library.read_bytes().split(b"\0") if b" for openFrameworks " in line).decode()
+    base = root / "folders"
+
+    def add(name, folder, value):
+        (folder / "chocons").mkdir(parents=True, exist_ok=True)
+        shutil.copy(plugin(name, f'extern "C" const char* ofxChoc_choconVersion() {{ return "{version}"; }}\n' + entry
+                           + f' {{ c.evaluateExpression("globalThis.{name} = \'{value}\'"); }}'), folder / "chocons")
+
+    path = base / "sketches" / "deep" / "sketch.js"
+    path.parent.mkdir(parents=True)
+    path.write_text('console.log("found " + [globalThis.near, globalThis.far]); function draw() { of.exit(); }')
+    add("near", base / "sketches", "above")
+    add("near", path.parent, "own")
+    add("far", base, "top")
+    check("found own,top" in run(path), "own and upper folders")
+    shutil.rmtree(path.parent / "chocons")
+    check("found above,top" in run(path), "only upper folders")
+    check("found above,top" in run(path.parent / ".." / "deep" / "sketch.js"), "path with ..")
+    # A sketch does not get those of neighbors.
+    (base / "sketch.js").write_text(path.read_text())
+    check("found ,top" in run(base / "sketch.js"), "neighbors")
+    if not windows:
+        base.chmod(0o777)
+        log = run(path)
+        check("found above," in log and "all users can change it" in log and "found above,top" not in log, "public folder", log)
+        base.chmod(0o755)
+
+
 def receiving():
     port = free_port()
     path = sketch("receive", f"""
@@ -245,6 +275,7 @@ def reloading():
 with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary).resolve()
     loading()
+    folders()
     receiving()
     sending()
     reloading()

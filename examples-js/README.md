@@ -243,8 +243,9 @@ Chocons are shared libraries (`.dylib` on macOS, `.so` on Linux) that extend the
 When you run `-f path/to/script.js`, the runtime searches in order:
 
 1. **`<scriptDir>/chocons/`** — next to your script (highest priority)
-2. **`data/chocons/`** — next to the app
-3. **`Contents/Resources/data/chocons/`** — inside the app, only on macOS. Releases contain ofxOsc there.
+2. **`chocons/`** in each folder above, the nearest first. For example, `my-sketches/chocons/` is for all sketches in `my-sketches/`. Skipped are the root of the disk, and on macOS and Linux folders that all users can change, such as `/tmp`.
+3. **`data/chocons/`** — next to the app
+4. **`Contents/Resources/data/chocons/`** — inside the app, only on macOS. Releases contain ofxOsc there.
 
 Only `.dylib` / `.so` files are loaded. If the same library name appears in several folders, the first one that loads wins.
 

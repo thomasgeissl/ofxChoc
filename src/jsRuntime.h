@@ -75,6 +75,31 @@ namespace ofxChoc
             return true;
         }
 
+        static std::vector<std::filesystem::path> choconFolders(const std::filesystem::path& scriptDir)
+        {
+            namespace fs = std::filesystem;
+            auto folder = (fs::absolute(scriptDir) / "").lexically_normal().parent_path();
+            std::vector<fs::path> result = { folder / "chocons" };
+            // Not in the root and in folders such as /tmp, where other users could place libraries.
+            [[maybe_unused]] const auto isPublic = [](const fs::path& path) {
+                std::error_code error;
+                return (fs::status(path, error).permissions() & fs::perms::others_write) != fs::perms::none;
+            };
+            for (folder = folder.parent_path(); folder.has_relative_path(); folder = folder.parent_path()) {
+                const auto chocons = folder / "chocons";
+                std::error_code error;
+                if (!fs::is_directory(chocons, error)) continue;
+#if !defined(TARGET_WIN32) // has no such permissions
+                if (isPublic(folder) || isPublic(chocons)) {
+                    ofLogWarning("ofJsRuntime") << "Skipped " << chocons.string() << ", because all users can change it";
+                    continue;
+                }
+#endif
+                result.push_back(chocons);
+            }
+            return result;
+        }
+
         bool registerChocon(const Chocon& chocon)
         {
             std::string problem = "unknown error";
@@ -132,11 +157,13 @@ namespace ofxChoc
         {
         }
 
-        /// Loads plugins from the folder of the sketch and from those that come with the app. Broken ones are skipped.
+        /// Loads plugins from the folder of the sketch, the folders above, and those that come with the app.
+        /// The nearest one of the same name wins. Broken ones are skipped.
         void loadChocons(const std::filesystem::path& scriptDir)
         {
             namespace fs = std::filesystem;
-            std::vector<fs::path> folders = { scriptDir / "chocons", ofToDataPath("chocons", true) };
+            auto folders = choconFolders(scriptDir);
+            folders.push_back(ofToDataPath("chocons", true));
 #if defined(TARGET_OSX)
             // Releases contain them in the app bundle.
             folders.push_back(fs::path(ofFilePath::getCurrentExeDir()) / "../Resources/data/chocons");
