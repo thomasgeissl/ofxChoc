@@ -68,7 +68,8 @@ replaced C++ bodies still use JavaScript and CHOC.
 
 The AST model deduplicates declarations and definitions by name and signature.
 It generates native calls, QuickJS dispatch and the marked portion of
-`examples-js/of.d.ts`. C++ supplies defaults for omitted trailing arguments.
+`examples-js/of.d.ts`. After editing other parts of that file, run the generator too, because it copies
+the file to `ofJsRuntime/src/typeDefinitions.h` for `ofJsRuntime --init`. C++ supplies defaults for omitted trailing arguments.
 The generator retains `of.norm` as an alias of `of.normalize`.
 
 Coverage counts supported signatures, not all possible template instantiations.

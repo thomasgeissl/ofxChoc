@@ -1,9 +1,13 @@
 #include "ofMain.h"
 #include "containers/choc_ArgumentList.h"
 #include "ofApp.h"
+#include "project.h"
 
 int main(int argc, const char **argv)
 {
+    int result;
+    if (project::run(argc, argv, result)) return result;
+
     auto width = 2014;
     auto height = 768;
     auto watch = false;

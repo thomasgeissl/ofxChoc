@@ -84,6 +84,12 @@ make -j8 && ./bin/ofJsRuntime -f ../examples-js/follow-mouse.js --watch
 Pass `--watch` to hot-reload the script on every save, also of files that it imports.
 Scripts can import packages from web addresses, see `examples-js/web-import.js`. Pass `--reload` to download them again.
 
+### Starting your own project
+```bash
+ofJsRuntime --init my-sketch
+```
+This creates a folder with a sketch, `of.d.ts` and `jsconfig.json`. Open the folder in VS Code to get autocompletion and error checks for the `of.*` API. Existing files are never overwritten. After installing a new version of `ofJsRuntime`, run `ofJsRuntime --types my-sketch` to replace only `of.d.ts`. Without a folder, both commands use the current one.
+
 ### TypeScript and npm packages
 
 TypeScript files and packages in `node_modules` need [esbuild](https://esbuild.github.io), which is not included. Install it in the folder of the sketch or a folder above:
