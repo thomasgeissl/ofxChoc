@@ -317,6 +317,9 @@ Whole numbers are sent as int, or int64 if they are too large, and others as flo
 from `1.0`, so use `ofx.osc.float(value)` for values such as a volume, where 0 and 1 are floats too.
 `ofx.osc.double(value)` keeps all digits, but not every program supports it. Other values, such as arrays, throw.
 
+On Windows, ofxOsc of openFrameworks 0.12.2 cannot handle int64 and time values. Sending whole numbers above 32 bits
+throws there, and received ones are `null`, as are times.
+
 A message can have at most 65507 bytes, larger ones throw. UDP does not tell whether a message arrived.
 Objects close their connection when the last reference is gone, or at once with `destroy()`.
 

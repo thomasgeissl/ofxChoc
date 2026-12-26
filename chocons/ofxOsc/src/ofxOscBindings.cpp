@@ -1,6 +1,7 @@
 // ofxOsc chocon: ofx.osc.Receiver and ofx.osc.Sender for ofJsRuntime. Build it with ../Makefile.
 
 #include "ofxOsc.h"
+#include "OscTypes.h"
 #include "choc_javascript.h" // only the interface, QuickJS is in the runtime
 #include "chocon.h"
 #include "memory/choc_Base64.h"
@@ -56,6 +57,17 @@ Value midi(uint32_t message) {
     return bytes;
 }
 
+// ofxOsc uses long for 64 bits, which has only 32 with MSYS2 on Windows. It would cut off received values and
+// send random ones.
+constexpr bool has64Bits = sizeof(osc::int64) == 8;
+
+Value withoutDigits() {
+    static bool logged = false;
+    if (!logged) ofLogWarning("ofx.osc") << "ofxOsc cannot receive int64 and time values on this system, they are null";
+    logged = true;
+    return {};
+}
+
 /// Milliseconds since 1970 like Date.now(), or 0 for the special time "immediately".
 double milliseconds(uint64_t timetag) {
     if (timetag == 1) return 0;
@@ -66,7 +78,7 @@ Value argument(const ofxOscMessage& m, size_t i) {
     using namespace choc::value;
     switch (m.getArgType(i)) {
         case OFXOSC_TYPE_INT32: return createInt32(m.getArgAsInt32(i));
-        case OFXOSC_TYPE_INT64: return createInt64(m.getArgAsInt64(i));
+        case OFXOSC_TYPE_INT64: return has64Bits ? createInt64(m.getArgAsInt64(i)) : withoutDigits();
         case OFXOSC_TYPE_FLOAT: return createFloat64(m.getArgAsFloat(i));
         case OFXOSC_TYPE_DOUBLE: return createFloat64(m.getArgAsDouble(i));
         case OFXOSC_TYPE_STRING: return createString(m.getArgAsString(i));
@@ -77,7 +89,7 @@ Value argument(const ofxOscMessage& m, size_t i) {
         case OFXOSC_TYPE_BLOB: return blob(m.getArgAsBlob(i));
         case OFXOSC_TYPE_RGBA_COLOR: return color(m.getArgAsRgbaColor(i));
         case OFXOSC_TYPE_MIDI_MESSAGE: return midi(m.getArgAsMidiMessage(i));
-        case OFXOSC_TYPE_TIMETAG: return createFloat64(milliseconds(m.getArgAsTimetag(i)));
+        case OFXOSC_TYPE_TIMETAG: return has64Bits ? createFloat64(milliseconds(m.getArgAsTimetag(i))) : withoutDigits();
         default: return {}; // undefined, JavaScript replaces it with null
     }
 }
@@ -162,7 +174,10 @@ void registerSender(choc::javascript::Context& ctx) {
             const auto value = i + 3;
             switch (types[i]) {
                 case 'i': m.addInt32Arg(int32_t(number(a, value))); break;
-                case 'h': m.addInt64Arg(int64_t(number(a, value))); break;
+                case 'h':
+                    if (!has64Bits) throw std::range_error("ofxOsc cannot send whole numbers above 32 bits on this system, use osc.double(value)");
+                    m.addInt64Arg(int64_t(number(a, value)));
+                    break;
                 case 'f': m.addFloatArg(float(number(a, value))); break;
                 case 'd': m.addDoubleArg(number(a, value)); break;
                 case 's': m.addStringArg(text(a, value)); break;

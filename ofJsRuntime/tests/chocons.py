@@ -16,6 +16,7 @@ library = Path(sys.argv[2]).resolve()
 addon = Path(__file__).resolve().parents[2]
 mac = sys.platform == "darwin"
 windows = sys.platform == "win32"
+int64 = not windows  # ofxOsc of openFrameworks 0.12.2 has only 32 bits there
 os.environ.setdefault("TERM", "dumb")
 
 
@@ -158,14 +159,14 @@ def receiving():
     messages = [
         (packet("/float", "ff", struct.pack(">ff", 1234567, 0.5)), [1234567, 0.5]),
         (packet("/double", "d", struct.pack(">d", 3.141592653589793)), [3.141592653589793]),
-        (packet("/int", "ih", struct.pack(">iq", -5, 2**40 + 1)), [-5, 2**40 + 1]),
+        (packet("/int", "ih", struct.pack(">iq", -5, 2**40 + 1)), [-5, 2**40 + 1 if int64 else None]),
         (packet("/text", "sS", padded('a\tb "ü"\n\x01'.encode()), padded(b"symbol")), ['a\tb "ü"\n\x01', "symbol"]),
         (packet("/nan", "f", struct.pack(">f", float("nan"))), [None]),  # JSON has no NaN
         (packet("/bool", "TF"), [True, False]),
         (packet("/char", "c", struct.pack(">I", 65)), ["A"]),
         (packet("/color", "r", bytes([255, 128, 0, 64])), [{"r": 255, "g": 128, "b": 0, "a": 64}]),
         (packet("/midi", "m", bytes([1, 0x90, 64, 127])), [[1, 144, 64, 127]]),
-        (packet("/time", "tt", struct.pack(">II", 2208988800 + 5, 2**31), struct.pack(">Q", 1)), [5500, 0]),
+        (packet("/time", "tt", struct.pack(">II", 2208988800 + 5, 2**31), struct.pack(">Q", 1)), [5500, 0] if int64 else [None, None]),
         (packet("/blob", "b", struct.pack(">i", 3) + b"abc\0"), [{"type": "blob", "size": 3, "base64": "YWJj"}]),
         (packet("/empty", ""), []),
         (packet("/end", ""), [])]
@@ -199,7 +200,8 @@ def sending():
             throw Error("No error: " + f);
         }};
         check(sender.isReady(), "ready");
-        check(sender.send("/numbers", 1, -2147483648, 2147483648, 0.5, osc.float(1), osc.double(0.1), 1e300) === true, "result");
+        if (!{str(int64).lower()}) throws(() => sender.send("/x", 2147483648), Error, "osc.double");
+        check(sender.send("/numbers", 1, -2147483648, {"2147483648" if int64 else "5"}, 0.5, osc.float(1), osc.double(0.1), 1e300) === true, "result");
         sender.send("/others", "ü", true, false, null, {{ type: "blob", base64: "YWJj" }});
         sender.send("/empty");
         check(sender.sendBlob("/blob", "YWJj") === 3, "blob");
@@ -245,7 +247,9 @@ def sending():
         app.wait()
         target.close()
     blob = struct.pack(">i", 3) + b"abc\0"
-    check(received[b"/numbers"] == (b",iihffdd", struct.pack(">iiqffdd", 1, -2**31, 2**31, 0.5, 1, 0.1, 1e300)), "numbers", received)
+    third = ("h", "q", 2**31) if int64 else ("i", "i", 5)
+    check(received[b"/numbers"] == (f",ii{third[0]}ffdd".encode(), struct.pack(f">ii{third[1]}ffdd", 1, -2**31, third[2], 0.5, 1, 0.1, 1e300)),
+          "numbers", received)
     check(received[b"/others"] == (b",sTFNb", padded("ü".encode()) + blob), "other values", received)
     check(received[b"/empty"] == (b",", b"") and received[b"/blob"] == (b",b", blob), "empty message and blob", received)
     check(len(received[b"/large"][1]) > 49000, "large blob arrived")
@@ -274,9 +278,13 @@ def reloading():
 
 with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary).resolve()
-    loading()
-    folders()
-    receiving()
-    sending()
-    reloading()
+    failed = False
+    for test in (loading, folders, receiving, sending, reloading):
+        try:
+            test()
+        except (Exception, SystemExit) as error:
+            print(f"{test.__name__}: {error!r}" if isinstance(error, Exception) else f"{test.__name__}: {error}")
+            failed = True
+if failed:
+    sys.exit(1)
 print("CHOCONS PASS")
