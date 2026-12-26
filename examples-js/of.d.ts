@@ -2227,6 +2227,21 @@ interface OfMesh {
   /** Separate channels are 0–1 floats. */
   addColor(r: number, g: number, b: number, a?: number): this;
   addTexCoord(u: number, v: number): this;
+  /** Copy all vertices as x, y, z. Write changes back with setVertexData(). */
+  getVertexData(): Float32Array;
+  /** Replace all vertices with finite numbers x, y, z. */
+  setVertexData(data: Float32Array): this;
+  /** x, y, z of all normals. */
+  getNormalData(): Float32Array;
+  setNormalData(data: Float32Array): this;
+  /** r, g, b, a of all colors as 0–1 floats. */
+  getColorData(): Float32Array;
+  setColorData(data: Float32Array): this;
+  /** u, v of all texture coordinates. */
+  getTexCoordData(): Float32Array;
+  setTexCoordData(data: Float32Array): this;
+  getIndexData(): Uint32Array;
+  setIndexData(data: Uint32Array): this;
 }
 interface OfMeshConstructor {
   new(): OfMesh;

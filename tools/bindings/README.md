@@ -55,6 +55,13 @@ convert one argument. The functions try the overloads in the same order as befor
 A method stays in JavaScript if it returns an object, or has arrays or matrices as parameters. The same
 goes for JavaScript from `prepare()`, unless `DIRECT` contains the method with C++ lines that do the same.
 
+The object modules `mesh` and `pixels` also define `DIRECT`. There the JavaScript class extends a native
+base class, whose instances hold the native object, and methods are C++ functions on the prototype.
+These can return points, colors and arrays of both. `require()` in the module contains the C++ versions of
+the checks in `check()`. Generated functions look the native object up after reading the arguments,
+because getters can destroy it. Constructors, static functions and methods with other objects, strings or
+replaced C++ bodies still use JavaScript and CHOC.
+
 ## Math
 
 The AST model deduplicates declarations and definitions by name and signature.
@@ -234,6 +241,19 @@ such as `"lines"`. The earlier separate coordinates of `addVertex()`,
 channels are 0 to 1 floats, while color objects use 0 to 255 components.
 Getters return copies, so use `setVertex()` and similar to change a value.
 
+Typed arrays are much faster for large meshes, because each call copies all data at once:
+
+```js
+const data = mesh.getVertexData(); // Float32Array with x, y, z
+for (let i = 2; i < data.length; i += 3) data[i] = 20 * of.noise(data[i - 2] * 0.01, time);
+mesh.setVertexData(data);
+```
+
+Likewise there are `getNormalData()` (x, y, z), `getColorData()` (r, g, b, a as 0 to 1 floats),
+`getTexCoordData()` (u, v) and `getIndexData()` (`Uint32Array`), each with a setter that replaces all
+values. The setters are written by hand in `mesh.py`. They reject other kinds of arrays, incomplete
+points and numbers that are not finite.
+
 Drawing throws if an index refers to a missing vertex. It leaves out normals,
 colors or texture coordinates if there are fewer than vertices, and ignores an
 unpaired last point in `PRIMITIVE_LINES` mode. `smoothNormals()`,
@@ -286,7 +306,7 @@ image.setFromPixels(pixels.setData(data));
 ```
 
 `getData()` returns a copy, so write changes back with `setData()`. Use these for
-whole images, because each `getColor()` or `setColor()` is a native call.
+whole images, because an element of a typed array is much faster than a call of `getColor()` or `setColor()`.
 `Image`, `VideoPlayer` and `VideoGrabber` have `getPixels()`, which also returns
 a copy. `Fbo.readToPixels(pixels)` fills the given or new pixels and returns
 them. The video methods are written by hand in `pixelAccess.h`.

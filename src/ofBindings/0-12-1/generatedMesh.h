@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
+#include "direct.h"
 #include <stdexcept>
 
 namespace ofxChocGenerated::mesh {
@@ -51,6 +52,11 @@ inline std::vector<ofIndexType> indices(const choc::value::Value* v) {
     for (size_t i = 0; i < result.size(); ++i) result[i] = toIndex(item(v, i));
     return result;
 }
+inline std::vector<ofIndexType> indices(const std::vector<uint32_t>& v) {
+    std::vector<ofIndexType> result(v.size());
+    std::transform(v.begin(), v.end(), result.begin(), toIndex);
+    return result;
+}
 // The native functions below read these arrays without checking bounds.
 inline void checkIndices(const ofMesh& o) {
     for (auto i : o.getIndices())
@@ -94,7 +100,823 @@ inline void draw(const ofMesh& o, ofPolyRenderMode type) {
     ofGetCurrentRenderer()->draw(o, type, o.usingColors() && o.getNumColors() >= n,
         o.usingTextures() && o.getNumTexCoords() >= n, o.usingNormals() && o.getNumNormals() >= n);
 }
-inline void bind(choc::javascript::Context& ctx, ObjectStore<ofMesh>& store) {
+namespace direct {
+using namespace ofxChocDirect;
+template <typename T, typename Item>
+std::vector<T> copy(const std::vector<Item>& items) { return { items.begin(), items.end() }; }
+inline js::JSValue getMode_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getMode());
+    }
+    return a.invalid("Mesh.getMode");
+}
+inline js::JSValue addVertex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2 || a.size == 3) {
+        Coordinates p;
+        if (!a.read(0, p.x) || !a.read(1, p.y) || (a.size == 3 && !a.isUndefined(2) && !a.read(2, p.z))) return a.invalid("Mesh.addVertex");
+        self.get().addVertex(p);
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addVertex(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addVertex");
+}
+inline js::JSValue addVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        std::vector<Coordinates> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addVertices(copy<glm::vec3>(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addVertices");
+}
+inline js::JSValue removeVertex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumVertices()) {
+                o.removeVertex(toIndex(double(v0)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeVertex");
+}
+inline js::JSValue removeVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 <= v1 && v1 <= o.getNumVertices()) {
+                o.removeVertices(toIndex(double(v0)), toIndex(double(v1)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeVertices");
+}
+inline js::JSValue setVertex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getNumVertices()) {
+                o.setVertex(toIndex(double(v0)), v1);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.setVertex");
+}
+inline js::JSValue clearVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clearVertices();
+        o.getVertices();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.clearVertices");
+}
+inline js::JSValue clear_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clear();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.clear");
+}
+inline js::JSValue getNumVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNumVertices());
+    }
+    return a.invalid("Mesh.getNumVertices");
+}
+inline js::JSValue getVertex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumVertices()) {
+                return a.result(o.getVertex(toIndex(double(v0))));
+            }
+        }
+    }
+    return a.invalid("Mesh.getVertex");
+}
+inline js::JSValue getVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getVertices());
+    }
+    return a.invalid("Mesh.getVertices");
+}
+inline js::JSValue hasVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.hasVertices());
+    }
+    return a.invalid("Mesh.hasVertices");
+}
+inline js::JSValue mergeDuplicateVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        requireIndices(o);
+        checkAttributes(o);
+        o.mergeDuplicateVertices();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.mergeDuplicateVertices");
+}
+inline js::JSValue getCentroid_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getCentroid());
+    }
+    return a.invalid("Mesh.getCentroid");
+}
+inline js::JSValue getNormal_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumNormals()) {
+                return a.result(o.getNormal(toIndex(double(v0))));
+            }
+        }
+    }
+    return a.invalid("Mesh.getNormal");
+}
+inline js::JSValue addNormal_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2 || a.size == 3) {
+        Coordinates p { 0, 0, 1 };
+        if (!a.read(0, p.x) || !a.read(1, p.y) || (a.size == 3 && !a.isMissing(2) && !a.read(2, p.z))) return a.invalid("Mesh.addNormal");
+        self.get().addNormal(p);
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addNormal(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addNormal");
+}
+inline js::JSValue addNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        std::vector<Coordinates> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addNormals(copy<glm::vec3>(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addNormals");
+}
+inline js::JSValue removeNormal_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumNormals()) {
+                o.removeNormal(toIndex(double(v0)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeNormal");
+}
+inline js::JSValue removeNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 <= v1 && v1 <= o.getNumNormals()) {
+                o.removeNormals(toIndex(double(v0)), toIndex(double(v1)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeNormals");
+}
+inline js::JSValue setNormal_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getNumNormals()) {
+                o.setNormal(toIndex(double(v0)), v1);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.setNormal");
+}
+inline js::JSValue clearNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clearNormals();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.clearNormals");
+}
+inline js::JSValue getNumNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNumNormals());
+    }
+    return a.invalid("Mesh.getNumNormals");
+}
+inline js::JSValue getNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNormals());
+    }
+    return a.invalid("Mesh.getNormals");
+}
+inline js::JSValue hasNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.hasNormals());
+    }
+    return a.invalid("Mesh.hasNormals");
+}
+inline js::JSValue enableNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableNormals();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.enableNormals");
+}
+inline js::JSValue disableNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableNormals();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.disableNormals");
+}
+inline js::JSValue usingNormals_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.usingNormals());
+    }
+    return a.invalid("Mesh.usingNormals");
+}
+inline js::JSValue getFaceNormals_(const Object<ofMesh>& self, Arguments& a) {
+    a.trim();
+    if (a.size == 0) {
+        auto& o = self.get();
+        requireTriangles(o);
+        return a.result(o.getFaceNormals());
+    }
+    if (a.size == 1) {
+        bool v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            requireTriangles(o);
+            return a.result(o.getFaceNormals(v0));
+        }
+    }
+    return a.invalid("Mesh.getFaceNormals");
+}
+inline js::JSValue getColor_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumColors()) {
+                return a.result(o.getColor(toIndex(double(v0))));
+            }
+        }
+    }
+    return a.invalid("Mesh.getColor");
+}
+inline js::JSValue addColor_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 3 || a.size == 4) {
+        Channels c;
+        const bool valid = a.multiply(0, 255, c.r) && a.multiply(1, 255, c.g) && a.multiply(2, 255, c.b);
+        if (!valid || (a.size == 4 && !a.isMissing(3) && !a.multiply(3, 255, c.a))) return a.invalid("Mesh.addColor");
+        self.get().addColor(c);
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        Channels v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addColor(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addColor");
+}
+inline js::JSValue addColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        std::vector<Channels> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addColors(copy<ofFloatColor>(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addColors");
+}
+inline js::JSValue removeColor_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumColors()) {
+                o.removeColor(toIndex(double(v0)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeColor");
+}
+inline js::JSValue removeColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 <= v1 && v1 <= o.getNumColors()) {
+                o.removeColors(toIndex(double(v0)), toIndex(double(v1)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeColors");
+}
+inline js::JSValue setColor_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0;
+        Channels v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getNumColors()) {
+                o.setColor(toIndex(double(v0)), v1);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.setColor");
+}
+inline js::JSValue clearColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clearColors();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.clearColors");
+}
+inline js::JSValue getNumColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNumColors());
+    }
+    return a.invalid("Mesh.getNumColors");
+}
+inline js::JSValue getColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getColors());
+    }
+    return a.invalid("Mesh.getColors");
+}
+inline js::JSValue hasColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.hasColors());
+    }
+    return a.invalid("Mesh.hasColors");
+}
+inline js::JSValue enableColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableColors();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.enableColors");
+}
+inline js::JSValue disableColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableColors();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.disableColors");
+}
+inline js::JSValue usingColors_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.usingColors());
+    }
+    return a.invalid("Mesh.usingColors");
+}
+inline js::JSValue getTexCoord_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumTexCoords()) {
+                return a.result(o.getTexCoord(toIndex(double(v0))));
+            }
+        }
+    }
+    return a.invalid("Mesh.getTexCoord");
+}
+inline js::JSValue addTexCoord_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        Coordinates p;
+        if (!a.read(0, p.x) || !a.read(1, p.y)) return a.invalid("Mesh.addTexCoord");
+        self.get().addTexCoord(p);
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        Coordinates v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addTexCoord(v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addTexCoord");
+}
+inline js::JSValue addTexCoords_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        std::vector<Coordinates> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addTexCoords(copy<glm::vec2>(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addTexCoords");
+}
+inline js::JSValue removeTexCoord_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumTexCoords()) {
+                o.removeTexCoord(toIndex(double(v0)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeTexCoord");
+}
+inline js::JSValue setTexCoord_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0;
+        Coordinates v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getNumTexCoords()) {
+                o.setTexCoord(toIndex(double(v0)), v1);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.setTexCoord");
+}
+inline js::JSValue clearTexCoords_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clearTexCoords();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.clearTexCoords");
+}
+inline js::JSValue getNumTexCoords_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNumTexCoords());
+    }
+    return a.invalid("Mesh.getNumTexCoords");
+}
+inline js::JSValue getTexCoords_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getTexCoords());
+    }
+    return a.invalid("Mesh.getTexCoords");
+}
+inline js::JSValue hasTexCoords_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.hasTexCoords());
+    }
+    return a.invalid("Mesh.hasTexCoords");
+}
+inline js::JSValue enableTextures_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableTextures();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.enableTextures");
+}
+inline js::JSValue disableTextures_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableTextures();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.disableTextures");
+}
+inline js::JSValue usingTextures_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.usingTextures());
+    }
+    return a.invalid("Mesh.usingTextures");
+}
+inline js::JSValue setupIndicesAuto_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.setupIndicesAuto();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.setupIndicesAuto");
+}
+inline js::JSValue getIndex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumIndices()) {
+                return a.result(o.getIndex(toIndex(double(v0))));
+            }
+        }
+    }
+    return a.invalid("Mesh.getIndex");
+}
+inline js::JSValue addIndex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addIndex(toIndex(double(v0)));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addIndex");
+}
+inline js::JSValue addIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        std::vector<uint32_t> v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.addIndices(indices(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addIndices");
+}
+inline js::JSValue removeIndex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.getNumIndices()) {
+                o.removeIndex(toIndex(double(v0)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeIndex");
+}
+inline js::JSValue removeIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 <= v1 && v1 <= o.getNumIndices()) {
+                o.removeIndices(toIndex(double(v0)), toIndex(double(v1)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.removeIndices");
+}
+inline js::JSValue setIndex_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getNumIndices()) {
+                o.setIndex(toIndex(double(v0)), toIndex(double(v1)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.setIndex");
+}
+inline js::JSValue clearIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clearIndices();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.clearIndices");
+}
+inline js::JSValue getNumIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNumIndices());
+    }
+    return a.invalid("Mesh.getNumIndices");
+}
+inline js::JSValue getIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getIndices());
+    }
+    return a.invalid("Mesh.getIndices");
+}
+inline js::JSValue hasIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.hasIndices());
+    }
+    return a.invalid("Mesh.hasIndices");
+}
+inline js::JSValue addTriangle_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 3) {
+        size_t v0, v1, v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            o.addTriangle(toIndex(double(v0)), toIndex(double(v1)), toIndex(double(v2)));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.addTriangle");
+}
+inline js::JSValue enableIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.enableIndices();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.enableIndices");
+}
+inline js::JSValue disableIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.disableIndices();
+        return a.undefined();
+    }
+    return a.invalid("Mesh.disableIndices");
+}
+inline js::JSValue usingIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.usingIndices());
+    }
+    return a.invalid("Mesh.usingIndices");
+}
+inline js::JSValue setColorForIndices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 3) {
+        size_t v0, v1;
+        Channels v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            if (v0 < o.getNumIndices() && v0 <= v1 && v1 <= o.getNumIndices()) {
+                checkIndices(o);
+                if (o.getNumColors() < o.getNumVertices()) o.getColors().resize(o.getNumVertices());
+                o.setColorForIndices(toIndex(double(v0)), toIndex(double(v1)), v2);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Mesh.setColorForIndices");
+}
+inline js::JSValue drawVertices_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        draw(o, OF_MESH_POINTS);
+        return a.undefined();
+    }
+    return a.invalid("Mesh.drawVertices");
+}
+inline js::JSValue drawWireframe_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        draw(o, OF_MESH_WIREFRAME);
+        return a.undefined();
+    }
+    return a.invalid("Mesh.drawWireframe");
+}
+inline js::JSValue drawFaces_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        draw(o, OF_MESH_FILL);
+        return a.undefined();
+    }
+    return a.invalid("Mesh.drawFaces");
+}
+inline js::JSValue draw_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        draw(o, OF_MESH_FILL);
+        return a.undefined();
+    }
+    if (a.size == 1) {
+        ofPolyRenderMode v0;
+        if (a.read(0, v0, { 0, 1, 2 })) {
+            auto& o = self.get();
+            draw(o, v0);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Mesh.draw");
+}
+// The functions for whole typed arrays. A mesh keeps its data like a Float32Array.
+template <typename T>
+Elements<float> elements(const std::vector<T>& items) {
+    return { reinterpret_cast<const float*>(items.data()), items.size() * sizeof(T) / sizeof(float) };
+}
+template <int channels, typename T>
+bool replace(std::vector<T>& items, const Elements<float>& data) {
+    static_assert(sizeof(T) == channels * sizeof(float));
+    if (data.size % channels) return false;
+    items.resize(data.size / channels);
+    if (data.size) std::memcpy(static_cast<void*>(items.data()), data.data, data.size * sizeof(float));
+    return true;
+}
+inline js::JSValue getVertexData_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size) return a.invalid("Mesh.getVertexData");
+    const ofMesh& o = self.get();
+    return a.result(elements(o.getVertices()));
+}
+inline js::JSValue setVertexData_(const Object<ofMesh>& self, Arguments& a) {
+    Elements<float> data;
+    if (a.size != 1 || !a.read(0, data) || !replace<3>(self.get().getVertices(), data)) return a.invalid("Mesh.setVertexData");
+    return a.undefined();
+}
+inline js::JSValue getNormalData_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size) return a.invalid("Mesh.getNormalData");
+    const ofMesh& o = self.get();
+    return a.result(elements(o.getNormals()));
+}
+inline js::JSValue setNormalData_(const Object<ofMesh>& self, Arguments& a) {
+    Elements<float> data;
+    if (a.size != 1 || !a.read(0, data) || !replace<3>(self.get().getNormals(), data)) return a.invalid("Mesh.setNormalData");
+    return a.undefined();
+}
+inline js::JSValue getColorData_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size) return a.invalid("Mesh.getColorData");
+    const ofMesh& o = self.get();
+    return a.result(elements(o.getColors()));
+}
+inline js::JSValue setColorData_(const Object<ofMesh>& self, Arguments& a) {
+    Elements<float> data;
+    if (a.size != 1 || !a.read(0, data) || !replace<4>(self.get().getColors(), data)) return a.invalid("Mesh.setColorData");
+    return a.undefined();
+}
+inline js::JSValue getTexCoordData_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size) return a.invalid("Mesh.getTexCoordData");
+    const ofMesh& o = self.get();
+    return a.result(elements(o.getTexCoords()));
+}
+inline js::JSValue setTexCoordData_(const Object<ofMesh>& self, Arguments& a) {
+    Elements<float> data;
+    if (a.size != 1 || !a.read(0, data) || !replace<2>(self.get().getTexCoords(), data)) return a.invalid("Mesh.setTexCoordData");
+    return a.undefined();
+}
+inline js::JSValue getIndexData_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size) return a.invalid("Mesh.getIndexData");
+    const ofMesh& o = self.get();
+    const std::vector<uint32_t> data(o.getIndices().begin(), o.getIndices().end()); // indices have 16 bits with OpenGL ES
+    return a.result(Elements<uint32_t> { data.data(), data.size() });
+}
+inline js::JSValue setIndexData_(const Object<ofMesh>& self, Arguments& a) {
+    Elements<uint32_t> data;
+    if (a.size != 1 || !a.read(0, data)) return a.invalid("Mesh.setIndexData");
+    std::vector<ofIndexType> indices(data.size);
+    std::transform(data.data, data.data + data.size, indices.begin(), toIndex);
+    self.get().getIndices() = std::move(indices);
+    return a.undefined();
+}
+}
+inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, ObjectStore<ofMesh>& store) {
+    const ofxChocDirect::Class<ofMesh> type(engine, "Mesh", store);
     ctx.registerFunction("_ofMesh_destroy", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         store.remove(int(numVal(v[0], -1)));
@@ -122,11 +944,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofMesh>& store) {
         auto& o = object(store, v[0]);
         o.setMode(static_cast<ofPrimitiveMode>(fromJS<int>(v[1])));
         return {};
-    });
-    ctx.registerFunction("_ofMesh_getMode_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(int(o.getMode()));
     });
     ctx.registerFunction("_ofMesh_plane_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
@@ -236,163 +1053,12 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofMesh>& store) {
         if (v.size() != 1) return {};
         return toJS(store.add(std::make_shared<ofMesh>(ofMesh::axis(fromJS<float>(v[0])))));
     });
-    ctx.registerFunction("_ofMesh_addVertex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.addVertex(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_addVertices_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.addVertices(points(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeVertex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.removeVertex(toIndex(numVal(v[1], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeVertices_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.removeVertices(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_setVertex_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.setVertex(toIndex(numVal(v[1], -1)), glm::vec3(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_clearVertices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clearVertices();
-        o.getVertices();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_clear_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clear();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_getNumVertices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getNumVertices());
-    });
-    ctx.registerFunction("_ofMesh_getVertex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getVertex(toIndex(numVal(v[1], -1))));
-    });
-    ctx.registerFunction("_ofMesh_getVertices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto& p = o.getVertices();
-        return choc::value::createArray(uint32_t(p.size() * 3), [&](uint32_t i) { return double(p[i / 3][i % 3]); });
-    });
-    ctx.registerFunction("_ofMesh_hasVertices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.hasVertices());
-    });
     ctx.registerFunction("_ofMesh_append_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
         o.append(ofMesh(object(store, v[1])));
         o.getVertices();
         return {};
-    });
-    ctx.registerFunction("_ofMesh_mergeDuplicateVertices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        requireIndices(o);
-        checkAttributes(o);
-        o.mergeDuplicateVertices();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_getCentroid_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getCentroid());
-    });
-    ctx.registerFunction("_ofMesh_getNormal_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return pointValue(o.getNormal(toIndex(numVal(v[1], -1))));
-    });
-    ctx.registerFunction("_ofMesh_addNormal_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.addNormal(glm::vec3(fromJS<float>(v[1]), fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_addNormals_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.addNormals(points(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeNormal_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.removeNormal(toIndex(numVal(v[1], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeNormals_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.removeNormals(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_setNormal_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.setNormal(toIndex(numVal(v[1], -1)), glm::vec3(fromJS<float>(v[2]), fromJS<float>(v[3]), fromJS<float>(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_clearNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clearNormals();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_getNumNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getNumNormals());
-    });
-    ctx.registerFunction("_ofMesh_getNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto& p = o.getNormals();
-        return choc::value::createArray(uint32_t(p.size() * 3), [&](uint32_t i) { return double(p[i / 3][i % 3]); });
-    });
-    ctx.registerFunction("_ofMesh_hasNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.hasNormals());
-    });
-    ctx.registerFunction("_ofMesh_enableNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableNormals();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_disableNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableNormals();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_usingNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.usingNormals());
     });
     ctx.registerFunction("_ofMesh_smoothNormals_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
@@ -411,263 +1077,11 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofMesh>& store) {
         o.flatNormals();
         return {};
     });
-    ctx.registerFunction("_ofMesh_getFaceNormals_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        requireTriangles(o);
-        const auto& p = o.getFaceNormals();
-        return choc::value::createArray(uint32_t(p.size() * 3), [&](uint32_t i) { return double(p[i / 3][i % 3]); });
-    });
-    ctx.registerFunction("_ofMesh_getFaceNormals_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        requireTriangles(o);
-        const auto& p = o.getFaceNormals(fromJS<bool>(v[1]));
-        return choc::value::createArray(uint32_t(p.size() * 3), [&](uint32_t i) { return double(p[i / 3][i % 3]); });
-    });
-    ctx.registerFunction("_ofMesh_getColor_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto c = o.getColor(toIndex(numVal(v[1], -1)));
-        return choc::value::createObject("", "r", channel(c.r), "g", channel(c.g), "b", channel(c.b), "a", channel(c.a));
-    });
-    ctx.registerFunction("_ofMesh_addColor_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.addColor(color(numVal(v[1]), numVal(v[2]), numVal(v[3]), numVal(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_addColors_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.addColors(colors(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeColor_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.removeColor(toIndex(numVal(v[1], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeColors_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.removeColors(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_setColor_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 6) return {};
-        auto& o = object(store, v[0]);
-        o.setColor(toIndex(numVal(v[1], -1)), color(numVal(v[2]), numVal(v[3]), numVal(v[4]), numVal(v[5])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_clearColors_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clearColors();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_getNumColors_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getNumColors());
-    });
-    ctx.registerFunction("_ofMesh_getColors_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto& c = o.getColors();
-        return choc::value::createArray(uint32_t(c.size() * 4), [&](uint32_t i) { return channel(c[i / 4][i % 4]); });
-    });
-    ctx.registerFunction("_ofMesh_hasColors_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.hasColors());
-    });
-    ctx.registerFunction("_ofMesh_enableColors_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableColors();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_disableColors_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableColors();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_usingColors_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.usingColors());
-    });
-    ctx.registerFunction("_ofMesh_getTexCoord_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const auto p = o.getTexCoord(toIndex(numVal(v[1], -1)));
-        return choc::value::createObject("", "x", p.x, "y", p.y);
-    });
-    ctx.registerFunction("_ofMesh_addTexCoord_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.addTexCoord(glm::vec2(fromJS<float>(v[1]), fromJS<float>(v[2])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_addTexCoords_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.addTexCoords(texCoords(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeTexCoord_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.removeTexCoord(toIndex(numVal(v[1], -1)));
-        return {};
-    });
     ctx.registerFunction("_ofMesh_removeTexCoords_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 3) return {};
         auto& o = object(store, v[0]);
         auto& t = o.getTexCoords();
         t.erase(t.begin() + toIndex(numVal(v[1])), t.begin() + toIndex(numVal(v[2])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_setTexCoord_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.setTexCoord(toIndex(numVal(v[1], -1)), glm::vec2(fromJS<float>(v[2]), fromJS<float>(v[3])));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_clearTexCoords_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clearTexCoords();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_getNumTexCoords_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getNumTexCoords());
-    });
-    ctx.registerFunction("_ofMesh_getTexCoords_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto& p = o.getTexCoords();
-        return choc::value::createArray(uint32_t(p.size() * 2), [&](uint32_t i) { return double(p[i / 2][i % 2]); });
-    });
-    ctx.registerFunction("_ofMesh_hasTexCoords_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.hasTexCoords());
-    });
-    ctx.registerFunction("_ofMesh_enableTextures_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableTextures();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_disableTextures_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableTextures();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_usingTextures_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.usingTextures());
-    });
-    ctx.registerFunction("_ofMesh_setupIndicesAuto_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.setupIndicesAuto();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_getIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getIndex(toIndex(numVal(v[1], -1))));
-    });
-    ctx.registerFunction("_ofMesh_addIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.addIndex(toIndex(numVal(v[1], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_addIndices_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.addIndices(indices(v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeIndex_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.removeIndex(toIndex(numVal(v[1], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_removeIndices_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.removeIndices(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_setIndex_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.setIndex(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_clearIndices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clearIndices();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_getNumIndices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getNumIndices());
-    });
-    ctx.registerFunction("_ofMesh_getIndices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        const auto& p = o.getIndices();
-        return choc::value::createArray(uint32_t(p.size()), [&](uint32_t i) { return double(p[i]); });
-    });
-    ctx.registerFunction("_ofMesh_hasIndices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.hasIndices());
-    });
-    ctx.registerFunction("_ofMesh_addTriangle_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 4) return {};
-        auto& o = object(store, v[0]);
-        o.addTriangle(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)), toIndex(numVal(v[3], -1)));
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_enableIndices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.enableIndices();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_disableIndices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.disableIndices();
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_usingIndices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.usingIndices());
-    });
-    ctx.registerFunction("_ofMesh_setColorForIndices_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        checkIndices(o);
-        if (o.getNumColors() < o.getNumVertices()) o.getColors().resize(o.getNumVertices());
-        o.setColorForIndices(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)), color(numVal(v[3]), numVal(v[4]), numVal(v[5]), numVal(v[6])));
         return {};
     });
     ctx.registerFunction("_ofMesh_getMeshForIndices_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
@@ -686,36 +1100,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofMesh>& store) {
         checkIndices(o);
         checkAttributes(o);
         return toJS(store.add(std::make_shared<ofMesh>(o.getMeshForIndices(toIndex(numVal(v[1], -1)), toIndex(numVal(v[2], -1)), toIndex(numVal(v[3], -1)), toIndex(numVal(v[4], -1))))));
-    });
-    ctx.registerFunction("_ofMesh_drawVertices_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        draw(o, OF_MESH_POINTS);
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_drawWireframe_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        draw(o, OF_MESH_WIREFRAME);
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_drawFaces_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        draw(o, OF_MESH_FILL);
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_draw_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        draw(o, OF_MESH_FILL);
-        return {};
-    });
-    ctx.registerFunction("_ofMesh_draw_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        draw(o, static_cast<ofPolyRenderMode>(fromJS<int>(v[1])));
-        return {};
     });
     ctx.registerFunction("_ofMesh_load_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
@@ -769,20 +1153,16 @@ const create = a => {
         if (a.length === 2 && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(mode(a[0])) && points(a[1])) return _ofMesh_constructor_1_2(mode(a[0]), flat(a[1]));
     throw new TypeError("Invalid arguments for Mesh");
 };
-class Mesh {
+class Mesh extends _ofMesh_Object {
     #id;
-    #owner;
     constructor(...a) {
-        this.#id = a[0] === key ? a[1] : create(a);
-        this.#owner = _ofxChoc_own("mesh", this.#id);
+        const id = a[0] === key ? a[1] : create(a);
+        super(id);
+        this.#id = id;
     }
     setMode(...a) {
         if (a.length === 1 && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(mode(a[0]))) { _ofMesh_setMode_0_1(this.#id, mode(a[0])); return this; }
         throw new TypeError("Invalid arguments for Mesh.setMode");
-    }
-    getMode(...a) {
-        if (a.length === 0) return _ofMesh_getMode_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.getMode");
     }
     static plane(...a) {
         while (a.length && a[a.length-1] === undefined) a.pop();
@@ -842,116 +1222,9 @@ class Mesh {
         if (a.length === 1 && Number.isFinite(a[0])) return wrap(_ofMesh_axis_0_1(a[0]));
         throw new TypeError("Invalid arguments for Mesh.axis");
     }
-    addVertex(...a) {
-        if (a.length === 2 || a.length === 3) a = [{ x: a[0], y: a[1], z: a[2] }];
-        if (a.length === 1 && point(a[0])) { _ofMesh_addVertex_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addVertex");
-    }
-    addVertices(...a) {
-        if (a.length === 1 && points(a[0])) { _ofMesh_addVertices_0_1(this.#id, flat(a[0])); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addVertices");
-    }
-    removeVertex(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumVertices()) { _ofMesh_removeVertex_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeVertex");
-    }
-    removeVertices(...a) {
-        if (a.length === 2 && isIndex(a[0]) && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumVertices()) { _ofMesh_removeVertices_0_2(this.#id, a[0], a[1]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeVertices");
-    }
-    setVertex(...a) {
-        if (a.length === 2 && isIndex(a[0]) && a[0] < this.getNumVertices() && point(a[1])) { _ofMesh_setVertex_0_2(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Mesh.setVertex");
-    }
-    clearVertices(...a) {
-)mesh" R"mesh(
-        if (a.length === 0) { _ofMesh_clearVertices_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.clearVertices");
-    }
-    clear(...a) {
-        if (a.length === 0) { _ofMesh_clear_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.clear");
-    }
-    getNumVertices(...a) {
-        if (a.length === 0) return _ofMesh_getNumVertices_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.getNumVertices");
-    }
-    getVertex(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumVertices()) return asVec3(_ofMesh_getVertex_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Mesh.getVertex");
-    }
-    getVertices(...a) {
-        if (a.length === 0) return asPoints(_ofMesh_getVertices_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Mesh.getVertices");
-    }
-    hasVertices(...a) {
-        if (a.length === 0) return _ofMesh_hasVertices_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.hasVertices");
-    }
     append(...a) {
         if (a.length === 1 && a[0] instanceof Mesh) { _ofMesh_append_0_1(this.#id, a[0].#id); return this; }
         throw new TypeError("Invalid arguments for Mesh.append");
-    }
-    mergeDuplicateVertices(...a) {
-        if (a.length === 0) { _ofMesh_mergeDuplicateVertices_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.mergeDuplicateVertices");
-    }
-    getCentroid(...a) {
-        if (a.length === 0) return asVec3(_ofMesh_getCentroid_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Mesh.getCentroid");
-    }
-    getNormal(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumNormals()) return asVec3(_ofMesh_getNormal_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Mesh.getNormal");
-    }
-    addNormal(...a) {
-        if (a.length === 2 || a.length === 3) a = [{ x: a[0], y: a[1], z: a[2] ?? 1 }];
-        if (a.length === 1 && point(a[0])) { _ofMesh_addNormal_0_1(this.#id, a[0].x, a[0].y, a[0].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addNormal");
-    }
-    addNormals(...a) {
-        if (a.length === 1 && points(a[0])) { _ofMesh_addNormals_0_1(this.#id, flat(a[0])); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addNormals");
-    }
-    removeNormal(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumNormals()) { _ofMesh_removeNormal_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeNormal");
-    }
-    removeNormals(...a) {
-        if (a.length === 2 && isIndex(a[0]) && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumNormals()) { _ofMesh_removeNormals_0_2(this.#id, a[0], a[1]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeNormals");
-    }
-    setNormal(...a) {
-        if (a.length === 2 && isIndex(a[0]) && a[0] < this.getNumNormals() && point(a[1])) { _ofMesh_setNormal_0_2(this.#id, a[0], a[1].x, a[1].y, a[1].z ?? 0); return this; }
-        throw new TypeError("Invalid arguments for Mesh.setNormal");
-    }
-    clearNormals(...a) {
-        if (a.length === 0) { _ofMesh_clearNormals_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.clearNormals");
-    }
-    getNumNormals(...a) {
-        if (a.length === 0) return _ofMesh_getNumNormals_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.getNumNormals");
-    }
-    getNormals(...a) {
-        if (a.length === 0) return asPoints(_ofMesh_getNormals_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Mesh.getNormals");
-    }
-    hasNormals(...a) {
-        if (a.length === 0) return _ofMesh_hasNormals_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.hasNormals");
-    }
-    enableNormals(...a) {
-        if (a.length === 0) { _ofMesh_enableNormals_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.enableNormals");
-    }
-    disableNormals(...a) {
-        if (a.length === 0) { _ofMesh_disableNormals_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.disableNormals");
-    }
-    usingNormals(...a) {
-        if (a.length === 0) return _ofMesh_usingNormals_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.usingNormals");
     }
     smoothNormals(...a) {
         if (a.length === 1 && Number.isFinite(a[0])) { _ofMesh_smoothNormals_0_1(this.#id, a[0]); return this; }
@@ -961,206 +1234,17 @@ class Mesh {
         if (a.length === 0) { _ofMesh_flatNormals_0_0(this.#id); return this; }
         throw new TypeError("Invalid arguments for Mesh.flatNormals");
     }
-    getFaceNormals(...a) {
-        while (a.length && a[a.length-1] === undefined) a.pop();
-        if (a.length === 0) return asPoints(_ofMesh_getFaceNormals_0_0(this.#id));
-        if (a.length === 1 && typeof a[0] === "boolean") return asPoints(_ofMesh_getFaceNormals_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Mesh.getFaceNormals");
-    }
-    getColor(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumColors()) return asColor(_ofMesh_getColor_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Mesh.getColor");
-    }
-    addColor(...a) {
-        if (a.length === 3 || a.length === 4) a = [{ r: a[0] * 255, g: a[1] * 255, b: a[2] * 255, a: (a[3] ?? 1) * 255 }];
-        if (a.length === 1 && color(a[0])) { _ofMesh_addColor_0_1(this.#id, a[0].r, a[0].g, a[0].b, a[0].a ?? 255); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addColor");
-    }
-    addColors(...a) {
-        if (a.length === 1 && list(a[0], color)) { _ofMesh_addColors_0_1(this.#id, a[0].flatMap(c => [c.r, c.g, c.b, c.a ?? 255])); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addColors");
-    }
-    removeColor(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumColors()) { _ofMesh_removeColor_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeColor");
-    }
-    removeColors(...a) {
-        if (a.length === 2 && isIndex(a[0]) && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumColors()) { _ofMesh_removeColors_0_2(this.#id, a[0], a[1]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeColors");
-    }
-    setColor(...a) {
-        if (a.length === 2 && isIndex(a[0]) && a[0] < this.getNumColors() && color(a[1])) { _ofMesh_setColor_0_2(this.#id, a[0], a[1].r, a[1].g, a[1].b, a[1].a ?? 255); return this; }
-        throw new TypeError("Invalid arguments for Mesh.setColor");
-    }
-    clearColors(...a) {
-        if (a.length === 0) { _ofMesh_clearColors_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.clearColors");
-    }
-    getNumColors(...a) {
-        if (a.length === 0) return _ofMesh_getNumColors_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.getNumColors");
-    }
-    getColors(...a) {
-        if (a.length === 0) return asColors(_ofMesh_getColors_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Mesh.getColors");
-    }
-    hasColors(...a) {
-        if (a.length === 0) return _ofMesh_hasColors_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.hasColors");
-    }
-    enableColors(...a) {
-        if (a.length === 0) { _ofMesh_enableColors_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.enableColors");
-    }
-    disableColors(...a) {
-        if (a.length === 0) { _ofMesh_disableColors_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.disableColors");
-    }
-    usingColors(...a) {
-        if (a.length === 0) return _ofMesh_usingColors_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.usingColors");
-    }
-    getTexCoord(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumTexCoords()) return asVec2(_ofMesh_getTexCoord_0_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Mesh.getTexCoord");
-    }
-    addTexCoord(...a) {
-        if (a.length === 2) a = [{ x: a[0], y: a[1] }];
-        if (a.length === 1 && point(a[0])) { _ofMesh_addTexCoord_0_1(this.#id, a[0].x, a[0].y); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addTexCoord");
-    }
-    addTexCoords(...a) {
-        if (a.length === 1 && points(a[0])) { _ofMesh_addTexCoords_0_1(this.#id, a[0].flatMap(p => [p.x, p.y])); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addTexCoords");
-    }
-    removeTexCoord(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumTexCoords()) { _ofMesh_removeTexCoord_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeTexCoord");
-    }
     removeTexCoords(...a) {
         if (a.length === 2 && isIndex(a[0]) && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumTexCoords()) { _ofMesh_removeTexCoords_0_2(this.#id, a[0], a[1]); return this; }
         throw new TypeError("Invalid arguments for Mesh.removeTexCoords");
-    }
-    setTexCoord(...a) {
-        if (a.length === 2 && isIndex(a[0]) && a[0] < this.getNumTexCoords() && point(a[1])) { _ofMesh_setTexCoord_0_2(this.#id, a[0], a[1].x, a[1].y); return this; }
-        throw new TypeError("Invalid arguments for Mesh.setTexCoord");
-    }
-    clearTexCoords(...a) {
-        if (a.length === 0) { _ofMesh_clearTexCoords_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.clearTexCoords");
-    }
-    getNumTexCoords(...a) {
-        if (a.length === 0) return _ofMesh_getNumTexCoords_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.getNumTexCoords");
-    }
-    getTexCoords(...a) {
-        if (a.length === 0) return asTexCoords(_ofMesh_getTexCoords_0_0(this.#id));
-        throw new TypeError("Invalid arguments for Mesh.getTexCoords");
-    }
-    hasTexCoords(...a) {
-        if (a.length === 0) return _ofMesh_hasTexCoords_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.hasTexCoords");
-    }
-    enableTextures(...a) {
-        if (a.length === 0) { _ofMesh_enableTextures_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.enableTextures");
-    }
-    disableTextures(...a) {
-        if (a.length === 0) { _ofMesh_disableTextures_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.disableTextures");
-    }
-    usingTextures(...a) {
-        if (a.length === 0) return _ofMesh_usingTextures_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.usingTextures");
-    }
-    setupIndicesAuto(...a) {
-        if (a.length === 0) { _ofMesh_setupIndicesAuto_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.setupIndicesAuto");
-    }
-    getIndex(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumIndices()) return _ofMesh_getIndex_0_1(this.#id, a[0]);
-        throw new TypeError("Invalid arguments for Mesh.getIndex");
-    }
-    addIndex(...a) {
-        if (a.length === 1 && isIndex(a[0])) { _ofMesh_addIndex_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addIndex");
-    }
-    addIndices(...a) {
-        if (a.length === 1 && list(a[0], isIndex)) { _ofMesh_addIndices_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addIndices");
-    }
-    removeIndex(...a) {
-        if (a.length === 1 && isIndex(a[0]) && a[0] < this.getNumIndices()) { _ofMesh_removeIndex_0_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeIndex");
-    }
-    removeIndices(...a) {
-)mesh" R"mesh(
-        if (a.length === 2 && isIndex(a[0]) && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumIndices()) { _ofMesh_removeIndices_0_2(this.#id, a[0], a[1]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.removeIndices");
-    }
-    setIndex(...a) {
-        if (a.length === 2 && isIndex(a[0]) && a[0] < this.getNumIndices() && isIndex(a[1])) { _ofMesh_setIndex_0_2(this.#id, a[0], a[1]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.setIndex");
-    }
-    clearIndices(...a) {
-        if (a.length === 0) { _ofMesh_clearIndices_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.clearIndices");
-    }
-    getNumIndices(...a) {
-        if (a.length === 0) return _ofMesh_getNumIndices_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.getNumIndices");
-    }
-    getIndices(...a) {
-        if (a.length === 0) return _ofMesh_getIndices_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.getIndices");
-    }
-    hasIndices(...a) {
-        if (a.length === 0) return _ofMesh_hasIndices_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.hasIndices");
-    }
-    addTriangle(...a) {
-        if (a.length === 3 && isIndex(a[0]) && isIndex(a[1]) && isIndex(a[2])) { _ofMesh_addTriangle_0_3(this.#id, a[0], a[1], a[2]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.addTriangle");
-    }
-    enableIndices(...a) {
-        if (a.length === 0) { _ofMesh_enableIndices_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.enableIndices");
-    }
-    disableIndices(...a) {
-        if (a.length === 0) { _ofMesh_disableIndices_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.disableIndices");
-    }
-    usingIndices(...a) {
-        if (a.length === 0) return _ofMesh_usingIndices_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Mesh.usingIndices");
-    }
-    setColorForIndices(...a) {
-        if (a.length === 3 && isIndex(a[0]) && a[0] < this.getNumIndices() && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumIndices() && color(a[2])) { _ofMesh_setColorForIndices_0_3(this.#id, a[0], a[1], a[2].r, a[2].g, a[2].b, a[2].a ?? 255); return this; }
-        throw new TypeError("Invalid arguments for Mesh.setColorForIndices");
     }
     getMeshForIndices(...a) {
         if (a.length === 2 && isIndex(a[0]) && a[0] < this.getNumIndices() && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumIndices()) return wrap(_ofMesh_getMeshForIndices_0_2(this.#id, a[0], a[1]));
         if (a.length === 4 && isIndex(a[0]) && a[0] < this.getNumIndices() && isIndex(a[1]) && a[0] <= a[1] && a[1] <= this.getNumIndices() && isIndex(a[2]) && isIndex(a[3]) && a[2] <= a[3] && a[3] <= this.getNumVertices()) return wrap(_ofMesh_getMeshForIndices_1_4(this.#id, a[0], a[1], a[2], a[3]));
         throw new TypeError("Invalid arguments for Mesh.getMeshForIndices");
     }
-    drawVertices(...a) {
-        if (a.length === 0) { _ofMesh_drawVertices_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.drawVertices");
-    }
-    drawWireframe(...a) {
-        if (a.length === 0) { _ofMesh_drawWireframe_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.drawWireframe");
-    }
-    drawFaces(...a) {
-        if (a.length === 0) { _ofMesh_drawFaces_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Mesh.drawFaces");
-    }
-    draw(...a) {
-        if (a.length === 0) { _ofMesh_draw_0_0(this.#id); return this; }
-        if (a.length === 1 && [0, 1, 2].includes(a[0])) { _ofMesh_draw_1_1(this.#id, a[0]); return this; }
-        throw new TypeError("Invalid arguments for Mesh.draw");
-    }
     load(...a) {
+)mesh" R"mesh(
         if (a.length === 1 && typeof a[0] === "string") { _ofMesh_load_0_1(this.#id, a[0]); return this; }
         throw new TypeError("Invalid arguments for Mesh.load");
     }
@@ -1174,5 +1258,88 @@ class Mesh {
 globalThis._ofMesh_wrap = wrap;
 return Mesh;
 })())mesh");
+    type.add<direct::getMode_>("getMode");
+    type.add<direct::addVertex_>("addVertex");
+    type.add<direct::addVertices_>("addVertices");
+    type.add<direct::removeVertex_>("removeVertex");
+    type.add<direct::removeVertices_>("removeVertices");
+    type.add<direct::setVertex_>("setVertex");
+    type.add<direct::clearVertices_>("clearVertices");
+    type.add<direct::clear_>("clear");
+    type.add<direct::getNumVertices_>("getNumVertices");
+    type.add<direct::getVertex_>("getVertex");
+    type.add<direct::getVertices_>("getVertices");
+    type.add<direct::hasVertices_>("hasVertices");
+    type.add<direct::mergeDuplicateVertices_>("mergeDuplicateVertices");
+    type.add<direct::getCentroid_>("getCentroid");
+    type.add<direct::getNormal_>("getNormal");
+    type.add<direct::addNormal_>("addNormal");
+    type.add<direct::addNormals_>("addNormals");
+    type.add<direct::removeNormal_>("removeNormal");
+    type.add<direct::removeNormals_>("removeNormals");
+    type.add<direct::setNormal_>("setNormal");
+    type.add<direct::clearNormals_>("clearNormals");
+    type.add<direct::getNumNormals_>("getNumNormals");
+    type.add<direct::getNormals_>("getNormals");
+    type.add<direct::hasNormals_>("hasNormals");
+    type.add<direct::enableNormals_>("enableNormals");
+    type.add<direct::disableNormals_>("disableNormals");
+    type.add<direct::usingNormals_>("usingNormals");
+    type.add<direct::getFaceNormals_>("getFaceNormals");
+    type.add<direct::getColor_>("getColor");
+    type.add<direct::addColor_>("addColor");
+    type.add<direct::addColors_>("addColors");
+    type.add<direct::removeColor_>("removeColor");
+    type.add<direct::removeColors_>("removeColors");
+    type.add<direct::setColor_>("setColor");
+    type.add<direct::clearColors_>("clearColors");
+    type.add<direct::getNumColors_>("getNumColors");
+    type.add<direct::getColors_>("getColors");
+    type.add<direct::hasColors_>("hasColors");
+    type.add<direct::enableColors_>("enableColors");
+    type.add<direct::disableColors_>("disableColors");
+    type.add<direct::usingColors_>("usingColors");
+    type.add<direct::getTexCoord_>("getTexCoord");
+    type.add<direct::addTexCoord_>("addTexCoord");
+    type.add<direct::addTexCoords_>("addTexCoords");
+    type.add<direct::removeTexCoord_>("removeTexCoord");
+    type.add<direct::setTexCoord_>("setTexCoord");
+    type.add<direct::clearTexCoords_>("clearTexCoords");
+    type.add<direct::getNumTexCoords_>("getNumTexCoords");
+    type.add<direct::getTexCoords_>("getTexCoords");
+    type.add<direct::hasTexCoords_>("hasTexCoords");
+    type.add<direct::enableTextures_>("enableTextures");
+    type.add<direct::disableTextures_>("disableTextures");
+    type.add<direct::usingTextures_>("usingTextures");
+    type.add<direct::setupIndicesAuto_>("setupIndicesAuto");
+    type.add<direct::getIndex_>("getIndex");
+    type.add<direct::addIndex_>("addIndex");
+    type.add<direct::addIndices_>("addIndices");
+    type.add<direct::removeIndex_>("removeIndex");
+    type.add<direct::removeIndices_>("removeIndices");
+    type.add<direct::setIndex_>("setIndex");
+    type.add<direct::clearIndices_>("clearIndices");
+    type.add<direct::getNumIndices_>("getNumIndices");
+    type.add<direct::getIndices_>("getIndices");
+    type.add<direct::hasIndices_>("hasIndices");
+    type.add<direct::addTriangle_>("addTriangle");
+    type.add<direct::enableIndices_>("enableIndices");
+    type.add<direct::disableIndices_>("disableIndices");
+    type.add<direct::usingIndices_>("usingIndices");
+    type.add<direct::setColorForIndices_>("setColorForIndices");
+    type.add<direct::drawVertices_>("drawVertices");
+    type.add<direct::drawWireframe_>("drawWireframe");
+    type.add<direct::drawFaces_>("drawFaces");
+    type.add<direct::draw_>("draw");
+    type.add<direct::getVertexData_>("getVertexData");
+    type.add<direct::setVertexData_>("setVertexData");
+    type.add<direct::getNormalData_>("getNormalData");
+    type.add<direct::setNormalData_>("setNormalData");
+    type.add<direct::getColorData_>("getColorData");
+    type.add<direct::setColorData_>("setColorData");
+    type.add<direct::getTexCoordData_>("getTexCoordData");
+    type.add<direct::setTexCoordData_>("setTexCoordData");
+    type.add<direct::getIndexData_>("getIndexData");
+    type.add<direct::setIndexData_>("setIndexData");
 }
 }

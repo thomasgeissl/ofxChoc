@@ -48,6 +48,11 @@ inline std::vector<ofIndexType> indices(const choc::value::Value* v) {
     for (size_t i = 0; i < result.size(); ++i) result[i] = toIndex(item(v, i));
     return result;
 }
+inline std::vector<ofIndexType> indices(const std::vector<uint32_t>& v) {
+    std::vector<ofIndexType> result(v.size());
+    std::transform(v.begin(), v.end(), result.begin(), toIndex);
+    return result;
+}
 // The native functions below read these arrays without checking bounds.
 inline void checkIndices(const ofMesh& o) {
     for (auto i : o.getIndices())
@@ -92,6 +97,76 @@ inline void draw(const ofMesh& o, ofPolyRenderMode type) {
         o.usingTextures() && o.getNumTexCoords() >= n, o.usingNormals() && o.getNumNormals() >= n);
 }""".split("\n")
 
+# C++ versions of prepare().
+DIRECT = {
+    "addVertex": """if (a.size == 2 || a.size == 3) {
+    Coordinates p;
+    if (!a.read(0, p.x) || !a.read(1, p.y) || (a.size == 3 && !a.isUndefined(2) && !a.read(2, p.z))) return a.invalid("Mesh.addVertex");
+    self.get().addVertex(p);
+    return a.undefined();
+}""".split("\n"),
+    "addNormal": """if (a.size == 2 || a.size == 3) {
+    Coordinates p { 0, 0, 1 };
+    if (!a.read(0, p.x) || !a.read(1, p.y) || (a.size == 3 && !a.isMissing(2) && !a.read(2, p.z))) return a.invalid("Mesh.addNormal");
+    self.get().addNormal(p);
+    return a.undefined();
+}""".split("\n"),
+    "addTexCoord": """if (a.size == 2) {
+    Coordinates p;
+    if (!a.read(0, p.x) || !a.read(1, p.y)) return a.invalid("Mesh.addTexCoord");
+    self.get().addTexCoord(p);
+    return a.undefined();
+}""".split("\n"),
+    "addColor": """if (a.size == 3 || a.size == 4) {
+    Channels c;
+    const bool valid = a.multiply(0, 255, c.r) && a.multiply(1, 255, c.g) && a.multiply(2, 255, c.b);
+    if (!valid || (a.size == 4 && !a.isMissing(3) && !a.multiply(3, 255, c.a))) return a.invalid("Mesh.addColor");
+    self.get().addColor(c);
+    return a.undefined();
+}""".split("\n"),
+}
+DATA = {"Vertex": ("glm::vec3", 3), "Normal": ("glm::vec3", 3), "Color": ("ofFloatColor", 4), "TexCoord": ("glm::vec2", 2)}
+DIRECT_NATIVE = """// The functions for whole typed arrays. A mesh keeps its data like a Float32Array.
+template <typename T>
+Elements<float> elements(const std::vector<T>& items) {
+    return { reinterpret_cast<const float*>(items.data()), items.size() * sizeof(T) / sizeof(float) };
+}
+template <int channels, typename T>
+bool replace(std::vector<T>& items, const Elements<float>& data) {
+    static_assert(sizeof(T) == channels * sizeof(float));
+    if (data.size % channels) return false;
+    items.resize(data.size / channels);
+    if (data.size) std::memcpy(static_cast<void*>(items.data()), data.data, data.size * sizeof(float));
+    return true;
+}""".split("\n")
+for one, (kind, channels) in DATA.items():
+    many = PLURALS[one]
+    DIRECT_NATIVE += f"""inline js::JSValue get{one}Data_(const Object<ofMesh>& self, Arguments& a) {{
+    if (a.size) return a.invalid("Mesh.get{one}Data");
+    const ofMesh& o = self.get();
+    return a.result(elements(o.get{many}()));
+}}
+inline js::JSValue set{one}Data_(const Object<ofMesh>& self, Arguments& a) {{
+    Elements<float> data;
+    if (a.size != 1 || !a.read(0, data) || !replace<{channels}>(self.get().get{many}(), data)) return a.invalid("Mesh.set{one}Data");
+    return a.undefined();
+}}""".split("\n")
+DIRECT_NATIVE += """inline js::JSValue getIndexData_(const Object<ofMesh>& self, Arguments& a) {
+    if (a.size) return a.invalid("Mesh.getIndexData");
+    const ofMesh& o = self.get();
+    const std::vector<uint32_t> data(o.getIndices().begin(), o.getIndices().end()); // indices have 16 bits with OpenGL ES
+    return a.result(Elements<uint32_t> { data.data(), data.size() });
+}
+inline js::JSValue setIndexData_(const Object<ofMesh>& self, Arguments& a) {
+    Elements<uint32_t> data;
+    if (a.size != 1 || !a.read(0, data)) return a.invalid("Mesh.setIndexData");
+    std::vector<ofIndexType> indices(data.size);
+    std::transform(data.data, data.data + data.size, indices.begin(), toIndex);
+    self.get().getIndices() = std::move(indices);
+    return a.undefined();
+}""".split("\n")
+EXTRA_DIRECT = {f"{verb}{one}Data": f"direct::{verb}{one}Data_" for one in PLURALS for verb in ("get", "set")}
+
 PRELUDE = """const modes = { triangles: 0, triangle_strip: 1, triangle_fan: 2, lines: 3, line_strip: 4, line_loop: 5, points: 6 };
 const mode = m => typeof m === "string" ? modes[m] : m;
 const isIndex = i => Number.isInteger(i) && i >= 0 && i <= 4294967295;
@@ -112,7 +187,22 @@ EXTRA_TYPES = ["  addVertex(x: number, y: number, z?: number): this;",
                "  addNormal(x: number, y: number, z?: number): this;",
                "  /** Separate channels are 0–1 floats. */",
                "  addColor(r: number, g: number, b: number, a?: number): this;",
-               "  addTexCoord(u: number, v: number): this;"]
+               "  addTexCoord(u: number, v: number): this;",
+               "  /** Copy all vertices as x, y, z. Write changes back with setVertexData(). */",
+               "  getVertexData(): Float32Array;",
+               "  /** Replace all vertices with finite numbers x, y, z. */",
+               "  setVertexData(data: Float32Array): this;",
+               "  /** x, y, z of all normals. */",
+               "  getNormalData(): Float32Array;",
+               "  setNormalData(data: Float32Array): this;",
+               "  /** r, g, b, a of all colors as 0–1 floats. */",
+               "  getColorData(): Float32Array;",
+               "  setColorData(data: Float32Array): this;",
+               "  /** u, v of all texture coordinates. */",
+               "  getTexCoordData(): Float32Array;",
+               "  setTexCoordData(data: Float32Array): this;",
+               "  getIndexData(): Uint32Array;",
+               "  setIndexData(data: Uint32Array): this;"]
 # Lets other modules return meshes.
 EPILOGUE = ["globalThis._ofMesh_wrap = wrap;"]
 
@@ -172,24 +262,29 @@ def argument(param, var, offset, enums):
         return Argument("OfMeshMode", f"{list(enums[base].values())}.includes(mode({var}))", [f"mode({var})"],
                         f"static_cast<ofPrimitiveMode>(fromJS<int>({slot}))")
     if base == "ofIndexType":
-        return Argument("number", f"isIndex({var})", [var], f"toIndex(numVal({slot}, -1))")
+        return Argument("number", f"isIndex({var})", [var], f"toIndex(numVal({slot}, -1))",
+                        "size_t", value="toIndex(double({}))")
     if base == "std::vector<ofIndexType>":
-        return Argument("readonly number[]", f"list({var}, isIndex)", [var], f"indices({slot})")
+        return Argument("readonly number[]", f"list({var}, isIndex)", [var], f"indices({slot})",
+                        "std::vector<uint32_t>", value="indices({})")
     if base == "glm::vec2":
         return Argument("{ x: number; y: number }", f"point({var})", [f"{var}.x", f"{var}.y"],
-                        f"glm::vec2(fromJS<float>(v[{offset}]), fromJS<float>(v[{offset+1}]))")
+                        f"glm::vec2(fromJS<float>(v[{offset}]), fromJS<float>(v[{offset+1}]))", "Coordinates")
     if base == "std::vector<glm::vec2>":
         return Argument("ReadonlyArray<{ x: number; y: number }>", f"points({var})",
-                        [f"{var}.flatMap(p => [p.x, p.y])"], f"texCoords({slot})")
+                        [f"{var}.flatMap(p => [p.x, p.y])"], f"texCoords({slot})",
+                        "std::vector<Coordinates>", value="copy<glm::vec2>({})")
     if base == "std::vector<glm::vec3>":
-        return Argument(f"ReadonlyArray<{objects.POINT}>", f"points({var})", [f"flat({var})"], f"points({slot})")
+        return Argument(f"ReadonlyArray<{objects.POINT}>", f"points({var})", [f"flat({var})"], f"points({slot})",
+                        "std::vector<Coordinates>", value="copy<glm::vec3>({})")
     shape = "{ r: number; g: number; b: number; a?: number }"
     if base == "ofFloatColor":
         return Argument(shape, f"color({var})", [f"{var}.{c}" for c in "rgb"] + [f"{var}.a ?? 255"],
-                        f"color({', '.join(f'numVal(v[{offset+i}])' for i in range(4))})")
+                        f"color({', '.join(f'numVal(v[{offset+i}])' for i in range(4))})", "Channels")
     if base == "std::vector<ofFloatColor>":
         return Argument(f"ReadonlyArray<{shape}>", f"list({var}, color)",
-                        [f"{var}.flatMap(c => [c.r, c.g, c.b, c.a ?? 255])"], f"colors({slot})")
+                        [f"{var}.flatMap(c => [c.r, c.g, c.b, c.a ?? 255])"], f"colors({slot})",
+                        "std::vector<Channels>", value="copy<ofFloatColor>({})")
     if base == "of::filesystem::path":
         return Argument("string", f'typeof {var} === "string"', [var],
                         f"of::filesystem::path(fromJS<std::string>({slot}))")
@@ -227,6 +322,20 @@ def check(f, param, var):
         if name == "endVertIndex":
             return f"a[2] <= {var} && {var} <= this.getNumVertices()"
     return ""
+
+
+def require(f, param, i):
+    """The checks of the methods that JavaScript calls directly."""
+    name = param["name"]
+    one = re.fullmatch(r"(?:get|set|remove)(Vertex|Normal|Color|TexCoord|Index)", f["name"])
+    if one:
+        return f"v{i} < o.getNum{PLURALS[one[1]]}()"
+    many = re.fullmatch(r"remove(Vertices|Normals|Colors|TexCoords|Indices)", f["name"])
+    if many:
+        return f"v0 <= v{i} && v{i} <= o.getNum{many[1]}()"
+    if f["name"] == "setColorForIndices":
+        return f"v{i} < o.getNumIndices()" if name == "startIndex" else f"v0 <= v{i} && v{i} <= o.getNumIndices()"
+    raise ValueError(f"No C++ check for {name} of Mesh.{f['js']}")
 
 
 def before(f):

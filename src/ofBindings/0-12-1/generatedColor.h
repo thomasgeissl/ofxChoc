@@ -363,23 +363,39 @@ inline void registerColor(choc::javascript::Context& ctx) {
     });
     ctx.run(R"color(var Color = (() => {
 const byte = n => Math.max(0, Math.min(255, n));
-const color = c => c && [c.r,c.g,c.b,c.a ?? 255].every(Number.isFinite);
+const finite = Number.isFinite;
+const color = c => c && finite(c.r) && finite(c.g) && finite(c.b) && finite(c.a ?? 255);
 const vec3 = p => p && [p.x,p.y,p.z].every(Number.isFinite);
 const asVec3 = p => new of.Vec3(p.x,p.y,p.z);
+// All forms of the arguments. The constructor handles the frequent ones itself.
+const channels = args => {
+    while (args.length && args[args.length-1] === undefined) args.pop();
+    if (args.length === 1 && Array.isArray(args[0])) args = args[0];
+    if (color(args[0]) && args.length <= 2) {
+        const c = args[0];
+        args = [c.r, c.g, c.b, args[1] ?? c.a ?? 255];
+    }
+    if (args.length > 4 || !args.every(Number.isFinite)) throw new TypeError("Invalid Color");
+    const [r=255, g=255, b=255, a=255] = args;
+    return args.length < 3 ? [r, r, r, args.length === 2 ? g : a] : [r, g, b, a];
+};
 class Color {
-    constructor(...args) {
-        while (args.length && args[args.length-1] === undefined) args.pop();
-        if (args.length === 1 && Array.isArray(args[0])) args = args[0];
-        if (color(args[0]) && args.length <= 2) {
-            const c = args[0];
-            args = [c.r, c.g, c.b, args[1] ?? c.a ?? 255];
+    constructor(r, g, b, a, extra) {
+        if (finite(r) && finite(g) && finite(b) && extra === undefined && (a === undefined || finite(a))) {
+            this.r = r; this.g = g; this.b = b; this.a = a === undefined ? 255 : a;
+            return;
         }
-        if (args.length > 4 || !args.every(Number.isFinite)) throw new TypeError("Invalid Color");
-        const [r=255, g=255, b=255, a=255] = args;
-        this.r = r;
-        this.g = args.length < 3 ? r : g;
-        this.b = args.length < 3 ? r : b;
-        this.a = args.length === 2 ? g : a;
+        if (g === undefined && b === undefined && a === undefined && extra === undefined) {
+            if (finite(r)) {
+                this.r = r; this.g = r; this.b = r; this.a = 255;
+                return;
+            }
+            if (r instanceof Color && color(r)) {
+                this.r = r.r; this.g = r.g; this.b = r.b; this.a = r.a ?? 255;
+                return;
+            }
+        }
+        [this.r, this.g, this.b, this.a] = channels([r, g, b, a, extra]);
     }
     lerp(c, t)     {
         return new Color(this.r+(c.r-this.r)*t, this.g+(c.g-this.g)*t,
@@ -534,7 +550,10 @@ class Color {
     }
 };
 const names = ['white', 'gray', 'black', 'red', 'green', 'blue', 'cyan', 'magenta', 'yellow', 'aliceBlue', 'antiqueWhite', 'aqua', 'aquamarine', 'azure', 'beige', 'bisque', 'blanchedAlmond', 'blueViolet', 'brown', 'burlyWood', 'cadetBlue', 'chartreuse', 'chocolate', 'coral', 'cornflowerBlue', 'cornsilk', 'crimson', 'darkBlue', 'darkCyan', 'darkGoldenRod', 'darkGray', 'darkGrey', 'darkGreen', 'darkKhaki', 'darkMagenta', 'darkOliveGreen', 'darkOrange', 'darkOrchid', 'darkRed', 'darkSalmon', 'darkSeaGreen', 'darkSlateBlue', 'darkSlateGray', 'darkSlateGrey', 'darkTurquoise', 'darkViolet', 'deepPink', 'deepSkyBlue', 'dimGray', 'dimGrey', 'dodgerBlue', 'fireBrick', 'floralWhite', 'forestGreen', 'fuchsia', 'gainsboro', 'ghostWhite', 'gold', 'goldenRod', 'grey', 'greenYellow', 'honeyDew', 'hotPink', 'indianRed', 'indigo', 'ivory', 'khaki', 'lavender', 'lavenderBlush', 'lawnGreen', 'lemonChiffon', 'lightBlue', 'lightCoral', 'lightCyan', 'lightGoldenRodYellow', 'lightGray', 'lightGrey', 'lightGreen', 'lightPink', 'lightSalmon', 'lightSeaGreen', 'lightSkyBlue', 'lightSlateGray', 'lightSlateGrey', 'lightSteelBlue', 'lightYellow', 'lime', 'limeGreen', 'linen', 'maroon', 'mediumAquaMarine', 'mediumBlue', 'mediumOrchid', 'mediumPurple', 'mediumSeaGreen', 'mediumSlateBlue', 'mediumSpringGreen', 'mediumTurquoise', 'mediumVioletRed', 'midnightBlue', 'mintCream', 'mistyRose', 'moccasin', 'navajoWhite', 'navy', 'oldLace', 'olive', 'oliveDrab', 'orange', 'orangeRed', 'orchid', 'paleGoldenRod', 'paleGreen', 'paleTurquoise', 'paleVioletRed', 'papayaWhip', 'peachPuff', 'peru', 'pink', 'plum', 'powderBlue', 'purple', 'rosyBrown', 'royalBlue', 'saddleBrown', 'salmon', 'sandyBrown', 'seaGreen', 'seaShell', 'sienna', 'silver', 'skyBlue', 'slateBlue', 'slateGray', 'slateGrey', 'snow', 'springGreen', 'steelBlue', 'blueSteel', 'tan', 'teal', 'thistle', 'tomato', 'turquoise', 'violet', 'wheat', 'whiteSmoke', 'yellowGreen'];
-names.forEach((name, i) => Object.defineProperty(Color, name, {get: () => new Color(_ofColor_named(i))}));
+names.forEach((name, i) => {
+    let c;
+    Object.defineProperty(Color, name, {get: () => (c ??= new Color(_ofColor_named(i))).clone()});
+});
 return Color;
 })())color");
 }

@@ -10,6 +10,7 @@ class Argument:
     cpp: str
     local: str = ""  # C++ type that Arguments::read() of direct.h accepts
     choices: str = ""  # values of an enum
+    value: str = "{}"  # C++ expression for the native argument, made from the local variable
 
 
 def grouped(model):

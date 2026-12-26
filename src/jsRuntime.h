@@ -59,7 +59,7 @@ namespace ofxChoc
         {
             choc::javascript::registerConsoleFunctions(_context);
             registerOfBindings(_context, *_engine);
-            registerOfObjectBindings(_context, _registry);
+            registerOfObjectBindings(_context, *_engine, _registry);
         }
 
     public:

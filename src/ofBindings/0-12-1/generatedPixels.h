@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "helpers.h"
 #include "registry.h"
+#include "direct.h"
 #include <stdexcept>
 
 namespace ofxChocGenerated::pixels {
@@ -90,7 +91,218 @@ inline void setNumChannels(ofPixels& o, size_t channels) {
         result.setColor(i * channels, o.getColor(i * 2));
     o = std::move(result);
 }
-inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store) {
+namespace direct {
+using namespace ofxChocDirect;
+template <typename T, typename Item>
+std::vector<T> copy(const std::vector<Item>& items) { return { items.begin(), items.end() }; }
+inline js::JSValue isAllocated_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.isAllocated());
+    }
+    return a.invalid("Pixels.isAllocated");
+}
+inline js::JSValue clear_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.clear();
+        return a.undefined();
+    }
+    return a.invalid("Pixels.clear");
+}
+inline js::JSValue set_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 1) {
+        double v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.set(static_cast<unsigned char>(Channels::clamp(v0)));
+            return a.undefined();
+        }
+    }
+    if (a.size == 2) {
+        size_t v0;
+        double v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getNumChannels()) {
+                o.set(v0, static_cast<unsigned char>(Channels::clamp(v1)));
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Pixels.set");
+}
+inline js::JSValue crop_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 4) {
+        size_t v0, v1, v2, v3;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2) && a.read(3, v3)) {
+            auto& o = self.get();
+            if (v2 > 0 && v0 + v2 <= o.getWidth() && v3 > 0 && v1 + v3 <= o.getHeight()) {
+                o.crop(v0, v1, v2, v3);
+                return a.undefined();
+            }
+        }
+    }
+    return a.invalid("Pixels.crop");
+}
+inline js::JSValue mirror_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 2) {
+        bool v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            o.mirror(v0, v1);
+            return a.undefined();
+        }
+    }
+    return a.invalid("Pixels.mirror");
+}
+inline js::JSValue swapRgb_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        o.swapRgb();
+        return a.undefined();
+    }
+    return a.invalid("Pixels.swapRgb");
+}
+inline js::JSValue getPixelIndex_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getWidth() && v1 < o.getHeight()) {
+                return a.result(o.getPixelIndex(v0, v1));
+            }
+        }
+    }
+    return a.invalid("Pixels.getPixelIndex");
+}
+inline js::JSValue getColor_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 2) {
+        size_t v0, v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.getWidth() && v1 < o.getHeight()) {
+                return a.result(o.getColor(v0, v1));
+            }
+        }
+    }
+    if (a.size == 1) {
+        size_t v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            if (v0 < o.size() && v0 + o.getNumChannels() <= o.size()) {
+                return a.result(o.getColor(v0));
+            }
+        }
+    }
+    return a.invalid("Pixels.getColor");
+}
+inline js::JSValue setColor_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 3) {
+        size_t v0, v1;
+        Channels v2;
+        if (a.read(0, v0) && a.read(1, v1) && a.read(2, v2)) {
+            auto& o = self.get();
+            if (v0 < o.getWidth() && v1 < o.getHeight()) {
+                o.setColor(v0, v1, ofColor(v2));
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 2) {
+        size_t v0;
+        Channels v1;
+        if (a.read(0, v0) && a.read(1, v1)) {
+            auto& o = self.get();
+            if (v0 < o.size() && v0 + o.getNumChannels() <= o.size()) {
+                o.setColor(v0, ofColor(v1));
+                return a.undefined();
+            }
+        }
+    }
+    if (a.size == 1) {
+        Channels v0;
+        if (a.read(0, v0)) {
+            auto& o = self.get();
+            o.setColor(ofColor(v0));
+            return a.undefined();
+        }
+    }
+    return a.invalid("Pixels.setColor");
+}
+inline js::JSValue getWidth_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getWidth());
+    }
+    return a.invalid("Pixels.getWidth");
+}
+inline js::JSValue getHeight_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getHeight());
+    }
+    return a.invalid("Pixels.getHeight");
+}
+inline js::JSValue getBytesPerPixel_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getBytesPerPixel());
+    }
+    return a.invalid("Pixels.getBytesPerPixel");
+}
+inline js::JSValue getBitsPerPixel_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getBitsPerPixel());
+    }
+    return a.invalid("Pixels.getBitsPerPixel");
+}
+inline js::JSValue getBytesPerChannel_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getBytesPerChannel());
+    }
+    return a.invalid("Pixels.getBytesPerChannel");
+}
+inline js::JSValue getBitsPerChannel_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getBitsPerChannel());
+    }
+    return a.invalid("Pixels.getBitsPerChannel");
+}
+inline js::JSValue getBytesStride_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getBytesStride());
+    }
+    return a.invalid("Pixels.getBytesStride");
+}
+inline js::JSValue getNumChannels_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getNumChannels());
+    }
+    return a.invalid("Pixels.getNumChannels");
+}
+inline js::JSValue getTotalBytes_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.getTotalBytes());
+    }
+    return a.invalid("Pixels.getTotalBytes");
+}
+inline js::JSValue size_(const Object<ofPixels>& self, Arguments& a) {
+    if (a.size == 0) {
+        auto& o = self.get();
+        return a.result(o.size());
+    }
+    return a.invalid("Pixels.size");
+}
+}
+inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, ObjectStore<ofPixels>& store) {
+    const ofxChocDirect::Class<ofPixels> type(engine, "Pixels", store);
     ctx.registerFunction("_ofPixels_destroy", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 1) return {};
         store.remove(int(numVal(v[0], -1)));
@@ -119,39 +331,10 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store) {
         o.set(0);
         return {};
     });
-    ctx.registerFunction("_ofPixels_isAllocated_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.isAllocated());
-    });
-    ctx.registerFunction("_ofPixels_clear_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.clear();
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_set_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        o.set(static_cast<unsigned char>(numVal(v[1])));
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_set_1_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.set(fromJS<size_t>(v[1]), static_cast<unsigned char>(numVal(v[2])));
-        return {};
-    });
     ctx.registerFunction("_ofPixels_swap_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
         o.swap(object(store, v[1]));
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_crop_0_4", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.crop(fromJS<size_t>(v[1]), fromJS<size_t>(v[2]), fromJS<size_t>(v[3]), fromJS<size_t>(v[4]));
         return {};
     });
     ctx.registerFunction("_ofPixels_cropTo_0_5", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
@@ -181,12 +364,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store) {
         ofPixels result = o;
         result.mirror(fromJS<bool>(v[2]), fromJS<bool>(v[3]));
         object(store, v[1]) = std::move(result);
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_mirror_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        o.mirror(fromJS<bool>(v[1]), fromJS<bool>(v[2]));
         return {};
     });
     ctx.registerFunction("_ofPixels_resize_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
@@ -237,92 +414,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store) {
         auto& o = object(store, v[0]);
         return toJS(o.blendInto(object(store, v[1]), fromJS<size_t>(v[2]), fromJS<size_t>(v[3])));
     });
-    ctx.registerFunction("_ofPixels_swapRgb_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        o.swapRgb();
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_getPixelIndex_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getPixelIndex(fromJS<size_t>(v[1]), fromJS<size_t>(v[2])));
-    });
-    ctx.registerFunction("_ofPixels_getColor_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 3) return {};
-        auto& o = object(store, v[0]);
-        const ofColor c = o.getColor(fromJS<size_t>(v[1]), fromJS<size_t>(v[2]));
-        return choc::value::createObject("", "r", int(c.r), "g", int(c.g), "b", int(c.b), "a", int(c.a));
-    });
-    ctx.registerFunction("_ofPixels_getColor_1_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 2) return {};
-        auto& o = object(store, v[0]);
-        const ofColor c = o.getColor(fromJS<size_t>(v[1]));
-        return choc::value::createObject("", "r", int(c.r), "g", int(c.g), "b", int(c.b), "a", int(c.a));
-    });
-    ctx.registerFunction("_ofPixels_setColor_0_3", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 7) return {};
-        auto& o = object(store, v[0]);
-        o.setColor(fromJS<size_t>(v[1]), fromJS<size_t>(v[2]), ofColor(numVal(v[3]), numVal(v[4]), numVal(v[5]), numVal(v[6])));
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_setColor_1_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 6) return {};
-        auto& o = object(store, v[0]);
-        o.setColor(fromJS<size_t>(v[1]), ofColor(numVal(v[2]), numVal(v[3]), numVal(v[4]), numVal(v[5])));
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_setColor_2_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 5) return {};
-        auto& o = object(store, v[0]);
-        o.setColor(ofColor(numVal(v[1]), numVal(v[2]), numVal(v[3]), numVal(v[4])));
-        return {};
-    });
-    ctx.registerFunction("_ofPixels_getWidth_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getWidth());
-    });
-    ctx.registerFunction("_ofPixels_getHeight_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getHeight());
-    });
-    ctx.registerFunction("_ofPixels_getBytesPerPixel_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getBytesPerPixel());
-    });
-    ctx.registerFunction("_ofPixels_getBitsPerPixel_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getBitsPerPixel());
-    });
-    ctx.registerFunction("_ofPixels_getBytesPerChannel_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getBytesPerChannel());
-    });
-    ctx.registerFunction("_ofPixels_getBitsPerChannel_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getBitsPerChannel());
-    });
-    ctx.registerFunction("_ofPixels_getBytesStride_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getBytesStride());
-    });
-    ctx.registerFunction("_ofPixels_getNumChannels_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getNumChannels());
-    });
-    ctx.registerFunction("_ofPixels_getTotalBytes_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.getTotalBytes());
-    });
     ctx.registerFunction("_ofPixels_getChannel_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
@@ -332,11 +423,6 @@ inline void bind(choc::javascript::Context& ctx, ObjectStore<ofPixels>& store) {
         if (v.size() != 1) return {};
         auto& o = object(store, v[0]);
         return toJS(int(o.getPixelFormat()));
-    });
-    ctx.registerFunction("_ofPixels_size_0_0", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
-        if (v.size() != 1) return {};
-        auto& o = object(store, v[0]);
-        return toJS(o.size());
     });
     ctx.registerFunction("_ofPixels_setChannel_0_2", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 3) return {};
@@ -383,38 +469,21 @@ const create = a => {
         if (a.length === 0) return _ofPixels_constructor_0_0();
     throw new TypeError("Invalid arguments for Pixels");
 };
-class Pixels {
+class Pixels extends _ofPixels_Object {
     #id;
-    #owner;
     constructor(...a) {
-        this.#id = a[0] === key ? a[1] : create(a);
-        this.#owner = _ofxChoc_own("pixels", this.#id);
+        const id = a[0] === key ? a[1] : create(a);
+        super(id);
+        this.#id = id;
     }
     allocate(...a) {
         if (a.length === 3 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && a[0] > 0 && a[1] > 0 && a[0] * a[1] <= 268435456 && Number.isSafeInteger(a[2]) && a[2] >= 0 && a[2] <= 4294967295 && a[2] >= 1 && a[2] <= 4) { _ofPixels_allocate_0_3(this.#id, a[0], a[1], a[2]); return this; }
         if (a.length === 3 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && a[0] > 0 && a[1] > 0 && a[0] * a[1] <= 268435456 && formats.includes(a[2])) { _ofPixels_allocate_1_3(this.#id, a[0], a[1], formats.indexOf(a[2])); return this; }
         throw new TypeError("Invalid arguments for Pixels.allocate");
     }
-    isAllocated(...a) {
-        if (a.length === 0) return _ofPixels_isAllocated_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.isAllocated");
-    }
-    clear(...a) {
-        if (a.length === 0) { _ofPixels_clear_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Pixels.clear");
-    }
-    set(...a) {
-        if (a.length === 1 && Number.isFinite(a[0])) { _ofPixels_set_0_1(this.#id, Math.max(0, Math.min(255, a[0]))); return this; }
-        if (a.length === 2 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.getNumChannels() && Number.isFinite(a[1])) { _ofPixels_set_1_2(this.#id, a[0], Math.max(0, Math.min(255, a[1]))); return this; }
-        throw new TypeError("Invalid arguments for Pixels.set");
-    }
     swap(...a) {
         if (a.length === 1 && a[0] instanceof Pixels) { _ofPixels_swap_0_1(this.#id, a[0].#id); return this; }
         throw new TypeError("Invalid arguments for Pixels.swap");
-    }
-    crop(...a) {
-        if (a.length === 4 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && Number.isSafeInteger(a[2]) && a[2] >= 0 && a[2] <= 4294967295 && a[2] > 0 && a[0] + a[2] <= this.getWidth() && Number.isSafeInteger(a[3]) && a[3] >= 0 && a[3] <= 4294967295 && a[3] > 0 && a[1] + a[3] <= this.getHeight()) { _ofPixels_crop_0_4(this.#id, a[0], a[1], a[2], a[3]); return this; }
-        throw new TypeError("Invalid arguments for Pixels.crop");
     }
     cropTo(...a) {
         if (a.length === 5 && a[0] instanceof Pixels && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && Number.isSafeInteger(a[2]) && a[2] >= 0 && a[2] <= 4294967295 && Number.isSafeInteger(a[3]) && a[3] >= 0 && a[3] <= 4294967295 && a[3] > 0 && a[1] + a[3] <= this.getWidth() && Number.isSafeInteger(a[4]) && a[4] >= 0 && a[4] <= 4294967295 && a[4] > 0 && a[2] + a[4] <= this.getHeight()) { _ofPixels_cropTo_0_5(this.#id, a[0].#id, a[1], a[2], a[3], a[4]); return this; }
@@ -431,10 +500,6 @@ class Pixels {
     mirrorTo(...a) {
         if (a.length === 3 && a[0] instanceof Pixels && typeof a[1] === "boolean" && typeof a[2] === "boolean") { _ofPixels_mirrorTo_0_3(this.#id, a[0].#id, a[1], a[2]); return this; }
         throw new TypeError("Invalid arguments for Pixels.mirrorTo");
-    }
-    mirror(...a) {
-        if (a.length === 2 && typeof a[0] === "boolean" && typeof a[1] === "boolean") { _ofPixels_mirror_0_2(this.#id, a[0], a[1]); return this; }
-        throw new TypeError("Invalid arguments for Pixels.mirror");
     }
     resize(...a) {
         while (a.length && a[a.length-1] === undefined) a.pop();
@@ -456,61 +521,6 @@ class Pixels {
         if (a.length === 3 && a[0] instanceof Pixels && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && Number.isSafeInteger(a[2]) && a[2] >= 0 && a[2] <= 4294967295) return _ofPixels_blendInto_0_3(this.#id, a[0].#id, a[1], a[2]);
         throw new TypeError("Invalid arguments for Pixels.blendInto");
     }
-    swapRgb(...a) {
-        if (a.length === 0) { _ofPixels_swapRgb_0_0(this.#id); return this; }
-        throw new TypeError("Invalid arguments for Pixels.swapRgb");
-    }
-    getPixelIndex(...a) {
-        if (a.length === 2 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.getWidth() && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && a[1] < this.getHeight()) return _ofPixels_getPixelIndex_0_2(this.#id, a[0], a[1]);
-        throw new TypeError("Invalid arguments for Pixels.getPixelIndex");
-    }
-    getColor(...a) {
-        if (a.length === 2 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.getWidth() && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && a[1] < this.getHeight()) return asColor(_ofPixels_getColor_0_2(this.#id, a[0], a[1]));
-        if (a.length === 1 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.size() && a[0] + this.getNumChannels() <= this.size()) return asColor(_ofPixels_getColor_1_1(this.#id, a[0]));
-        throw new TypeError("Invalid arguments for Pixels.getColor");
-    }
-    setColor(...a) {
-        if (a.length === 3 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.getWidth() && Number.isSafeInteger(a[1]) && a[1] >= 0 && a[1] <= 4294967295 && a[1] < this.getHeight() && color(a[2])) { _ofPixels_setColor_0_3(this.#id, a[0], a[1], Math.max(0, Math.min(255, a[2].r)), Math.max(0, Math.min(255, a[2].g)), Math.max(0, Math.min(255, a[2].b)), Math.max(0, Math.min(255, a[2].a ?? 255))); return this; }
-        if (a.length === 2 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.size() && a[0] + this.getNumChannels() <= this.size() && color(a[1])) { _ofPixels_setColor_1_2(this.#id, a[0], Math.max(0, Math.min(255, a[1].r)), Math.max(0, Math.min(255, a[1].g)), Math.max(0, Math.min(255, a[1].b)), Math.max(0, Math.min(255, a[1].a ?? 255))); return this; }
-        if (a.length === 1 && color(a[0])) { _ofPixels_setColor_2_1(this.#id, Math.max(0, Math.min(255, a[0].r)), Math.max(0, Math.min(255, a[0].g)), Math.max(0, Math.min(255, a[0].b)), Math.max(0, Math.min(255, a[0].a ?? 255))); return this; }
-        throw new TypeError("Invalid arguments for Pixels.setColor");
-    }
-    getWidth(...a) {
-        if (a.length === 0) return _ofPixels_getWidth_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getWidth");
-    }
-    getHeight(...a) {
-        if (a.length === 0) return _ofPixels_getHeight_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getHeight");
-    }
-    getBytesPerPixel(...a) {
-        if (a.length === 0) return _ofPixels_getBytesPerPixel_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getBytesPerPixel");
-    }
-    getBitsPerPixel(...a) {
-        if (a.length === 0) return _ofPixels_getBitsPerPixel_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getBitsPerPixel");
-    }
-    getBytesPerChannel(...a) {
-        if (a.length === 0) return _ofPixels_getBytesPerChannel_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getBytesPerChannel");
-    }
-    getBitsPerChannel(...a) {
-        if (a.length === 0) return _ofPixels_getBitsPerChannel_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getBitsPerChannel");
-    }
-    getBytesStride(...a) {
-        if (a.length === 0) return _ofPixels_getBytesStride_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getBytesStride");
-    }
-    getNumChannels(...a) {
-        if (a.length === 0) return _ofPixels_getNumChannels_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getNumChannels");
-    }
-    getTotalBytes(...a) {
-        if (a.length === 0) return _ofPixels_getTotalBytes_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.getTotalBytes");
-    }
     getChannel(...a) {
         if (a.length === 1 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.getNumChannels()) return wrap(_ofPixels_getChannel_0_1(this.#id, a[0]));
         throw new TypeError("Invalid arguments for Pixels.getChannel");
@@ -518,10 +528,6 @@ class Pixels {
     getPixelFormat(...a) {
         if (a.length === 0) return asFormat(_ofPixels_getPixelFormat_0_0(this.#id));
         throw new TypeError("Invalid arguments for Pixels.getPixelFormat");
-    }
-    size(...a) {
-        if (a.length === 0) return _ofPixels_size_0_0(this.#id);
-        throw new TypeError("Invalid arguments for Pixels.size");
     }
     setChannel(...a) {
         if (a.length === 2 && Number.isSafeInteger(a[0]) && a[0] >= 0 && a[0] <= 4294967295 && a[0] < this.getNumChannels() && a[1] instanceof Pixels && a[1].getNumChannels() === 1 && a[1].getWidth() === this.getWidth() && a[1].getHeight() === this.getHeight()) { _ofPixels_setChannel_0_2(this.#id, a[0], a[1].#id); return this; }
@@ -570,5 +576,24 @@ globalThis._ofPixels_id = Pixels.idOf;
 delete Pixels.idOf;
 return Pixels;
 })())pixels");
+    type.add<direct::isAllocated_>("isAllocated");
+    type.add<direct::clear_>("clear");
+    type.add<direct::set_>("set");
+    type.add<direct::crop_>("crop");
+    type.add<direct::mirror_>("mirror");
+    type.add<direct::swapRgb_>("swapRgb");
+    type.add<direct::getPixelIndex_>("getPixelIndex");
+    type.add<direct::getColor_>("getColor");
+    type.add<direct::setColor_>("setColor");
+    type.add<direct::getWidth_>("getWidth");
+    type.add<direct::getHeight_>("getHeight");
+    type.add<direct::getBytesPerPixel_>("getBytesPerPixel");
+    type.add<direct::getBitsPerPixel_>("getBitsPerPixel");
+    type.add<direct::getBytesPerChannel_>("getBytesPerChannel");
+    type.add<direct::getBitsPerChannel_>("getBitsPerChannel");
+    type.add<direct::getBytesStride_>("getBytesStride");
+    type.add<direct::getNumChannels_>("getNumChannels");
+    type.add<direct::getTotalBytes_>("getTotalBytes");
+    type.add<direct::size_>("size");
 }
 }

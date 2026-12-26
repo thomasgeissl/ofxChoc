@@ -107,8 +107,6 @@ struct Registry {
     void release(const std::string& kind, int id) {
         if (kind == "polyline") polylines.remove(id);
         else if (kind == "path") paths.remove(id);
-        else if (kind == "mesh") meshes.remove(id);
-        else if (kind == "pixels") pixels.remove(id);
         else if (kind == "image") images.remove(id);
         else if (kind == "fbo") fbos.remove(id);
         else if (kind == "shader") shaders.remove(id);
@@ -186,16 +184,16 @@ struct Registry {
 // Each binding file registers its C++ functions and defines a JS class.
 // At the end we attach all classes onto the global `of` object.
 
-inline void registerOfObjectBindings(choc::javascript::Context& ctx, Registry& reg)
+inline void registerOfObjectBindings(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, Registry& reg)
 {
     ofxChocGenerated::vec2::bind(ctx);
     ofxChocGenerated::vec3::bind(ctx);
     ofxChocGenerated::rect::bind(ctx);
     ofxChocGenerated::registerColor(ctx);
     ofxChocGenerated::polyline::bind(ctx, reg.polylines);
-    ofxChocGenerated::mesh::bind(ctx, reg.meshes);
+    ofxChocGenerated::mesh::bind(ctx, engine, reg.meshes);
     ofxChocGenerated::path::bind(ctx, reg.paths, reg.polylines, reg.meshes);
-    ofxChocGenerated::pixels::bind(ctx, reg.pixels);
+    ofxChocGenerated::pixels::bind(ctx, engine, reg.pixels);
     ofxChocGenerated::image::bind(ctx, reg.images, reg.pixels, reg.buffers);
     ofxChocGenerated::texture::bind(ctx, reg.textures, reg.pixels, reg.buffers, reg.meshes);
     ofxChocGenerated::fbo::bind(ctx, reg.fbos, reg.pixels);
@@ -291,6 +289,7 @@ of.Pixels       = Pixels;
 of.Texture      = Texture;
 of.insidePoly   = (...a) => new Polyline(a.pop()).inside(...a);
 )");
+        engine.findPrototypes();
     } catch (choc::javascript::Error& e) {
         ofLogError("ofxChoc") << "objectBindings namespace: " << e.what();
     }

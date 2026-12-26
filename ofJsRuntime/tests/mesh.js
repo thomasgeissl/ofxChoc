@@ -91,6 +91,34 @@ function setup() {
     for (const f of bad) try { f(); } catch (e) { if (e instanceof TypeError) rejected++; }
     check(rejected === bad.length, "invalid arguments " + rejected);
 
+    // Typed arrays contain the data of the whole mesh.
+    const t = new M("triangles");
+    check(t.getVertexData() instanceof Float32Array && t.getVertexData().length === 0 && t.getIndexData().length === 0, "no data");
+    check(t.setVertexData(new Float32Array([0, 1, 2, 3, 4, 5])) === t && t.getVertices()[1].y === 4, "vertex data");
+    check(t.setVertexData(new Float32Array([9, 0, 1, 2, 3, 4, 5]).subarray(1)).getVertexData().join() === "0,1,2,3,4,5", "part of a typed array");
+    check(t.setColorData(new Float32Array([1, 0, 0.5, 1])).getColor(0).b === 128 && t.getColorData()[2] === 0.5, "color data");
+    check(t.setTexCoordData(new Float32Array([0.5, 1])).getTexCoord(0).y === 1 && t.getTexCoordData().length === 2, "texture coordinate data");
+    check(t.setNormalData(new Float32Array([0, 0, 1])).getNormal(0).z === 1 && t.getNormalData().length === 3, "normal data");
+    check(t.setIndexData(new Uint32Array([0, 1, 1])).getIndices().join() === "0,1,1" && t.getIndexData() instanceof Uint32Array, "index data");
+    const copied = t.getVertexData();
+    copied[0] = 7;
+    check(t.getVertex(0).x === 0 && t.setVertexData(copied).getVertex(0).x === 7, "copied data");
+    for (const wrong of [new Float32Array(4), new Float32Array([1, NaN, 2]), new Uint32Array(3), [1, 2, 3], undefined])
+        check(message(() => t.setVertexData(wrong)) === "Invalid arguments for Mesh.setVertexData", "wrong data");
+    check(message(() => t.setIndexData(new Float32Array(3))) === "Invalid arguments for Mesh.setIndexData", "wrong index data");
+    check(t.setVertexData(new Float32Array(0)).getNumVertices() === 0, "empty data");
+
+    // Native methods check the object and what getters of the arguments do.
+    check(message(() => m.getVertex.call(new of.Pixels(), 0)) === "Expected a Mesh object", "wrong object");
+    check(message(() => m.addVertex({ x: 1, get y() { throw Error("getter"); } })) === "getter", "getter that throws");
+    const gone = quad();
+    check(message(() => gone.setVertex(0, { x: 1, get y() { gone.destroy(); return 1; } })) === "Mesh was destroyed", "getter that destroys");
+    const shrinking = [{x:1, y:1}, { x: 1, get y() { shrinking.length = 0; return 1; } }, {x:1, y:1}];
+    check(message(() => m.addVertices(shrinking)) === "Invalid arguments for Mesh.addVertices", "getter that shrinks an array");
+    class Named extends M { constructor(name) { super("lines"); this.name = name; } }
+    const named = new Named("a").addVertex(1, 2);
+    check(named instanceof Named && named.name === "a" && named.getMode() === of.PRIMITIVE_LINES && named.getNumVertices() === 1, "subclass");
+
     m.destroy();
     check(message(() => m.draw()) === "Mesh was destroyed", "destroyed");
 }

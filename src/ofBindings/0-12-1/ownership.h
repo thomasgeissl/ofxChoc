@@ -67,6 +67,7 @@ struct Context : ofxChocDirect::Engine {
     // Run the remaining finalizers while `release` still exists.
     ~Context() override {
         for (auto& rejection : rejections) free(rejection);
+        releasePrototypes();
         freeContext();
     }
 

@@ -11,6 +11,7 @@ VERTEX = "glm::vec3"
 FORMATS = ("gray", "gray_alpha", "rgb", "bgr", "rgba", "bgra")
 UNALLOCATED = "if (!o.isAllocated()) return {};"
 
+DIRECT = {}
 HELPERS = """// The native resize functions read past the source when enlarging more than
 // twice, and do not implement bilinear interpolation.
 inline void resample(const ofPixels& src, ofPixels& dst, ofInterpolationMethod method) {
@@ -152,7 +153,7 @@ def argument(param, var, offset, enums):
         return Argument(TS, f"{var} instanceof {NAME}", [f"{var}.#id"], f"object(store, {slot})")
     if base == "PixelType":
         return Argument("number", f"Number.isFinite({var})", [f"Math.max(0, Math.min(255, {var}))"],
-                        f"static_cast<unsigned char>(numVal({slot}))")
+                        f"static_cast<unsigned char>(numVal({slot}))", "double", value="static_cast<unsigned char>(Channels::clamp({}))")
     if base == "ofPixelFormat":
         return Argument("OfPixelFormat", f"formats.includes({var})", [f"formats.indexOf({var})"],
                         f"static_cast<ofPixelFormat>(fromJS<int>({slot}))")
@@ -180,6 +181,28 @@ def check(f, param, var):
         start = f"a[{int(var[2]) - 2}]"
         return f"{var} > 0 && {start} + {var} <= this.get{kind.capitalize()}()"
     return ""
+
+
+def prepare(name):
+    return []
+
+
+def expression(f, values):
+    return None
+
+
+def require(f, param, i):
+    """The checks of the methods that JavaScript calls directly."""
+    name = param["name"]
+    if name == "index":
+        return f"v{i} < o.size() && v{i} + o.getNumChannels() <= o.size()"
+    if name in ("x", "y"):
+        return f"v{i} < o.get{'Width' if name == 'x' else 'Height'}()"
+    if name == "channel":
+        return f"v{i} < o.getNumChannels()"
+    if f["name"] == "crop":
+        return f"v{i} > 0 && v{i - 2} + v{i} <= o.get{name.capitalize()}()"
+    raise ValueError(f"No C++ check for {name} of Pixels.{f['js']}")
 
 
 def before(f):
