@@ -86,6 +86,9 @@ namespace
             if (!fs::is_directory(path, error)) target = path.parent_path();
             // CHOC does not notice files that are moved here from other folders.
             interval = std::chrono::milliseconds(1000);
+#elif defined(TARGET_WIN32)
+            // CHOC only compares times, which stay the same if a file changes twice within some milliseconds.
+            interval = std::chrono::milliseconds(1000);
 #endif
             watcher = std::make_unique<choc::file::Watcher>(target, [this](const choc::file::Watcher::Event &) { signaled = true; });
             reported = scan(path);

@@ -156,6 +156,7 @@ jobs:
           pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-mesa
 
       - name: Build all examples
+        id: build
         run: openFrameworks/addons/ofxChoc/.github/build.sh openFrameworks
 
       - name: Test file watcher
@@ -166,6 +167,7 @@ jobs:
           grep -q "FILE WATCHER PASS" result.log || { echo "::error title=File watcher::$(tail -8 result.log | tr -d '\r' | awk '{printf "%s%%0A", $0}')"; exit 1; }
 
       - name: Test chocons
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           cd openFrameworks/addons/ofxChoc
           # Windows prefers its own library, unless this one is next to the app.
