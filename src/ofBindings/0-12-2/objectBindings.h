@@ -39,6 +39,7 @@
 #include "textureAccess.h"
 #include "ownership.h"
 #include "timers.h"
+#include "dialogAccess.h"
 #if __has_include("ofxGui.h")
 #define OFXCHOC_GUI 1
 #include "generatedBaseGui.h"
@@ -80,6 +81,7 @@ struct Registry {
     ObjectStore<ofBuffer>           buffers;
     ofxChocUrls::Loader             urls { buffers };
     ofxChocTimers::Timers           timers;
+    ofxChocDialogs::Dialogs         dialogs;
     ofxChocTextures::Store          textures;
     ofxChocMaterials::Store         materials;
     ofxChocCubeMaps::Store          cubeMaps;
@@ -146,6 +148,7 @@ struct Registry {
     void clear() {
         urls.clear();
         timers.clear();
+        dialogs.clear();
         materials.clear();
         cubeMaps.clear();
         shaders.clear();
@@ -255,6 +258,11 @@ inline void registerOfObjectBindings(choc::javascript::Context& ctx, ofxChocDire
     registerGeneratedURLLoader(ctx);
     ofxChocTimers::bind(ctx, reg.timers);
     reg.timers.fire = [call](int id) { call("_ofTimers_fire(" + ofToString(id) + ")"); };
+    ofxChocDialogs::bind(ctx, reg.dialogs);
+    reg.dialogs.respond = [call](int id, const ofJson& answer) {
+        // Names of files on Linux may contain invalid characters.
+        call("_ofDialogs_respond(" + ofToString(id) + "," + answer.dump(-1, ' ', true, ofJson::error_handler_t::replace) + ")");
+    };
     registerGeneratedUnicode(ctx);
     registerGeneratedAlphabet(ctx);
     ofxChocTextures::bind(ctx, reg.textures, reg.images, reg.fbos, reg.videoPlayers, reg.videoGrabbers, reg.shaders, reg.fonts);

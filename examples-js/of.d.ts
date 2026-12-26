@@ -3126,6 +3126,38 @@ interface OfxNamespace {
   // END generated ofGui
 }
 
+interface OfFileDialogOptions {
+  title?: string;
+  /** Where the dialog starts, optionally with a file name. Relative paths start in the data folder. */
+  defaultPath?: string;
+  /** File extensions, such as `["png", "jpg"]`. All files without them. macOS ignores them for saveFile(). */
+  filters?: string | readonly string[];
+  /** Name of the filters, such as "Images". Not visible on macOS. */
+  description?: string;
+}
+interface OfMessageOptions {
+  title?: string;
+  icon?: "info" | "warning" | "error" | "question";
+}
+interface OfDialogs {
+  /** Get the absolute path of a file, or null if the user cancels. */
+  openFile(options?: OfFileDialogOptions): Promise<string | null>;
+  /** Get the absolute paths of one or more files, or null if the user cancels. */
+  openFiles(options?: OfFileDialogOptions): Promise<string[] | null>;
+  /** Ask where to save a file, and warn if it exists. This does not write the file. Gives null if the user cancels. */
+  saveFile(options?: OfFileDialogOptions): Promise<string | null>;
+  /** Get the absolute path of a folder, or null if the user cancels. */
+  openFolder(options?: { title?: string; defaultPath?: string }): Promise<string | null>;
+  /** Get a color, or null if the user cancels. Keeps the alpha value. macOS shows no title. */
+  pickColor(color?: { r: number; g: number; b: number; a?: number }, options?: { title?: string }): Promise<OfColor | null>;
+  /** Ask for a line of text. Gives null if the user cancels. */
+  prompt(message: string, defaultText?: string, options?: { title?: string }): Promise<string | null>;
+  /** Ask a question with the answers yes and no. */
+  confirm(message: string, options?: OfMessageOptions): Promise<boolean>;
+  /** Show a message. Continues when it is closed. */
+  message(message: string, options?: OfMessageOptions): Promise<void>;
+}
+
 interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowConstants {
   // BEGIN generated ofGraphics
   readonly OUTLINE: 0;
@@ -4080,6 +4112,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   Xml: OfXmlConstructor;
   /** Wait without stopping the sketch, as in `await of.sleep(1000)`. Continues in the first frame after this time. */
   sleep(milliseconds: number): Promise<void>;
+  /** Native dialogs. The sketch continues while they are open. Only one is open at a time, others wait. */
+  readonly dialogs: OfDialogs;
   /** Attributes come from the functions of an `of.Xml` element. */
   XmlAttribute: OfXmlAttributeConstructor;
   File: OfFileConstructor;

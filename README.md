@@ -27,6 +27,7 @@ This addon comes with a couple of example
 * example-embedded-webview (macOS, Windows, Linux X11) embeds HTML controls in the openFrameworks window alongside native drawing.
 * example-webview: simple webview, html source set at runtime, no webserver
 * example-webserver_webview: webview and webserver
+* example-webview_dialogs: webview and native dialogs
 * example-filewatcher: reloads a file and a folder when they change
 * ofJsRuntime: oF app that executes JavaScript code, it comes with a couple of oF bindings (wip)
 * chocons/ofxOsc: dynamic binding library for ofxOsc (used by `examples-js/chocons/`)
@@ -56,6 +57,22 @@ Relative paths start in the data folder, `change.path` is absolute. Callbacks an
 On macOS, CHOC crashes when a file whose name is not ASCII, such as `ü.txt`, appears in a watched folder. If there is already one when `watch()` is called, or in its path, the watcher checks the files four times per second without CHOC.
 
 To test it, run `make && make RunRelease` in `tests/fileWatcher` and look for `FILE WATCHER PASS`.
+
+## Dialogs
+
+```cpp
+ofxChoc::Dialogs dialogs;
+
+void ofApp::keyPressed(int key) {
+    dialogs.openFile({"Choose an image", "", {"png", "jpg"}}, [this](const auto &path) {
+        if (path) image.load(*path);
+    });
+}
+```
+
+The application continues while a dialog is open. Callbacks run on the main thread before `update()`, without a value if the user cancels. Also `openFiles()`, `saveFile()`, `openFolder()`, `pickColor()`, `message()`, `confirm()` and `prompt()`. Linux needs `zenity` or `kdialog`.
+
+Scripts use `await of.dialogs.openFile()`, see `examples-js/dialogs.js`. Limits are in [tools/bindings/README.md](tools/bindings/README.md#dialogs).
 
 ## JS Runtime
 

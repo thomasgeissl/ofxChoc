@@ -101,6 +101,12 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" python3 ofJsRuntime/tests/chocons.py \
             ofJsRuntime/bin/ofJsRuntime chocons/ofxOsc/ofxOscBindings.so
 
+      - name: Test dialogs
+        if: matrix.platform == 'linux64'
+        run: |
+          cd openFrameworks/addons/ofxChoc
+          xvfb-run -a -s "-screen 0 1280x800x24" python3 ofJsRuntime/tests/dialogs.py ofJsRuntime/bin/ofJsRuntime
+
   windows:
     name: msys2
     runs-on: windows-2022

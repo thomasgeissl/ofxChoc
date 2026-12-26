@@ -214,6 +214,14 @@ All bindings live on the global `of` object:
 - `of.map(v, i0, i1, o0, o1, clamp=false)` — linear remap
 - `of.clamp(v, min, max)`, `of.lerp(a, b, t)`, `of.norm(v, min, max)`
 
+**Dialogs**, see [dialogs.js](dialogs.js)
+- `await of.dialogs.openFile({ title, defaultPath, filters: ["png", "jpg"] })` — a path, or `null` if the user cancels
+- `await of.dialogs.openFiles(options)`, `saveFile(options)`, `openFolder(options)`
+- `await of.dialogs.pickColor(color)` — an `of.Color` or `null`
+- `await of.dialogs.prompt(message, defaultText)` — a text or `null`
+- `await of.dialogs.confirm(message)` — `true` or `false`
+- `await of.dialogs.message(message, { title, icon: "warning" })`
+
 **Logging**
 - `console.log(...)`, `console.warn(...)`, `console.error(...)`
 

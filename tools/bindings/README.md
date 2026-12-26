@@ -1154,6 +1154,36 @@ Packages also find `performance.now()` and `queueMicrotask()`.
 Run `ofJsRuntime -f ofJsRuntime/tests/timers.js` and look for `TIMERS PASS`. The test logs one
 expected error.
 
+## Dialogs
+
+`dialogAccess.h` adds `of.dialogs`, written by hand on top of `ofxChoc::Dialogs`, which uses
+[tiny file dialogs](https://sourceforge.net/projects/tinyfiledialogs/).
+
+```js
+async function keyPressed() {
+    const file = await of.dialogs.openFile({ title: "Choose an image", filters: ["png", "jpg"] });
+    if (file) image.load(file);
+}
+```
+
+`openFile()`, `openFiles()`, `saveFile()`, `openFolder()`, `pickColor()` and `prompt()` give `null`
+if the user cancels. `confirm()` gives `true` or `false`. The sketch continues while a dialog is
+open. Only one is open at a time, others wait. A hot reload drops the waiting ones and ignores the
+answer of the open one.
+
+- Linux needs `zenity` or `kdialog`. Without a program for dialogs, or without a desktop, the
+  runtime logs an error and answers like a cancelled dialog.
+- Dialogs of macOS and Linux are other processes. They stay open if the application quits.
+- The library writes texts into command lines. Therefore quotes in texts appear as typographic
+  ones, on Linux also `$` and `\` as wide characters. Titles are limited to 120 bytes, default texts
+  to 300.
+- If the default folder is missing, longer than 280 bytes or contains such characters, the dialog
+  starts in the next usable folder above it.
+- `openFiles()` cannot give files with `|` in their path.
+
+Run `python3 ofJsRuntime/tests/dialogs.py /path/to/ofJsRuntime` on macOS or Linux. It replaces the
+programs for dialogs, so nothing appears except for the window of the runtime.
+
 ## Modules
 
 Sketches can import other JavaScript files:

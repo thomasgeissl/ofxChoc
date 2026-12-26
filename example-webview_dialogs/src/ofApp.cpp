@@ -48,7 +48,7 @@ void ofApp::setup()
             <h5>press e on the of side to get a random value generated in oF</h5>
             <p id="from-of"></p>
             <h5>press d on the of side to register a dom event handler, hover over the button and see the ofLogs</h5>
-            <h5>press 1,2,3,4,5,6 to check the file dialogs, they are not yet exposed to the js api. for now, they can only be used on the cpp side, but hey at least they are non blocking. working on it ...</h5>
+            <h5>press 1 to 7 on the of side to open dialogs</h5>
           </div>
         </body>
       </html>
@@ -88,68 +88,44 @@ void ofApp::keyPressed(int key)
   }
   case '1':
   {
-
-    _dialogs.messageBox("Information", "This is an information message", "ok", [&]()
-                        { ofLogNotice() << "Message box closed."; });
-
+    _dialogs.message("This is a message", []
+                     { ofLogNotice() << "Message closed"; }, {"Information"});
     break;
   }
   case '2':
   {
-    _dialogs.openFileDialog("Open a file", "", "*.txt", [&](const std::string &filePath)
-                            {
-            if (!filePath.empty()) {
-                ofLogNotice() << "Selected file: " << filePath;
-            } else {
-                ofLogNotice() << "No file selected.";
-            } });
-
+    _dialogs.openFile({"Open a file", "", {"txt"}}, [](const auto &path)
+                      { ofLogNotice() << (path ? "Selected file: " + ofPathToString(*path) : "No file selected"); });
     break;
   }
   case '3':
   {
-
-    _dialogs.saveFileDialog("Save a file", "", "*.txt", [&](const std::string &filePath)
-                            {
-            if (!filePath.empty()) {
-                ofLogNotice() << "File saved as: " << filePath;
-            } else {
-                ofLogNotice() << "No file saved.";
-            } });
+    _dialogs.saveFile({"Save a file", "text.txt", {"txt"}}, [](const auto &path)
+                      { ofLogNotice() << (path ? "Save as: " + ofPathToString(*path) : "Not saved"); });
     break;
   }
   case '4':
   {
-
-    _dialogs.chooseFolderDialog("Select a folder", "", [&](const std::string &folderPath)
-                                {
-            if (!folderPath.empty()) {
-                ofLogNotice() << "Selected folder: " << folderPath;
-            } else {
-                ofLogNotice() << "No folder selected.";
-            } });
+    _dialogs.openFolder({"Select a folder"}, [](const auto &path)
+                        { ofLogNotice() << (path ? "Selected folder: " + ofPathToString(*path) : "No folder selected"); });
     break;
   }
   case '5':
   {
-
-    _dialogs.inputBox("Input Box", "Enter some text", "default text", [&](const std::string &input)
-                      { ofLogNotice() << "Entered text: " << input; });
-
+    _dialogs.prompt("Enter some text", "default text", [](const auto &text)
+                    { ofLogNotice() << (text ? "Entered text: " + *text : "No text entered"); }, "Text");
     break;
   }
   case '6':
   {
-
-    ofColor defaultColor(255, 0, 0);
-    _dialogs.colorPickerDialog("Pick a color", defaultColor, [&](const ofColor &color)
-                               {
-                                 ofLogNotice() << "Enter color: " << color;
-                                 // TODO: why is it blocking?
-                                 // guess trying to draw from not the main thread is not a smart idea
-                                 // ofSetBackgroundColor(color);
-                               });
-
+    _dialogs.pickColor(ofGetBackgroundColor(), [](const auto &color)
+                       { if (color) ofSetBackgroundColor(*color); }, "Pick a color");
+    break;
+  }
+  case '7':
+  {
+    _dialogs.confirm("Reset the background?", [](bool yes)
+                     { if (yes) ofSetBackgroundColor(200); });
     break;
   }
 

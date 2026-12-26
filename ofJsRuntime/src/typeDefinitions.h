@@ -3149,6 +3149,38 @@ interface OfxNamespace {
   // END generated ofGui
 }
 
+interface OfFileDialogOptions {
+  title?: string;
+  /** Where the dialog starts, optionally with a file name. Relative paths start in the data folder. */
+  defaultPath?: string;
+  /** File extensions, such as `["png", "jpg"]`. All files without them. macOS ignores them for saveFile(). */
+  filters?: string | readonly string[];
+  /** Name of the filters, such as "Images". Not visible on macOS. */
+  description?: string;
+}
+interface OfMessageOptions {
+  title?: string;
+  icon?: "info" | "warning" | "error" | "question";
+}
+interface OfDialogs {
+  /** Get the absolute path of a file, or null if the user cancels. */
+  openFile(options?: OfFileDialogOptions): Promise<string | null>;
+  /** Get the absolute paths of one or more files, or null if the user cancels. */
+  openFiles(options?: OfFileDialogOptions): Promise<string[] | null>;
+  /** Ask where to save a file, and warn if it exists. This does not write the file. Gives null if the user cancels. */
+  saveFile(options?: OfFileDialogOptions): Promise<string | null>;
+  /** Get the absolute path of a folder, or null if the user cancels. */
+  openFolder(options?: { title?: string; defaultPath?: string }): Promise<string | null>;
+  /** Get a color, or null if the user cancels. Keeps the alpha value. macOS shows no title. */
+  pickColor(color?: { r: number; g: number; b: number; a?: number }, options?: { title?: string }): Promise<OfColor | null>;
+  /** Ask for a line of text. Gives null if the user cancels. */
+  prompt(message: string, defaultText?: string, options?: { title?: string }): Promise<string | null>;
+  /** Ask a question with the answers yes and no. */
+  confirm(message: string, options?: OfMessageOptions): Promise<boolean>;
+  /** Show a message. Continues when it is closed. */
+  message(message: string, options?: OfMessageOptions): Promise<void>;
+}
+
 interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowConstants {
   // BEGIN generated ofGraphics
   readonly OUTLINE: 0;
@@ -3157,7 +3189,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   readonly RECTMODE_CENTER: 1;
   readonly GRADIENT_LINEAR: 0;
   readonly GRADIENT_CIRCULAR: 1;
-  readonly GRADIENT_BAR: 2;
+)types",
+    R"types(  readonly GRADIENT_BAR: 2;
   readonly BLENDMODE_DISABLED: 0;
   readonly BLENDMODE_ALPHA: 1;
   readonly BLENDMODE_ADD: 2;
@@ -3204,8 +3237,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   setColor(acolor: { r: number; g: number; b: number; a?: number }, a: number): void;
   setColor(acolor: { r: number; g: number; b: number; a?: number }): void;
   /** Sets the draw color with r,g,b,a 0-1. */
-)types",
-    R"types(  setFloatColor(r: number, g: number, b: number): void;
+  setFloatColor(r: number, g: number, b: number): void;
   setFloatColor(r: number, g: number, b: number, a: number): void;
   setFloatColor(gray: number): void;
   setFloatColor(acolor: { r: number; g: number; b: number; a?: number }, a: number): void;
@@ -3287,7 +3319,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   drawRectRounded(p: { x: number; y: number; z: number }, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
   drawRectRounded(p: { x: number; y: number }, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
   /** Draws a rounded rectangle from the given rectangle using different given */
-  drawRectRounded(b: { x: number; y: number; width: number; height: number }, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
+)types",
+    R"types(  drawRectRounded(b: { x: number; y: number; width: number; height: number }, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
   /** Draws a rounded rectangle from point X, Y, at depth Z with a given width, */
   drawRectRounded(x: number, y: number, z: number, w: number, h: number, topLeftRadius: number, topRightRadius: number, bottomRightRadius: number, bottomLeftRadius: number): void;
   /** Draws a curve from point (x1, y1) to point (x2, y2). The curve is shaped by */
@@ -3309,8 +3342,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   curveVertex(x: number, y: number): void;
   curveVertex(x: number, y: number, z: number): void;
   curveVertex(p: { x: number; y: number; z: number }): void;
-)types",
-    R"types(  curveVertex(p: { x: number; y: number }): void;
+  curveVertex(p: { x: number; y: number }): void;
   /** Draws a curve through a series of vertices stored as a vector of */
   curveVertices(curvePoints: ReadonlyArray<{ x: number; y: number; z: number }>): void;
   curveVertices(curvePoints: ReadonlyArray<{ x: number; y: number }>): void;
@@ -3408,7 +3440,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Produces a rotation around the Z-axis of our coordinate */
   rotateZDeg(degrees: number): void;
   /** Produces a rotation around the vector (vecX,vecY,vecZ). */
-  rotateRad(radians: number, vecX: number, vecY: number, vecZ: number): void;
+)types",
+    R"types(  rotateRad(radians: number, vecX: number, vecY: number, vecZ: number): void;
   /** Rotate around the z-axis */
   rotateRad(radians: number): void;
   /** Produces a rotation around the X-axis of our coordinate */
@@ -3447,8 +3480,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   setCoordHandedness(handedness: 0 | 1): void;
   getCoordHandedness(): number;
   clear(brightness: number): void;
-)types",
-    R"types(  rotateDeg(degrees: number, x: number, y?: number): void;
+  rotateDeg(degrees: number, x: number, y?: number): void;
   // END generated ofGraphics
 
   // BEGIN generated of3dGraphics
@@ -3550,7 +3582,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   disableArbTex(): void;
   /** Check whether OF is using normalized or pixel texture coordinates. */
   getUsingNormalizedTexCoords(): boolean;
-  /** Use normalized (0 - 1) texture coordinates. */
+)types",
+    R"types(  /** Use normalized (0 - 1) texture coordinates. */
   enableNormalizedTexCoords(): void;
   /** Use pixel-based texture coordinates. */
   disableNormalizedTexCoords(): void;
@@ -3606,8 +3639,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   readonly GL_DEPTH_COMPONENT16: 33189;
   readonly GL_DEPTH_COMPONENT24: 33190;
   readonly GL_DEPTH_COMPONENT32: 33191;
-)types",
-    R"types(  readonly GL_DEPTH_COMPONENT32F: 36012;
+  readonly GL_DEPTH_COMPONENT32F: 36012;
   readonly GL_TEXTURE_2D: 3553;
   readonly GL_TEXTURE_RECTANGLE: 34037;
   // END generated ofTextureSettings
@@ -3777,7 +3809,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   getElapsedTimef(): number;
   /** Get the Unix Time in milliseconds. */
   getUnixTimeMillis(): number;
-  /** Get the elapsed time in milliseconds. */
+)types",
+    R"types(  /** Get the elapsed time in milliseconds. */
   getElapsedTimeMillis(): number;
   /** Get the elapsed time in microseconds. */
   getElapsedTimeMicros(): number;
@@ -3819,8 +3852,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   isStringInString(haystack: string, needle: string): boolean;
   /** Check how many times a string contains another string. */
   stringTimesInString(haystack: string, needle: string): number;
-)types",
-    R"types(  /** Converts all characters in a string to lowercase. */
+  /** Converts all characters in a string to lowercase. */
   toLower(src: string, locale?: string): string;
   /** Converts all characters in the string to uppercase. */
   toUpper(src: string, locale?: string): string;
@@ -3936,7 +3968,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Given a value and an input range, map the value to be within 0 and 1. */
   normalize(value: number, min: number, max: number): number;
   /** Given a value and an input range, map the value to an output range. */
-  map(value: number, inputMin: number, inputMax: number, outputMin: number, outputMax: number, clamp?: boolean): number;
+)types",
+    R"types(  map(value: number, inputMin: number, inputMax: number, outputMin: number, outputMax: number, clamp?: boolean): number;
   /** Clamp a value between min and max. */
   clamp(value: number, min: number, max: number): number;
   /** return the smallest of 2 values of same type */
@@ -3968,8 +4001,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   /** Calculates the difference between two angles in radians. */
   angleDifferenceRadians(currentAngle: number, targetAngle: number): number;
   /** Find a value within a given range, wrapping the value if it overflows. */
-)types",
-    R"types(  wrap(value: number, from: number, to: number): number;
+  wrap(value: number, from: number, to: number): number;
   wrapRadians(angle: number, from?: number, to?: number): number;
   wrapDegrees(angle: number, from?: number, to?: number): number;
   /** Calculates a one dimensional Perlin noise value between 0.0...1.0. */
@@ -4090,7 +4122,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   readonly TTF_LEFT_TO_RIGHT: 0;
   readonly TTF_RIGHT_TO_LEFT: 1;
   Node: OfNodeConstructor;
-  Camera: OfCameraConstructor;
+)types",
+    R"types(  Camera: OfCameraConstructor;
   EasyCam: OfEasyCamConstructor;
   Light: OfLightConstructor;
   Shadow: OfShadowConstructor;
@@ -4109,6 +4142,8 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   Xml: OfXmlConstructor;
   /** Wait without stopping the sketch, as in `await of.sleep(1000)`. Continues in the first frame after this time. */
   sleep(milliseconds: number): Promise<void>;
+  /** Native dialogs. The sketch continues while they are open. Only one is open at a time, others wait. */
+  readonly dialogs: OfDialogs;
   /** Attributes come from the functions of an `of.Xml` element. */
   XmlAttribute: OfXmlAttributeConstructor;
   File: OfFileConstructor;
@@ -4134,8 +4169,7 @@ interface OfNamespace extends OfRectConstants, OfMaterialConstants, OfShadowCons
   readonly INTERPOLATE_NEAREST_NEIGHBOR: 1;
   readonly INTERPOLATE_BILINEAR: 2;
   readonly INTERPOLATE_BICUBIC: 3;
-)types",
-    R"types(  /** Test whether a point lies within the polygon through the given points. */
+  /** Test whether a point lies within the polygon through the given points. */
   insidePoly(x: number, y: number, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
   insidePoly(p: { x: number; y: number; z?: number }, polygon: ReadonlyArray<{ x: number; y: number; z?: number }>): boolean;
 }
