@@ -26,11 +26,35 @@ This addon comes with a couple of example
 * example-embedded-webview (macOS, Windows, Linux X11) embeds HTML controls in the openFrameworks window alongside native drawing.
 * example-webview: simple webview, html source set at runtime, no webserver
 * example-webserver_webview: webview and webserver
-* example-filewatcher: watches local files or directories
+* example-filewatcher: reloads a file and a folder when they change
 * ofJsRuntime: oF app that executes JavaScript code, it comes with a couple of oF bindings (wip)
 * chocons/ofxOsc: dynamic binding library for ofxOsc (used by `examples-js/chocons/`)
 * example-custombindings: minimal example showing how to call a JS function from C++ and expose a C++ member function to JS
 * choc: basic usage of choc webview, without openframeworks to debug a bug on linux
+
+## Watching files
+
+```cpp
+ofxChoc::FileWatcher watcher;
+
+void ofApp::setup() {
+    watcher.watch("logo.png", [this](const ofxChoc::FileChange &change) {
+        logo.load(change.path);
+    });
+    watcher.watch("shaders"); // all files in this folder and its subfolders
+    ofAddListener(watcher.changed, this, &ofApp::fileChanged);
+}
+
+void ofApp::fileChanged(ofxChoc::FileChange &change) {
+    if (change.type != ofxChoc::FileChange::Removed) ofLogNotice() << change.path;
+}
+```
+
+Relative paths start in the data folder, `change.path` is absolute. Callbacks and the event run on the main thread before `update()`, so they can load textures. Saving a file is one change, `Created`, `Modified` or `Removed`, and renaming is a removed and a created file. `unwatch(path)` and `clear()` stop watching. Changes arrive once the file stays the same for about 50 ms.
+
+On macOS, CHOC crashes when a file whose name is not ASCII, such as `ü.txt`, appears in a watched folder. If there is already one when `watch()` is called, or in its path, the watcher checks the files four times per second without CHOC.
+
+To test it, run `make && make RunRelease` in `tests/fileWatcher` and look for `FILE WATCHER PASS`.
 
 ## JS Runtime
 

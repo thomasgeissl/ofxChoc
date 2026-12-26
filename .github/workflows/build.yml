@@ -102,6 +102,13 @@ jobs:
             exit 1
           fi
 
+      - name: Test file watcher
+        run: |
+          cd openFrameworks/addons/ofxChoc/tests/fileWatcher
+          make -j4 Release
+          make RunRelease | tee result.log
+          grep -q "FILE WATCHER PASS" result.log
+
       # Needs a window, which was not tried on the runners for macOS.
       - name: Test chocons
         if: matrix.platform == 'linux64'
