@@ -23,3 +23,8 @@ linux64:
 	ADDON_SOURCES_EXCLUDE += src/webViewMac.mm
 	choc_packages = ADDON_PKG_CONFIG_LIBRARIES
 	$(choc_packages) = gtk+-3.0 x11 $(shell pkg-config --exists webkit2gtk-4.1 && echo webkit2gtk-4.1 || echo webkit2gtk-4.0)
+
+msys2:
+	# openFrameworks 0.12.2 uses C++17 here, the bindings need C++20
+	ADDON_CFLAGS = -std=gnu++20
+	ADDON_SOURCES_EXCLUDE += src/webViewMac.mm

@@ -18,6 +18,7 @@ Bundled [CHOC 1.0.1 at `80dac82`](https://github.com/Tracktion/choc/commit/80dac
 * cd path/to/openFrameworks/addons
 * git clone https://github.com/thomasgeissl/ofxChoc
 * on linux: `sudo apt install libwebkit2gtk-4.1-dev` (4.0 on older distros: `libwebkit2gtk-4.0-dev`)
+* on windows: use the UCRT64 shell of [MSYS2](https://www.msys2.org), and run `scripts/msys2/install_dependencies.sh` of openFrameworks once. Visual Studio is not tested.
 * cd ofxChoc/example-webview
 * make -j8 && make run
 
@@ -80,7 +81,7 @@ See `example-custombindings` for a minimal working example.
 
 ### Chocons (plugin system)
 
-Chocons are shared libraries (`.dylib` / `.so`) that extend the JS runtime at load time — without recompiling `ofJsRuntime`. They wrap oF addons (or any C++ you need) and expose a JS API under the **`ofx.*`** namespace (built-in bindings stay on **`of.*`**).
+Chocons are shared libraries (`.dylib` / `.so` / `.dll`) that extend the JS runtime at load time — without recompiling `ofJsRuntime`. They wrap oF addons (or any C++ you need) and expose a JS API under the **`ofx.*`** namespace (built-in bindings stay on **`of.*`**).
 
 When you run a script with `-f path/to/script.js`, the runtime loads every chocon from:
 
@@ -95,6 +96,8 @@ Build a chocon locally:
 cd chocons/ofxOsc
 make
 ```
+
+On Windows, build `ofJsRuntime` first, because chocons link to the library `ofJsRuntime/bin/libofJsRuntime.a` from that build. They only load into an app that is still called `ofJsRuntime.exe`.
 
 Release builds compile chocons in CI and bundle them into `data/chocons/` alongside `ofJsRuntime` — binaries are not committed to git.
 

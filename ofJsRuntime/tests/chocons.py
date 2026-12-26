@@ -1,5 +1,5 @@
-"""Run with python3 chocons.py /path/to/ofJsRuntime /path/to/ofxOscBindings.dylib (.so on Linux) on a graphical desktop.
-Needs a C++ compiler for the broken plugins, set CXX if it is not called c++."""
+"""Run with python3 chocons.py /path/to/ofJsRuntime /path/to/ofxOscBindings.dylib (.so on Linux, .dll on Windows) on a graphical desktop.
+Needs a C++ compiler for the broken plugins, set CXX if it is not called c++. On Windows, run it in the UCRT64 shell of MSYS2 with PYTHONUTF8=1."""
 import json
 import os
 from pathlib import Path
@@ -15,6 +15,7 @@ runtime = Path(sys.argv[1]).resolve()
 library = Path(sys.argv[2]).resolve()
 addon = Path(__file__).resolve().parents[2]
 mac = sys.platform == "darwin"
+windows = sys.platform == "win32"
 os.environ.setdefault("TERM", "dumb")
 
 
@@ -39,11 +40,12 @@ def run(path, app=runtime):
     return log
 
 
-def plugin(name, source):
+def plugin(name, source, *options):
     path = root / f"{name}{library.suffix}"
     (root / "plugin.cpp").write_text('#include "choc_javascript.h"\n#include <string>\n' + source)
-    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-shared", "-fPIC", *(["-undefined", "dynamic_lookup"] if mac else []),
-                    f"-I{addon}/libs/choc/javascript", root / "plugin.cpp", "-o", path], check=True)
+    system = ["-undefined", "dynamic_lookup"] if mac else [runtime.parent / "libofJsRuntime.a"] if windows else []
+    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-shared", *([] if windows else ["-fPIC"]),
+                    f"-I{addon}/libs/choc/javascript", root / "plugin.cpp", "-o", path, *system, *options], check=True)
     return path
 
 
@@ -80,10 +82,15 @@ def loading():
     version = next(line for line in library.read_bytes().split(b"\0") if b" for openFrameworks " in line).decode()
     current = f'extern "C" const char* ofxChoc_choconVersion() {{ return "{version}"; }}\n'
     other = 'extern "C" const char* ofxChoc_choconVersion() { return "0 for openFrameworks 0.1"; }\n'
+    missing = []
+    if windows:  # Its linker needs to know where the function should be.
+        (root / "missing.def").write_text("EXPORTS\n_Z14ofDoesNotExistNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE\n")
+        subprocess.run(["dlltool", "-D", runtime.name, "-d", root / "missing.def", "-l", root / "missing.a"], check=True)
+        missing = [root / "missing.a"]
     broken = [
         plugin("a_throws", current + entry + '{ c.evaluateExpression("nope.nope"); }'),
         plugin("b_missing", "void ofDoesNotExist(std::string);\n" + current + entry
-               + '{ c.registerFunction("missing", [](choc::javascript::ArgumentList) { ofDoesNotExist("x"); return choc::value::Value(); }); }'),
+               + '{ c.registerFunction("missing", [](choc::javascript::ArgumentList) { ofDoesNotExist("x"); return choc::value::Value(); }); }', *missing),
         plugin("c_unversioned", entry + " {}"),
         plugin("d_other", other + entry + " {}"),
         plugin("e_nothing", current),
@@ -91,7 +98,7 @@ def loading():
     broken[-1].write_text("garbage")
     works = plugin("g_works", current + entry + '{ c.evaluateExpression("globalThis.works = true"); }')
     log = run(sketch("broken", 'console.log("works " + globalThis.works); function draw() { of.exit(); }', [*broken, works]))
-    for text in ("Cannot register chocon a_throws", "Cannot load chocon b_missing", "ofDoesNotExist",
+    for text in ("Cannot register chocon a_throws", "Cannot load chocon b_missing", "Windows error 127" if windows else "ofDoesNotExist",
                  "Cannot load chocon c_unversioned", "older version of ofxChoc", "0 for openFrameworks 0.1",
                  "no function ofxChoc_registerChocon", "Cannot load chocon f_garbage", "loaded chocon: g_works", "works true"):
         check(text in log, text, log)

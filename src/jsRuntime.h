@@ -7,8 +7,8 @@
 #include <string>
 #include <set>
 #include <algorithm>
-#include <dlfcn.h>
 #include "chocon.h"
+#include "sharedLibrary.h"
 #include "./ofBindings/0-12-2/bindings.h"
 #include "./ofBindings/0-12-2/objectBindings.h"
 #include "./ofBindings/0-12-2/ownership.h"
@@ -38,7 +38,7 @@ namespace ofxChoc
 
         // A plugin library, see chocon.h.
         struct Chocon {
-            void* handle;
+            SharedLibrary library;
             std::string name;
             void (*bind)(choc::javascript::Context&);
             void (*clear)();                   // optional, before a reload
@@ -49,35 +49,28 @@ namespace ofxChoc
         bool loadChocon(const std::filesystem::path& file)
         {
             const auto name = file.filename().string();
-            // Without RTLD_NOW, missing functions would end the app when the sketch calls them.
-            void* handle = dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL);
-            if (!handle) {
-                const char* reason = dlerror();
-                ofLogError("ofJsRuntime") << "Cannot load chocon " << name << ": " << (reason ? reason : "unknown error");
+            Chocon chocon { {}, name, nullptr, nullptr, nullptr };
+            std::string problem = chocon.library.load(file);
+            if (!problem.empty()) {
+                ofLogError("ofJsRuntime") << "Cannot load chocon " << name << ": " << problem;
                 return false;
             }
-            const auto find = [&](auto& function, const char* symbol) {
-                function = reinterpret_cast<std::decay_t<decltype(function)>>(dlsym(handle, symbol));
-            };
-            Chocon chocon { handle, name, nullptr, nullptr, nullptr };
             const char* (*version)() = nullptr;
-            find(version, "ofxChoc_choconVersion");
-            find(chocon.bind, "ofxChoc_registerChocon");
-            find(chocon.clear, "ofxChoc_clearChocon");
-            find(chocon.release, "ofxChoc_releaseObject");
-            std::string problem;
+            chocon.library.find(version, "ofxChoc_choconVersion");
+            chocon.library.find(chocon.bind, "ofxChoc_registerChocon");
+            chocon.library.find(chocon.clear, "ofxChoc_clearChocon");
+            chocon.library.find(chocon.release, "ofxChoc_releaseObject");
             if (!chocon.bind) problem = "it has no function ofxChoc_registerChocon";
             else if (!version) problem = "it does not contain OFXCHOC_CHOCON, or was built for an older version of ofxChoc";
             else if (std::string(version()) != OFXCHOC_CHOCON_VERSION)
                 problem = std::string("it was built for version ") + version() + ", but this app needs version " + OFXCHOC_CHOCON_VERSION;
             if (!problem.empty()) {
                 ofLogError("ofJsRuntime") << "Cannot load chocon " << name << ": " << problem;
-                dlclose(handle);
                 return false;
             }
             // Also kept if this fails, because JavaScript may already know some of its functions.
-            _chocons.push_back(chocon);
-            if (!registerChocon(chocon)) return false;
+            _chocons.push_back(std::move(chocon));
+            if (!registerChocon(_chocons.back())) return false;
             ofLogNotice("ofJsRuntime") << "loaded chocon: " << name;
             return true;
         }
@@ -132,8 +125,7 @@ namespace ofxChoc
         {
             stopRepl();
             _context = {}; // Release native callbacks before unloading their libraries.
-            for (auto& chocon : _chocons)
-                dlclose(chocon.handle);
+            _chocons.clear();
         }
 
         void setup()
@@ -144,11 +136,6 @@ namespace ofxChoc
         void loadChocons(const std::filesystem::path& scriptDir)
         {
             namespace fs = std::filesystem;
-#if defined(TARGET_OSX)
-            const std::string extension = ".dylib";
-#else
-            const std::string extension = ".so";
-#endif
             std::vector<fs::path> folders = { scriptDir / "chocons", ofToDataPath("chocons", true) };
 #if defined(TARGET_OSX)
             // Releases contain them in the app bundle.
@@ -159,7 +146,7 @@ namespace ofxChoc
                 std::error_code error;
                 std::vector<fs::path> files;
                 for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
-                    if (it->path().extension() == extension) files.push_back(it->path());
+                    if (it->path().extension() == SharedLibrary::extension()) files.push_back(it->path());
                 std::sort(files.begin(), files.end());
                 for (const auto& file : files)
                     if (!loaded.count(file.stem().string()) && loadChocon(file)) loaded.insert(file.stem().string());

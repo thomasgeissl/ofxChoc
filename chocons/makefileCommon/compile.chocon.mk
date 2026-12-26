@@ -19,6 +19,14 @@ PROJECT_CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/
 ifeq ($(PLATFORM_OS),Darwin)
 	CHOCON_EXT = dylib
 	PROJECT_LDFLAGS += -dynamiclib -undefined dynamic_lookup
+else ifeq ($(PLATFORM_LIB_SUBPATH),msys2)
+	CHOCON_EXT = dll
+	# Written by the build of ofJsRuntime. Chocons only load into an app with the same file name.
+	OFXCHOC_HOST_LIBRARY ?= $(OFXCHOC_ROOT)/ofJsRuntime/bin/libofJsRuntime.a
+	PROJECT_LDFLAGS += -shared $(OFXCHOC_HOST_LIBRARY) -lws2_32 -lwinmm
+	# openFrameworks sets names for apps here
+	PLATFORM_PROJECT_RELEASE_TARGET = $(APPNAME).$(CHOCON_EXT)
+	PLATFORM_PROJECT_DEBUG_TARGET = $(APPNAME)_debug.$(CHOCON_EXT)
 else
 	CHOCON_EXT = so
 	PROJECT_CFLAGS += -fPIC

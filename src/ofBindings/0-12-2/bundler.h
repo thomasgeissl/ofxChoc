@@ -187,8 +187,10 @@ public:
         command += " < " + quote(input.string()) + " 2> " + quote(errors.string());
 #if defined(TARGET_WIN32)
         command = "\"" + command + "\""; // cmd.exe removes the outer quotes
-#endif
+        const auto status = _wsystem(fs::u8path(command).c_str()); // names of folders can contain any character
+#else
         const auto status = std::system(command.c_str());
+#endif
         auto messages = read(errors);
         while (!messages.empty() && std::isspace(static_cast<unsigned char>(messages.back()))) messages.pop_back();
         if (status != 0) throw std::runtime_error("esbuild failed\n" + messages + hints(folder, messages));

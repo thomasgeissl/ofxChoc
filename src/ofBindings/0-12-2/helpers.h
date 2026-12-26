@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../../libs/choc/javascript/choc_javascript_QuickJS.h"
+#include <filesystem>
+#include <string>
 #include <type_traits>
 #include <utility>
 
@@ -44,6 +46,8 @@ choc::value::Value toJS(T v)
         return choc::value::createBool(v);
     else if constexpr (std::is_same_v<T, std::string> || std::is_same_v<T, std::string_view>)
         return choc::value::createString(v);
+    else if constexpr (std::is_same_v<T, std::wstring>) // names of files on Windows, in some versions of openFrameworks
+        return choc::value::createString(std::filesystem::path(v).string());
     else if constexpr (std::is_integral_v<T>)
         return choc::value::createFloat64(static_cast<double>(v));
     else

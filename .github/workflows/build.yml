@@ -74,33 +74,7 @@ jobs:
             libwebkit2gtk-4.1-dev
 
       - name: Build all examples
-        run: |
-          ADDON_DIR="openFrameworks/addons/ofxChoc"
-          NPROC=$(nproc 2>/dev/null || sysctl -n hw.logicalcpu)
-          FAILED=()
-
-          for dir in "$ADDON_DIR"/example-* "$ADDON_DIR"/ofJsRuntime; do
-            [ -f "$dir/Makefile" ] || continue
-            name=$(basename "$dir")
-            echo "::group::Building $name"
-            if make -C "$dir" -j"$NPROC" Release; then
-              echo "✓ $name"
-            else
-              echo "✗ $name FAILED"
-              FAILED+=("$name")
-            fi
-            echo "::endgroup::"
-          done
-
-          if ! make -C "$ADDON_DIR/chocons/ofxOsc" OF_ROOT="$(pwd)/openFrameworks"; then
-            FAILED+=("chocons/ofxOsc")
-          fi
-
-          if [ ${#FAILED[@]} -ne 0 ]; then
-            echo "The following examples failed to build:"
-            printf '  - %s\n' "${FAILED[@]}"
-            exit 1
-          fi
+        run: openFrameworks/addons/ofxChoc/.github/build.sh openFrameworks
 
       - name: Test file watcher
         run: |
@@ -117,3 +91,68 @@ jobs:
           cd openFrameworks/addons/ofxChoc
           xvfb-run -a -s "-screen 0 1280x800x24" python3 ofJsRuntime/tests/chocons.py \
             ofJsRuntime/bin/ofJsRuntime chocons/ofxOsc/ofxOscBindings.so
+
+  windows:
+    name: msys2
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    env:
+      OF_PACKAGE: of_v0.12.2-RC1_msys2_ucrt64_release
+      PYTHONUTF8: 1
+
+    steps:
+      - name: Checkout ofxChoc
+        uses: actions/checkout@v4
+        with:
+          path: ofxChoc
+
+      - name: Install MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: unzip make
+
+      - name: Cache openFrameworks
+        id: cache-of
+        uses: actions/cache@v4
+        with:
+          path: openFrameworks
+          key: of-${{ env.OF_PACKAGE }}
+
+      - name: Download openFrameworks
+        if: steps.cache-of.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSLO "https://github.com/openframeworks/openFrameworks/releases/download/${{ env.OF_VERSION }}/$OF_PACKAGE.zip"
+          unzip -q "$OF_PACKAGE.zip"
+          rm "$OF_PACKAGE.zip"
+          mv "$OF_PACKAGE" openFrameworks
+
+      - name: Place addon in OF addons directory
+        run: mv ofxChoc openFrameworks/addons/ofxChoc
+
+      # Python and Mesa are for the tests, because the runners have no graphics card.
+      - name: Install dependencies
+        run: |
+          openFrameworks/scripts/msys2/install_dependencies.sh --noconfirm
+          pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-mesa
+
+      - name: Build all examples
+        run: openFrameworks/addons/ofxChoc/.github/build.sh openFrameworks
+
+      - name: Test file watcher
+        run: |
+          cd openFrameworks/addons/ofxChoc/tests/fileWatcher
+          make -j4 Release
+          make RunRelease 2>&1 | tee result.log || true
+          grep -q "FILE WATCHER PASS" result.log || { echo "::error title=File watcher::$(tail -8 result.log | tr -d '\r' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+
+      - name: Test chocons
+        run: |
+          cd openFrameworks/addons/ofxChoc
+          # Windows prefers its own library, unless this one is next to the app.
+          cp /ucrt64/bin/{opengl32,libgallium_wgl}.dll ofJsRuntime/bin/
+          python ofJsRuntime/tests/chocons.py ofJsRuntime/bin/ofJsRuntime.exe chocons/ofxOsc/ofxOscBindings.dll 2>&1 | tee result.log || true
+          grep -q "CHOCONS PASS" result.log || { echo "::error title=Chocons::$(tail -25 result.log | tr -d '\r' | awk '{printf "%s%%0A", $0}')"; exit 1; }
