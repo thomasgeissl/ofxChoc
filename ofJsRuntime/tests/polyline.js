@@ -45,8 +45,18 @@ function setup() {
     check(moved.getVertex(0).x === 20 && square.getVertex(0).x === 0 && moved.isClosed(), "clone");
     check(near(square.clone().rotateDeg(90, {x:0, y:0, z:1}).getVertex(1).y, 100), "rotation");
     check(square.getSmoothed(2) instanceof P && square.getSmoothed(2, 0.5) !== square, "smoothed");
-    check(square.getResampledBySpacing(10).size() >= 40, "spacing");
-    check(square.getResampledByCount(5).size() >= 4, "count");
+    const xy = l => l.getVertices().map(p => `${p.x},${p.y}`).join(" ");
+    const flat = new P([{x:0, y:0}, {x:40, y:0}, {x:40, y:0}, {x:100, y:0}]);
+    check(square.getResampledBySpacing(10).size() === 40 && square.getResampledBySpacing(10).isClosed(), "closed spacing");
+    check(xy(flat.getResampledBySpacing(25)) === "0,0 25,0 50,0 75,0 100,0", "even spacing");
+    check(xy(flat.getResampledBySpacing(30)) === "0,0 30,0 60,0 90,0 100,0", "uneven spacing");
+    check(xy(flat.getResampledBySpacing(500)) === "0,0 100,0" && xy(flat.getResampledBySpacing(0)) === xy(flat), "spacing limits");
+    check(xy(flat.getResampledByCount(5)) === "0,0 25,0 50,0 75,0 100,0" && xy(flat.getResampledByCount(1)) === "0,0 100,0", "count");
+    check(xy(square.getResampledByCount(4)) === xy(square) && square.getResampledByCount(4).isClosed(), "closed count");
+    const ellipse = new P().arc({x:9, y:9}, 70, 30, 0, 200);
+    for (const closed of [false, true]) for (const n of [2, 3, 7, 100, 1001, 100000])
+        check(ellipse.setClosed(closed).getResampledByCount(n).size() === n, `count ${n} ${closed}`);
+    check(new P().getResampledByCount(5).size() === 0 && xy(new P([{x:3, y:4}]).getResampledBySpacing(5)) === "3,4", "no length");
     const dense = new P([{x:0, y:0}, {x:50, y:0}, {x:100, y:0}]);
     check(near(dense.getLengthAtIndex(1), 50) && dense.simplify().size() === 2 &&
           near(dense.getLengthAtIndex(1), 100), "simplify refreshes lengths");
@@ -78,7 +88,7 @@ function setup() {
     // The length of this line does not fit into a float.
     const far = new P([{x:0, y:0}, {x:1e30, y:0}]);
     check(error(() => far.getResampledByCount(5)).includes("too far apart") && error(() => far.getResampledBySpacing(1e29)), "infinite length");
-    check(new P([{x:0, y:0}, {x:1e18, y:0}]).getResampledByCount(5).size() >= 5, "long line");
+    check(new P([{x:0, y:0}, {x:1e18, y:0}]).getResampledByCount(5).size() === 5, "long line");
     square.flagHasChanged().hasChanged();
     square.getVertex(0);
     square.getVertices();

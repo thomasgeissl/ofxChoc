@@ -217,7 +217,12 @@ store `getVertices()` with `useState`.
 `arc()` and `arcNegative()` read seven numbers as x, y, radii, angles and a
 resolution. For a 3D center, pass a point or all eight numbers. The nearest
 index of `getClosestPoint()`, references and iterators are not exposed.
-Resampling is limited to a million points, and throws if the points are so far apart
+
+Resampling differs from C++, which often returns the end point twice.
+`getResampledByCount(n)` returns exactly `n` points, or 2 if `n` is smaller. Open lines
+include both ends. Closed lines get `n` different points, so the first one is not
+repeated. `getResampledBySpacing()` does not repeat a point at the end either. Lines
+without length are returned unchanged. Resampling is limited to a million points, and throws if the points are so far apart
 (about 1e19) that the length overflows. `of.insidePoly()` is written by hand.
 
 Run `ofJsRuntime -f ofJsRuntime/tests/polyline.js` and look for `POLYLINE PASS`.

@@ -24,6 +24,43 @@ inline std::vector<ofPolyline::VertexType> points(const choc::value::Value* v) {
 inline void checkLength(const ofPolyline& o) {
     if (!std::isfinite(o.getPerimeter())) throw std::runtime_error("The points of the Polyline are too far apart to measure its length");
 }
+// The points at every step along the line, or count points if that is not 0. Open lines also get the end.
+inline ofPolyline resample(const ofPolyline& o, double step, size_t count) {
+    const auto& p = std::as_const(o).getVertices();
+    const size_t segments = p.empty() ? 0 : p.size() - (o.isClosed() ? 0 : 1);
+    std::vector<double> ends;
+    double total = 0;
+    for (size_t i = 0; i < segments; ++i) {
+        const glm::dvec3 a(toGlm(p[i])), b(toGlm(p[(i + 1) % p.size()]));
+        ends.push_back(total += glm::distance(a, b));
+    }
+    if (total == 0) return o;
+    const size_t inner = o.isClosed() ? count : count - 1;
+    if (count) step = total / inner;
+    ofPolyline result;
+    size_t segment = 0;
+    // A step that ends almost exactly at the end does not add a second point there.
+    for (size_t i = 0; count ? i < inner : i == 0 || total - i * step > step * 1e-3; ++i) {
+        const double at = i * step;
+        while (segment + 1 < segments && ends[segment] <= at) ++segment;
+        const double start = segment ? ends[segment - 1] : 0;
+        const double length = ends[segment] - start;
+        const glm::dvec3 a(toGlm(p[segment])), b(toGlm(p[(segment + 1) % p.size()]));
+        result.addVertex(ofPolyline::VertexType(glm::vec3(length > 0 ? glm::mix(a, b, std::min((at - start) / length, 1.0)) : a)));
+    }
+    if (!o.isClosed()) result.addVertex(p.back());
+    result.setClosed(o.isClosed());
+    return result;
+}
+// The native functions repeat the end of open lines and the start of closed lines, so the count is often wrong.
+inline ofPolyline resampledBySpacing(const ofPolyline& o, float spacing) {
+    return spacing == 0 ? o : resample(o, spacing, 0);
+}
+inline ofPolyline resampledByCount(const ofPolyline& o, int count) {
+    checkLength(o);
+    if (count < 2) ofLogWarning("ofPolyline_") << "getResampledByCount(): requested " << count << " points, using minimum count of 2 ";
+    return resample(o, 0, std::max(count, 2));
+}
 namespace direct {
 using namespace ofxChocDirect;
 template <typename T, typename Item>
@@ -920,13 +957,12 @@ inline void bind(choc::javascript::Context& ctx, ofxChocDirect::Engine& engine, 
     ctx.registerFunction("_ofPolyline_getResampledBySpacing_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
-        return toJS(store.add(std::make_shared<ofPolyline>(o.getResampledBySpacing(fromJS<float>(v[1])))));
+        return toJS(store.add(std::make_shared<ofPolyline>(resampledBySpacing(o, fromJS<float>(v[1])))));
     });
     ctx.registerFunction("_ofPolyline_getResampledByCount_0_1", [&store](choc::javascript::ArgumentList v) -> choc::value::Value {
         if (v.size() != 2) return {};
         auto& o = object(store, v[0]);
-        checkLength(o);
-        return toJS(store.add(std::make_shared<ofPolyline>(o.getResampledByCount(fromJS<int>(v[1])))));
+        return toJS(store.add(std::make_shared<ofPolyline>(resampledByCount(o, fromJS<int>(v[1])))));
     });
     ctx.run(R"polyline(var Polyline = (() => {
 const key = Symbol();
