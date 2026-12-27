@@ -32,7 +32,8 @@ osx)
     codesign --force --sign - ofJsRuntime.app/Contents/Resources/data/chocons/*.dylib
     codesign --force --sign - ofJsRuntime.app
     codesign --verify --deep --strict ofJsRuntime.app
-    ditto -c -k --keepParent ofJsRuntime.app "$OUTPUT"
+    # Without extended attributes, other tools than ditto would unpack them as files that break the signature.
+    ditto -c -k --norsrc --noextattr --keepParent ofJsRuntime.app "$OUTPUT"
     ;;
 msys2)
     # The same folders as in MSYS2, because its curl searches ../etc/ssl/certs from the folder of its library.

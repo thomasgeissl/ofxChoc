@@ -18,7 +18,8 @@ PROJECT_CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/
 
 ifeq ($(PLATFORM_OS),Darwin)
 	CHOCON_EXT = dylib
-	PROJECT_LDFLAGS += -dynamiclib -undefined dynamic_lookup
+	# Not -dynamiclib: Homebrew fails to rewrite the names of such libraries.
+	PROJECT_LDFLAGS += -bundle -undefined dynamic_lookup
 else ifeq ($(PLATFORM_LIB_SUBPATH),msys2)
 	CHOCON_EXT = dll
 	# Written by the build of ofJsRuntime. Chocons only load into an app with the same file name.

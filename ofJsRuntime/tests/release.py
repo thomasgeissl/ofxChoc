@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 SKETCH = """
 function check(value, label) { if (!value) { of.exit(1); throw Error(label); } }
@@ -50,6 +51,10 @@ with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary).resolve()
     release = root / "release"
     if sys.platform == "darwin":  # keeps permissions and signatures
+        with zipfile.ZipFile(sys.argv[1]) as archive:
+            hidden = [name for name in archive.namelist() if Path(name).name.startswith("._")]
+        if hidden:
+            raise SystemExit(f"Extended attributes in the archive: {hidden}")
         subprocess.run(["ditto", "-x", "-k", sys.argv[1], release], check=True)
         program = release / "ofJsRuntime.app/Contents/MacOS/ofJsRuntime"
         subprocess.run(["codesign", "--verify", "--deep", "--strict", release / "ofJsRuntime.app"], check=True)
