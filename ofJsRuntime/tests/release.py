@@ -19,6 +19,7 @@ function setup() {
     console.log("SETUP PASS");
 }
 function draw() {
+    console.log(`frame ${of.getFrameNum()}`);
     of.drawCircle(50, 50, 20);
     if (of.getFrameNum() < 5) return;
     console.log("RELEASE PASS");
@@ -32,6 +33,8 @@ def run(*args, path=None):
     if sys.platform == "win32":  # hides the libraries of MSYS2
         system = environment["SYSTEMROOT"]
         environment["PATH"] = os.pathsep.join([rf"{system}\System32", system] + ([path] if path else []))
+        # Mesa would try Direct3D 12 first. This always renders on the processor, so it needs no graphics driver.
+        environment.setdefault("GALLIUM_DRIVER", "llvmpipe")
     try:
         result = subprocess.run([str(program), *args], cwd=root, env=environment, timeout=60, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
