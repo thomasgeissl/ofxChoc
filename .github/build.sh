@@ -48,7 +48,9 @@ for folder in "$ADDON"/example-* "$ADDON/ofJsRuntime"; do
     [ -f "$folder/Makefile" ] && build "$(basename "$folder")" make -C "$folder" -j"$JOBS" Release
 done
 # Needs ofJsRuntime on Windows
-build chocons/ofxOsc make -C "$ADDON/chocons/ofxOsc" OF_ROOT="$OF_ROOT"
+for folder in "$ADDON"/chocons/ofx*; do
+    build "chocons/$(basename "$folder")" make -C "$folder" OF_ROOT="$OF_ROOT"
+done
 
 if [ ${#FAILED[@]} -ne 0 ]; then
     printf 'Failed: %s\n' "${FAILED[@]}"

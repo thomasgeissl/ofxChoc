@@ -3098,12 +3098,194 @@ interface OfxOscNamespace {
   isBlob(value: unknown): value is OfxOscBlob;
 }
 
+/** Bytes to send. The numbers of an array must be from 0 to 255. */
+type OfxBytes = ArrayBuffer | ArrayBufferView | number[];
+interface OfxTCPClient {
+  /** Waits up to 5 seconds for the server, and returns false if that fails. */
+  setup(host: string, port: number): boolean;
+  /** `timeout` is in whole seconds. Messages end with the `delimiter`, which is "[/TCP]" by default as in ofxNetwork. */
+  setup(settings: { port: number; host?: string; delimiter?: string; timeout?: number }): boolean;
+  close(): void;
+  /** Stays true until the last received data was read. */
+  isConnected(): boolean;
+  /** Bytes that wait until the other side receives more. */
+  getPendingBytes(): number;
+  /** Sends text and the delimiter. Returns false without a connection, or if more than 64 MB would wait. */
+  send(text: string): boolean;
+  /** Sends only this, without the delimiter. */
+  sendRaw(data: string | OfxBytes): boolean;
+  /** The next complete message without the delimiter, or null. */
+  receive(): string | null;
+  /** Everything that arrived, also incomplete messages and delimiters. */
+  receiveBytes(): Uint8Array;
+  destroy(): void;
+}
+interface OfxTCPServer {
+  /** Returns false if the port is in use. */
+  setup(port: number): boolean;
+  setup(settings: { port: number; delimiter?: string }): boolean;
+  /** Also closes all connections. */
+  close(): void;
+  isListening(): boolean;
+  /** 0 when not listening */
+  getPort(): number;
+  /** The connected clients, at most 100. An id is not used again. */
+  getClients(): { id: number; host: string; port: number }[];
+  isClientConnected(id: number): boolean;
+  disconnectClient(id: number): boolean;
+  getPendingBytes(id: number): number;
+  /** Returns false if the client is gone. See TCPClient.send(). */
+  send(id: number, text: string): boolean;
+  sendToAll(text: string): void;
+  sendRaw(id: number, data: string | OfxBytes): boolean;
+  sendRawToAll(data: string | OfxBytes): void;
+  receive(id: number): string | null;
+  receiveBytes(id: number): Uint8Array;
+  destroy(): void;
+}
+interface OfxUDPMessage {
+  /** The message as UTF-8 text, without zero characters */
+  readonly text: string;
+  /** A new copy of the message */
+  readonly bytes: Uint8Array;
+  readonly remoteHost: string;
+  readonly remotePort: number;
+}
+interface OfxUDPSettings {
+  /** Where to send, "localhost" by default */
+  host?: string;
+  port?: number;
+  /** Where to listen. Without it, only answers to sent messages arrive. */
+  receivePort?: number;
+  /** Address of the multicast group to receive */
+  multicast?: string;
+  /** Allows broadcast addresses, true by default */
+  broadcast?: boolean;
+  /** Several programs can listen to the same port, false by default */
+  reuse?: boolean;
+  /** How many networks multicast messages can cross, 1 by default */
+  ttl?: number;
+}
+interface OfxUDP {
+  /** Listens on a port. Returns false if that fails. */
+  setup(receivePort: number): boolean;
+  /** Sends to a host. */
+  setup(host: string, port: number): boolean;
+  setup(settings: OfxUDPSettings): boolean;
+  close(): void;
+  /** Sends one message of at most 65507 bytes. UDP does not tell whether it arrived. */
+  send(data: string | OfxBytes): boolean;
+  /** The oldest waiting message, or null. */
+  getNextMessage(): OfxUDPMessage | null;
+  destroy(): void;
+}
+interface OfxNetworkNamespace {
+  readonly TCPClient: {
+    new(): OfxTCPClient;
+    new(host: string, port: number): OfxTCPClient;
+    new(settings: { port: number; host?: string; delimiter?: string; timeout?: number }): OfxTCPClient;
+  };
+  readonly TCPServer: {
+    new(): OfxTCPServer;
+    new(port: number): OfxTCPServer;
+    new(settings: { port: number; delimiter?: string }): OfxTCPServer;
+  };
+  readonly UDP: {
+    new(): OfxUDP;
+    new(receivePort: number): OfxUDP;
+    new(host: string, port: number): OfxUDP;
+    new(settings: OfxUDPSettings): OfxUDP;
+  };
+}
+
+interface OfxMidiPort {
+  /** The names of all devices and virtual ports. The order can change when devices come and go. */
+  getPortList(): string[];
+  /** Opens a port by its index in getPortList(), by its name, or by a part of its name. Returns false if it does not exist. */
+  openPort(port?: number | string): boolean;
+  /** Creates a port that other programs can use. Not on Windows, where it returns false. */
+  openVirtualPort(name?: string): boolean;
+  closePort(): void;
+  /** -1 when closed or virtual */
+  getPort(): number;
+  /** Empty when closed */
+  getName(): string;
+  isOpen(): boolean;
+  isVirtual(): boolean;
+  destroy(): void;
+}
+/** Values that a message does not have are 0. */
+interface OfxMidiMessage {
+  /** Such as `ofx.midi.NOTE_ON` */
+  status: number;
+  /** 1 to 16 */
+  channel: number;
+  pitch: number;
+  /** Many devices send NOTE_ON with velocity 0 instead of NOTE_OFF. */
+  velocity: number;
+  control: number;
+  value: number;
+  bytes: number[];
+  /** Milliseconds since the message before */
+  deltatime: number;
+  port: number;
+  portName: string;
+}
+interface OfxMidiIn extends OfxMidiPort {
+  /** SysEx, timing and active sensing messages are ignored unless you pass false. */
+  ignoreTypes(sysex?: boolean, timing?: boolean, sense?: boolean): void;
+  hasWaitingMessages(): boolean;
+  /** The oldest waiting message, or null. */
+  getNextMessage(): OfxMidiMessage | null;
+}
+/** Channels are 1 to 16, other values 0 to 127. Functions that send return false without an open port. */
+interface OfxMidiOut extends OfxMidiPort {
+  sendNoteOn(channel: number, pitch: number, velocity?: number): boolean;
+  sendNoteOff(channel: number, pitch: number, velocity?: number): boolean;
+  sendControlChange(channel: number, control: number, value: number): boolean;
+  sendProgramChange(channel: number, value: number): boolean;
+  /** 0 to 16383, the middle is 8192 */
+  sendPitchBend(channel: number, value: number): boolean;
+  sendAftertouch(channel: number, value: number): boolean;
+  sendPolyAftertouch(channel: number, pitch: number, value: number): boolean;
+  /** Sends one complete message, for example SysEx. */
+  sendBytes(bytes: number[] | Uint8Array): boolean;
+}
+interface OfxMidiNamespace {
+  /** Opens a port if one is given. Throws if the system has no MIDI. */
+  readonly In: { new(port?: number | string): OfxMidiIn };
+  readonly Out: { new(port?: number | string): OfxMidiOut };
+  readonly NOTE_OFF: 0x80;
+  readonly NOTE_ON: 0x90;
+  readonly POLY_AFTERTOUCH: 0xA0;
+  readonly CONTROL_CHANGE: 0xB0;
+  readonly PROGRAM_CHANGE: 0xC0;
+  readonly AFTERTOUCH: 0xD0;
+  readonly PITCH_BEND: 0xE0;
+  readonly SYSEX: 0xF0;
+  readonly TIME_CODE: 0xF1;
+  readonly SONG_POS_POINTER: 0xF2;
+  readonly SONG_SELECT: 0xF3;
+  readonly TUNE_REQUEST: 0xF6;
+  readonly SYSEX_END: 0xF7;
+  readonly TIME_CLOCK: 0xF8;
+  readonly START: 0xFA;
+  readonly CONTINUE: 0xFB;
+  readonly STOP: 0xFC;
+  readonly ACTIVE_SENSING: 0xFE;
+  readonly SYSTEM_RESET: 0xFF;
+}
+
 interface OfxNamespace {
   readonly BaseGui: OfxBaseGuiConstructor;
   readonly GuiGroup: OfxGuiGroupConstructor;
   readonly Panel: OfxPanelConstructor;
   /** From the ofxOsc chocon, undefined without it. */
   readonly osc: OfxOscNamespace;
+  /** From the ofxNetwork chocon, undefined without it. */
+  readonly network: OfxNetworkNamespace;
+  /** From the ofxMidi chocon, undefined without it. */
+  readonly midi: OfxMidiNamespace;
   // BEGIN generated ofGui
   readonly EVENT_ORDER_BEFORE_APP: 0;
   readonly EVENT_ORDER_APP: 100;

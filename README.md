@@ -30,7 +30,7 @@ This addon comes with a couple of example
 * example-webview_dialogs: webview and native dialogs
 * example-filewatcher: reloads a file and a folder when they change
 * ofJsRuntime: oF app that executes JavaScript code, it comes with a couple of oF bindings (wip)
-* chocons/ofxOsc: dynamic binding library for ofxOsc (used by `examples-js/chocons/`)
+* chocons: dynamic binding libraries for ofxOsc, ofxNetwork and ofxMidi (used by `examples-js/chocons/`)
 * example-custombindings: minimal example showing how to call a JS function from C++ and expose a C++ member function to JS
 * choc: basic usage of choc webview, without openframeworks to debug a bug on linux
 
@@ -106,7 +106,11 @@ When you run a script with `-f path/to/script.js`, the runtime loads every choco
 2. `chocons/` in each folder above the script, so that several projects can share them
 3. `data/chocons/` (on macOS also inside the app bundle, as in releases)
 
-Chocons only load into the version of the runtime that they were built for. Source and build scaffolding live in `chocons/`; the first one included is **ofxOsc** (`ofx.osc.Sender` / `ofx.osc.Receiver`).
+Chocons only load into the version of the runtime that they were built for. Source and build scaffolding live in `chocons/`. These are included:
+
+* **ofxOsc**: `ofx.osc.Sender` and `ofx.osc.Receiver`
+* **ofxNetwork**: `ofx.network.TCPClient`, `ofx.network.TCPServer` and `ofx.network.UDP`
+* **ofxMidi**: `ofx.midi.In` and `ofx.midi.Out`. To build it, first clone the addon [ofxMidi](https://github.com/danomatika/ofxMidi) by Dan Wilcox into `openFrameworks/addons`. Releases contain it already.
 
 Build a chocon locally:
 
@@ -117,9 +121,9 @@ make
 
 On Windows, build `ofJsRuntime` first, because chocons link to the library `ofJsRuntime/bin/libofJsRuntime.a` from that build. They only load into an app that is still called `ofJsRuntime.exe`.
 
-Release builds compile chocons in CI and bundle them into `data/chocons/` alongside `ofJsRuntime` — binaries are not committed to git.
+Releases contain the chocons — binaries are not committed to git.
 
-See `examples-js/README.md` (Chocons section) for load paths, the OSC API, and example scripts.
+See `examples-js/README.md` (Chocons section) for load paths, the APIs, and example scripts.
 
 ### Running a script
 ```bash

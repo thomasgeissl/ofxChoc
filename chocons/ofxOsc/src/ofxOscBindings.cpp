@@ -4,12 +4,11 @@
 #include "OscTypes.h"
 #include "choc_javascript.h" // only the interface, QuickJS is in the runtime
 #include "chocon.h"
+#include "choconStore.h"
 #include "memory/choc_Base64.h"
 
-#include <memory>
 #include <stdexcept>
 #include <string>
-#include <unordered_map>
 
 OFXCHOC_CHOCON
 
@@ -18,25 +17,8 @@ namespace {
 using choc::javascript::ArgumentList;
 using choc::value::Value;
 
-template <typename T>
-struct Store {
-    const char* name;
-    std::unordered_map<int, std::unique_ptr<T>> items;
-    int nextId = 0;
-
-    int add() {
-        items[nextId] = std::make_unique<T>();
-        return nextId++;
-    }
-    T& get(ArgumentList args) {
-        auto it = items.find(args.get<int>(0, -1));
-        if (it == items.end()) throw std::runtime_error(std::string(name) + " was destroyed");
-        return *it->second;
-    }
-};
-
-Store<ofxOscReceiver> receivers { "Receiver" };
-Store<ofxOscSender> senders { "Sender" };
+ofxChoc::ChoconStore<ofxOscReceiver> receivers { "Receiver" };
+ofxChoc::ChoconStore<ofxOscSender> senders { "Sender" };
 
 std::string text(ArgumentList args, size_t i) { return args.get<std::string>(i, {}); }
 double number(ArgumentList args, size_t i) { return args.get<double>(i, 0); }

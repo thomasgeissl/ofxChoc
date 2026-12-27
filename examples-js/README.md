@@ -253,7 +253,7 @@ When you run `-f path/to/script.js`, the runtime searches in order:
 1. **`<scriptDir>/chocons/`** — next to your script (highest priority)
 2. **`chocons/`** in each folder above, the nearest first. For example, `my-sketches/chocons/` is for all sketches in `my-sketches/`. Skipped are the root of the disk, and on macOS and Linux folders that all users can change, such as `/tmp`.
 3. **`data/chocons/`** — next to the app
-4. **`Contents/Resources/data/chocons/`** — inside the app, only on macOS. Releases contain ofxOsc there.
+4. **`Contents/Resources/data/chocons/`** — inside the app, only on macOS. Releases contain the chocons there.
 
 Only `.dylib` / `.so` files are loaded. If the same library name appears in several folders, the first one that loads wins.
 
@@ -272,7 +272,11 @@ cd addons/ofxChoc/chocons/ofxOsc
 make
 ```
 
-This produces `ofxOscBindings.dylib` in that directory. Copy it into your script's `chocons/` folder (see path above for the bundled examples).
+This produces `ofxOscBindings.dylib` in that directory. Copy it into your script's `chocons/` folder (see path above for the bundled examples). `ofxNetwork` works the same way. `ofxMidi` also needs the addon, which is not part of openFrameworks:
+
+```bash
+git clone https://github.com/danomatika/ofxMidi addons/ofxMidi
+```
 
 To author a new chocon, see `addons/ofxChoc/chocons/` — each chocon is a thin Makefile plus a binding `.cpp` that includes `chocon.h`, contains `OFXCHOC_CHOCON` once and exports these functions:
 
@@ -282,7 +286,7 @@ To author a new chocon, see `addons/ofxChoc/chocons/` — each chocon is a thin 
 | `ofxChoc_clearChocon()` | before a reload, to destroy all objects (optional) |
 | `ofxChoc_releaseObject(kind, id)` | when JavaScript drops the last reference to a token (optional) |
 
-A class gets a token with `_ofxChoc_own("osc.receiver", id)` and keeps it in a private field. The kind needs a dot, and all chocons are called, so compare it. Chocons can only use the openFrameworks functions that `ofJsRuntime` contains. Rebuild them for each version of openFrameworks, and restart `ofJsRuntime` after building.
+`choconStore.h` contains a store for the C++ objects of a class. A class gets a token with `_ofxChoc_own("osc.receiver", id)` and keeps it in a private field. The kind needs a dot, and all chocons are called, so compare it. Chocons can only use the openFrameworks functions that `ofJsRuntime` contains. Rebuild them for each version of openFrameworks, and restart `ofJsRuntime` after building.
 
 ### If a chocon is missing or fails to load
 
@@ -349,7 +353,81 @@ receivedImage.loadFromBase64(m.args[0].base64);
 
 Blobs are base64-encoded for JavaScript. Keep images small, or split them into several messages.
 
-To test chocons, run `python3 ofJsRuntime/tests/chocons.py /path/to/ofJsRuntime /path/to/ofxOscBindings.dylib` and look for `CHOCONS PASS`.
+### Network chocon API (`ofx.network`)
+
+**TCP**
+
+```javascript
+const server = new ofx.network.TCPServer();
+server.setup(port);                        // or { port, delimiter }; false if it fails
+for (const { id } of server.getClients()) {
+    let text;
+    while ((text = server.receive(id)) !== null) server.send(id, "got " + text);
+}
+server.sendToAll("hello");
+
+const client = new ofx.network.TCPClient();
+client.setup(host, port);                  // or { host, port, delimiter, timeout }; false if it fails
+if (client.isConnected()) client.send("hello");
+const answer = client.receive();           // null if no complete message has arrived
+```
+
+TCP has no messages, only bytes. `send()` adds a delimiter after the text, `[/TCP]` and a zero byte as in ofxNetwork, and
+`receive()` waits for it. For programs with another protocol, use `sendRaw()`, which adds nothing. For example, lines of text
+need `delimiter: "\n"` to receive and `sendRaw(id, text + "\n")` to send. `sendRaw()` also takes bytes, and
+`receiveBytes()` returns everything that arrived as `Uint8Array`. Text cannot contain zero characters, so use bytes for them.
+
+`client.setup()` stops the sketch until the server answers, for up to `timeout` seconds (5 by default). Do not call it in
+each frame. Sending never waits: what the system does not take at once follows before the next `update()`. `close()` drops
+what is still waiting, see `getPendingBytes()`.
+
+A server accepts connections from the whole network, without encryption or a password. Check what you receive.
+
+**UDP**
+
+```javascript
+const sender = new ofx.network.UDP(host, port);
+sender.send("hello");                      // text or bytes, at most 65507
+const receiver = new ofx.network.UDP(port);
+const m = receiver.getNextMessage();       // { text, bytes, remoteHost, remotePort } or null
+```
+
+`new ofx.network.UDP({ host, port, receivePort, multicast, broadcast, reuse, ttl })` has all settings. A socket that sends also
+receives the answers. To receive a multicast group, pass its address as `multicast`, and to send to one, as `host`.
+
+### MIDI chocon API (`ofx.midi`)
+
+```javascript
+const input = new ofx.midi.In();
+input.getPortList();                       // names of the devices
+input.openPort("nanoKONTROL");             // index, name or a part of the name; false if it does not exist
+while (input.hasWaitingMessages()) {
+    const m = input.getNextMessage();      // { status, channel, pitch, velocity, control, value, bytes, deltatime, … }
+    if (m.status === ofx.midi.CONTROL_CHANGE) console.log(m.control, m.value);
+}
+
+const output = new ofx.midi.Out();
+output.openVirtualPort("my sketch");       // other programs see this port, not on Windows
+output.sendNoteOn(1, 60, 100);             // channel 1 to 16, pitch, velocity
+output.sendNoteOff(1, 60);
+```
+
+There are also `sendControlChange()`, `sendProgramChange()`, `sendPitchBend()`, `sendAftertouch()`, `sendPolyAftertouch()`
+and `sendBytes()` for other messages. Wrong values throw. SysEx, timing and active sensing messages are ignored, unless
+you call `input.ignoreTypes(false, false, false)`. Many devices send `NOTE_ON` with velocity 0 instead of `NOTE_OFF`.
+
+ofxMidi does not notice when a device is unplugged: `isOpen()` stays true, so open the port again. A reload closes the ports
+without ending notes that still play.
+
+### Testing the chocons
+
+Run these with the path of `ofJsRuntime` and of the library, and look for `PASS`:
+
+```bash
+python3 ofJsRuntime/tests/chocons.py /path/to/ofJsRuntime /path/to/ofxOscBindings.dylib
+python3 ofJsRuntime/tests/network.py /path/to/ofJsRuntime /path/to/ofxNetworkBindings.dylib
+python3 ofJsRuntime/tests/midi.py /path/to/ofJsRuntime /path/to/ofxMidiBindings.dylib
+```
 
 ### Running the OSC examples
 
@@ -394,3 +472,5 @@ Press **I** in the sender to transmit the logo as an OSC blob on `/image`. Mouse
 | `web-import.js` | Falling shapes with the physics package matter-js from the web; click to add shapes |
 | `chocons/oscSender.js` | Port of oscSenderExample — sends mouse position, button events, and image blobs to localhost:12345 (requires chocon; see **Chocons** above) |
 | `chocons/oscReceiver.js` | Port of oscReceiveExample — listens on port 12345, displays remote mouse and received image blobs |
+| `chocons/network.js` | Shared mouse positions over TCP; run it twice (requires the ofxNetwork chocon) |
+| `chocons/midi.js` | Shows received MIDI messages, and plays notes with the mouse (requires the ofxMidi chocon) |

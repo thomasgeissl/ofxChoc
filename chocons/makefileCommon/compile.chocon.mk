@@ -96,7 +96,12 @@ ifeq ($(findstring ABI,$(MAKECMDGOALS)),ABI)
 	OF_CORE_LIBS :=
 	TARGET_LIBS :=
 	OF_PROJECT_LIBS :=
-	LDFLAGS := $(strip $(PROJECT_LDFLAGS))
+	# but the libraries that the addons need
+	LDFLAGS := $(PROJECT_LDFLAGS) $(PROJECT_ADDONS_LIBS) $(PROJECT_ADDONS_LDFLAGS) $(addprefix -framework ,$(PROJECT_ADDONS_FRAMEWORKS))
+	ifneq ($(strip $(PROJECT_ADDONS_PKG_CONFIG_LIBRARIES)),)
+		LDFLAGS += $(shell $(PLATFORM_PKG_CONFIG) $(PROJECT_ADDONS_PKG_CONFIG_LIBRARIES) --libs)
+	endif
+	LDFLAGS := $(strip $(LDFLAGS))
 	CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc -I$(OFXCHOC_ROOT)/src
 	-include $(OF_PROJECT_DEPENDENCY_FILES)
 endif
