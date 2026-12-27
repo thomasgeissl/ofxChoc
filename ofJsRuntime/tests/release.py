@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as temporary:
         subprocess.run(["codesign", "--verify", "--deep", "--strict", release / "ofJsRuntime.app"], check=True)
     else:
         shutil.unpack_archive(sys.argv[1], release)
-        program = release / ("ofJsRuntime.exe" if sys.platform == "win32" else "ofJsRuntime")
+        program = release / ("bin/ofJsRuntime.exe" if sys.platform == "win32" else "ofJsRuntime")
         program.chmod(0o755)  # not kept by Python
 
     # Only starts if all libraries are there.
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as temporary:
     opengl = os.environ.get("OPENGL_FOLDER")
     if opengl:
         for name in ("opengl32.dll", "libgallium_wgl.dll"):
-            shutil.copy(Path(opengl) / name, release)
+            shutil.copy(Path(opengl) / name, program.parent)
     log = run("-f", str(root / "sketch/sketch.js"), path=opengl)
     if "RELEASE PASS" not in log:
         raise SystemExit(log)

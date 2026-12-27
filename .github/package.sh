@@ -35,6 +35,10 @@ osx)
     ditto -c -k --keepParent ofJsRuntime.app "$OUTPUT"
     ;;
 msys2)
+    # The same folders as in MSYS2, because its curl searches ../etc/ssl/certs from the folder of its library.
+    mkdir -p bin etc/ssl/certs
+    cp -L "$MINGW_PREFIX/etc/ssl/certs/ca-bundle.crt" etc/ssl/certs/
+    cd bin
     cp "$BIN/ofJsRuntime.exe" .
     chocons dll data
     find "$BIN" -maxdepth 1 -name '*.dll' -exec cp {} . \;
@@ -43,6 +47,7 @@ msys2)
         library=$(cygpath -u "$library")
         case $library in "$MINGW_PREFIX"/*) cp -n "$library" . ;; esac
     done
+    cd ..
     zip -qr "$OUTPUT" .
     ;;
 *)

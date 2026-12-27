@@ -88,7 +88,7 @@ git push origin 0.1.0
 
 * macOS: the app has no developer certificate. After the first try to open it, allow it in System Settings, Privacy & Security.
 * Linux: needs the libraries of Ubuntu 24.04 that openFrameworks uses, and `libwebkit2gtk-4.1-0`.
-* Windows: unpack the whole folder, it contains the libraries.
+* Windows: unpack the whole folder and start `bin/ofJsRuntime.exe`. The other files are libraries, and certificates for HTTPS.
 
 ### Built-in `of.*` bindings
 A subset of the oF API is available out of the box, e.g. `of.getWidth()`, `of.background()`, `of.drawCircle()`, `new of.Fbo()`, `new of.Shader()`, `new of.Vec2()`. See `src/ofBindings/` for the full list.
