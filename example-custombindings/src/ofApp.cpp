@@ -1,5 +1,6 @@
+#include "../../exampleShared/debugOverlay.h"
 #include "ofApp.h"
-#include "ofBindings/0-12-1/helpers.h"
+#include "ofBindings/0-12-2/helpers.h"
 
 ofApp::ofApp() {}
 
@@ -39,6 +40,7 @@ void ofApp::draw()
         ofDrawBitmapString(msg, 20, y);
         y += 18;
     }
+    ofxChocExamples::drawDebugOverlay();
 }
 
 void ofApp::keyPressed(int key)

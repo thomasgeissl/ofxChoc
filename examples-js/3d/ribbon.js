@@ -11,8 +11,6 @@
 //   Up arrow      — increase smoothing
 //   Down arrow    — decrease smoothing
 //
-// Key codes: Space=32, Up=0xe00D (57357), Down=0xe00F (57359)
-//
 // Run:
 //   ./ofJsRuntime -f /path/to/3d/ribbon.js
 
@@ -148,7 +146,7 @@ function mouseMoved(x, y) {
 }
 
 function keyPressed(key) {
-    if (key === 32)    useCamera = !useCamera;                         // Space
-    if (key === 57357) smoothing = Math.min(smoothing + 1, 40);       // OF_KEY_UP
-    if (key === 57359) smoothing = Math.max(smoothing - 1, 0);        // OF_KEY_DOWN
+    if (key === of.KEY_SPACE) useCamera = !useCamera;
+    if (key === of.KEY_UP)    smoothing = Math.min(smoothing + 1, 40);
+    if (key === of.KEY_DOWN)  smoothing = Math.max(smoothing - 1, 0);
 }

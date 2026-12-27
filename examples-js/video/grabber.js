@@ -57,8 +57,7 @@ function draw() {
 }
 
 function keyPressed(key) {
-    if (key === 115 || key === 83)  // 's' / 'S'
+    const char = String.fromCharCode(key).toLowerCase();
+    if (char === "s")
         grabber.videoSettings();
 }
-
-setup();

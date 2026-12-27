@@ -89,7 +89,7 @@ function draw() {
         of.setLineWidth(3);
         of.beginShape();
         for (var i = 0; i < left.length; i++)
-            of.vertex(i * 2, 100 - left[i] * 180);
+            of.vertex(i * 512 / left.length, 100 - left[i] * 180);
         of.endShape();
     }
 
@@ -111,7 +111,7 @@ function draw() {
         of.setLineWidth(3);
         of.beginShape();
         for (var i = 0; i < right.length; i++)
-            of.vertex(i * 2, 100 - right[i] * 180);
+            of.vertex(i * 512 / right.length, 100 - right[i] * 180);
         of.endShape();
     }
 
@@ -154,8 +154,7 @@ function draw() {
 }
 
 function keyPressed(key) {
-    if (key === 115) soundStream.start();  // s
-    if (key === 101) soundStream.stop();   // e
+    const char = String.fromCharCode(key);
+    if (char === "s") soundStream.start();
+    if (char === "e") soundStream.stop();
 }
-
-setup();

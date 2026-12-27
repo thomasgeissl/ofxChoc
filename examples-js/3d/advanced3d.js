@@ -153,6 +153,7 @@ function draw() {
 // ── Input ─────────────────────────────────────────────────────────────────────
 
 function keyPressed(key) {
-    if (key === 114 || key === 82) initSwarm();            // r / R
-    if (key === 102 || key === 70) of.toggleFullscreen();  // f / F
+    const char = String.fromCharCode(key).toLowerCase();
+    if (char === "r") initSwarm();
+    if (char === "f") of.toggleFullscreen();
 }

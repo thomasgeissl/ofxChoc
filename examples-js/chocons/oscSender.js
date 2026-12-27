@@ -9,14 +9,14 @@
 //   mouse move  → /mouse/position (normalized x, y)
 //   mouse down/up → /mouse/button
 //   A           → /test 1 3.5 hello <time>
-//   I           → /image blob (PNG from data/of-logo.png)
+//   I           → /image blob (PNG from the OF oscSenderExample)
 
 var HOST = "localhost";
 var PORT = 12345;
 
 var sender;
 var img;
-var logoPath = __dirname + "/data/of-logo.png";
+var logoPath = __dirname + "/../../../../examples/communication/oscSenderExample/bin/data/of-logo.png";
 
 function setup() {
     if (typeof ofx === "undefined" || !ofx.osc) {
@@ -35,7 +35,7 @@ function update() {
     if (!sender) return;
     var mx = of.map(of.getMouseX(), 0, of.getWidth(), 0, 1, true);
     var my = of.map(of.getMouseY(), 0, of.getHeight(), 0, 1, true);
-    sender.send("/mouse/position", mx, my);
+    sender.send("/mouse/position", ofx.osc.float(mx), ofx.osc.float(my)); // 0 and 1 would be sent as int
 }
 
 function draw() {
@@ -58,10 +58,11 @@ function draw() {
 
 function keyPressed(key) {
     if (!sender) return;
-    if (key === 97 || key === 65) {
+    const char = String.fromCharCode(key).toLowerCase();
+    if (char === "a") {
         sender.send("/test", 1, 3.5, "hello", of.getElapsedTimef());
     }
-    if (key === 105 || key === 73) {
+    if (char === "i") {
         var size = sender.sendBlobFromFile("/image", logoPath);
         if (size > 0) {
             img.load(logoPath);

@@ -75,6 +75,7 @@ function draw() {
 }
 
 function keyPressed(key) {
-    if (key === 104 || key === 72) helpText = !helpText;   // h / H
-    if (key === 102 || key === 70) of.toggleFullscreen();  // f / F
+    const char = String.fromCharCode(key).toLowerCase();
+    if (char === "h") helpText = !helpText;
+    if (char === "f") of.toggleFullscreen();
 }

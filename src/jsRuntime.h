@@ -5,10 +5,13 @@
 #include <thread>
 #include <atomic>
 #include <string>
-#include <set>
-#include <dlfcn.h>
-#include "./ofBindings/0-12-1/bindings.h"
-#include "./ofBindings/0-12-1/objectBindings.h"
+#include <map>
+#include <algorithm>
+#include "chocon.h"
+#include "sharedLibrary.h"
+#include "./ofBindings/0-12-2/bindings.h"
+#include "./ofBindings/0-12-2/objectBindings.h"
+#include "./ofBindings/0-12-2/ownership.h"
 
 namespace ofxChoc
 {
@@ -16,66 +19,175 @@ namespace ofxChoc
     {
     public:
         JsRuntime() 
-            : _context(choc::javascript::createQuickJSContext()), 
+            : _context(createContext()),
               _replActive(false), 
               _gameLoopActive(false),
               _currentInput(""),
               _newInput(false) 
         {
-            choc::javascript::registerConsoleFunctions(_context);
-            registerOfBindings(_context);
-            registerOfObjectBindings(_context, _registry);
+            registerBuiltins();
         }
 
+    private:
+        bool _evaluatedFile = false;
+        bool _scriptReady = false;
+        std::filesystem::path _statePath;
+        std::string _hotState = "{}";
+        ofxChocModules::Files _files;
+        ofxChocOwnership::Context* _engine = nullptr; // inside _context
+
+        // A plugin library, see chocon.h.
+        struct Chocon {
+            SharedLibrary library;
+            std::string name;
+            void (*bind)(choc::javascript::Context&);
+            void (*clear)();                   // optional, before a reload
+            void (*release)(const char*, int); // optional, for tokens of _ofxChoc_own() whose kind contains a dot
+        };
+        std::vector<Chocon> _chocons;
+
+        bool loadChocon(const std::filesystem::path& file)
+        {
+            const auto name = file.filename().string();
+            Chocon chocon { {}, name, nullptr, nullptr, nullptr };
+            std::string problem = chocon.library.load(file);
+            if (!problem.empty()) {
+                ofLogError("ofJsRuntime") << "Cannot load chocon " << name << ": " << problem;
+                return false;
+            }
+            const char* (*version)() = nullptr;
+            chocon.library.find(version, "ofxChoc_choconVersion");
+            chocon.library.find(chocon.bind, "ofxChoc_registerChocon");
+            chocon.library.find(chocon.clear, "ofxChoc_clearChocon");
+            chocon.library.find(chocon.release, "ofxChoc_releaseObject");
+            if (!chocon.bind) problem = "it has no function ofxChoc_registerChocon";
+            else if (!version) problem = "it does not contain OFXCHOC_CHOCON, or was built for an older version of ofxChoc";
+            else if (std::string(version()) != OFXCHOC_CHOCON_VERSION)
+                problem = std::string("it was built for version ") + version() + ", but this app needs version " + OFXCHOC_CHOCON_VERSION;
+            if (!problem.empty()) {
+                ofLogError("ofJsRuntime") << "Cannot load chocon " << name << ": " << problem;
+                return false;
+            }
+            // Also kept if this fails, because JavaScript may already know some of its functions.
+            _chocons.push_back(std::move(chocon));
+            if (!registerChocon(_chocons.back())) return false;
+            ofLogNotice("ofJsRuntime") << "loaded chocon: " << name;
+            return true;
+        }
+
+        static std::vector<std::filesystem::path> choconFolders(const std::filesystem::path& scriptDir)
+        {
+            namespace fs = std::filesystem;
+            auto folder = (fs::absolute(scriptDir) / "").lexically_normal().parent_path();
+            std::vector<fs::path> result = { folder / "chocons" };
+            // Not in the root and in folders such as /tmp, where other users could place libraries.
+            [[maybe_unused]] const auto isPublic = [](const fs::path& path) {
+                std::error_code error;
+                return (fs::status(path, error).permissions() & fs::perms::others_write) != fs::perms::none;
+            };
+            for (folder = folder.parent_path(); folder.has_relative_path(); folder = folder.parent_path()) {
+                const auto chocons = folder / "chocons";
+                std::error_code error;
+                if (!fs::is_directory(chocons, error)) continue;
+#if !defined(TARGET_WIN32) // has no such permissions
+                if (isPublic(folder) || isPublic(chocons)) {
+                    ofLogWarning("ofJsRuntime") << "Skipped " << chocons.string() << ", because all users can change it";
+                    continue;
+                }
+#endif
+                result.push_back(chocons);
+            }
+            return result;
+        }
+
+        bool registerChocon(const Chocon& chocon)
+        {
+            std::string problem = "unknown error";
+            try {
+                chocon.bind(_context);
+                return true;
+            } catch (const std::exception& e) {
+                problem = e.what();
+            } catch (...) {
+            }
+            ofLogError("ofJsRuntime") << "Cannot register chocon " << chocon.name << ": " << problem;
+            return false;
+        }
+
+        // The functions of modules are not global, so this makes the callbacks known to the runtime.
+        static std::string exposeCallbacks()
+        {
+            std::string code;
+            for (const char* name : { "setup", "update", "draw", "exit", "keyPressed", "keyReleased", "mouseMoved", "mouseDragged",
+                                      "mousePressed", "mouseReleased", "mouseScrolled", "mouseEntered", "mouseExited",
+                                      "windowResized", "dragEvent", "gotMessage", "urlResponse" })
+                code += std::string("if (typeof ") + name + " !== 'undefined') Object.defineProperty(globalThis, '" + name
+                    + "', { get: () => " + name + ", configurable: true });\n";
+            return code;
+        }
+
+        choc::javascript::Context createContext()
+        {
+            return ofxChocOwnership::createContext([this](const std::string& kind, int id) {
+                _registry.release(kind, id);
+                if (kind.find('.') == std::string::npos) return;
+                for (auto& chocon : _chocons)
+                    if (chocon.release) chocon.release(kind.c_str(), id);
+            }, [this](const std::string& kind, int id) {
+                return _registry.access(kind, id);
+            }, _files, _engine);
+        }
+
+        void registerBuiltins()
+        {
+            choc::javascript::registerConsoleFunctions(_context);
+            registerOfBindings(_context, *_engine);
+            registerOfObjectBindings(_context, *_engine, _registry);
+        }
+
+    public:
         ~JsRuntime()
         {
             stopRepl();
-            for (auto* h : _addonHandles)
-                dlclose(h);
+            _context = {}; // Release native callbacks before unloading their libraries.
+            _chocons.clear();
         }
 
         void setup()
         {
         }
 
+        /// Loads plugins from the folder of the sketch, the folders above, and those that come with the app.
+        /// The nearest one always wins: of files with the same name only that one is loaded, and nearer folders
+        /// are loaded later, so that they replace functions and classes of the others. Broken ones are skipped.
         void loadChocons(const std::filesystem::path& scriptDir)
         {
+            namespace fs = std::filesystem;
+            auto folders = choconFolders(scriptDir);
+            folders.push_back(ofToDataPath("chocons", true));
 #if defined(TARGET_OSX)
-            const std::string ext = ".dylib";
-#else
-            const std::string ext = ".so";
+            // Releases contain them in the app bundle.
+            folders.push_back(fs::path(ofFilePath::getCurrentExeDir()) / "../Resources/data/chocons");
 #endif
-            std::vector<std::filesystem::path> searchPaths = {
-                scriptDir / "chocons",
-                std::filesystem::path(ofToDataPath("chocons", true))
-            };
-
-            std::set<std::string> loaded;
-            for (auto& dir : searchPaths) {
-                if (!std::filesystem::exists(dir)) continue;
-                for (auto& entry : std::filesystem::directory_iterator(dir)) {
-                    if (entry.path().extension() != ext) continue;
-                    std::string stem = entry.path().stem().string();
-                    if (loaded.count(stem)) continue;
-
-                    void* handle = dlopen(entry.path().c_str(), RTLD_LAZY | RTLD_LOCAL);
-                    if (!handle) {
-                        ofLogError("ofJsRuntime") << "addon load failed: " << dlerror();
-                        continue;
-                    }
-                    using RegisterFn = void(*)(choc::javascript::Context&);
-                    auto fn = (RegisterFn)dlsym(handle, "ofxChoc_registerChocon");
-                    if (!fn) {
-                        ofLogWarning("ofJsRuntime") << entry.path().filename().string() << ": no ofxChoc_registerChocon symbol, skipping";
-                        dlclose(handle);
-                        continue;
-                    }
-                    fn(_context);
-                    _addonHandles.push_back(handle);
-                    loaded.insert(stem);
-                    ofLogNotice("ofJsRuntime") << "loaded chocon: " << entry.path().filename().string();
+            std::map<std::string, std::vector<fs::path>> candidates; // of each name, the nearest first
+            std::vector<std::vector<std::string>> names;             // that are new in each folder
+            for (const auto& folder : folders) {
+                std::error_code error;
+                std::vector<fs::path> files;
+                for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
+                    if (it->path().extension() == SharedLibrary::extension()) files.push_back(it->path());
+                std::sort(files.begin(), files.end());
+                auto& added = names.emplace_back();
+                for (const auto& file : files) {
+                    auto& sameName = candidates[file.stem().string()];
+                    if (sameName.empty()) added.push_back(file.stem().string());
+                    sameName.push_back(file);
                 }
             }
+            for (auto added = names.rbegin(); added != names.rend(); ++added)
+                for (const auto& name : *added)
+                    for (const auto& file : candidates[name])
+                        if (loadChocon(file)) break;
         }
 
         void startRepl(){
@@ -110,6 +222,7 @@ namespace ofxChoc
         }
 
         void invoke(const std::string& expression){
+            Registry::Scope scope(_registry);
             try {
                 _context.evaluateExpression(expression);
             } catch(choc::javascript::Error& e) {
@@ -118,6 +231,7 @@ namespace ofxChoc
         }
 
         bool invokeChecked(const std::string& expression){
+            Registry::Scope scope(_registry);
             try {
                 _context.evaluateExpression(expression);
                 return true;
@@ -128,32 +242,69 @@ namespace ofxChoc
         }
 
         bool evaluateFile(std::filesystem::path path, bool gameLoopActive){
-            ofFile file(path);
-            if (!file.exists())
+            stopGameLoop();
+            if (!std::filesystem::is_regular_file(path))
             {
                 ofLogError("ofJsRuntime") << "File not found: " << path;
                 return false;
             }
-            // Release any C++ objects created by the previous script run
-            _registry.clear();
-            for (auto* h : _addonHandles) {
-                using ClearFn = void(*)();
-                auto clearFn = (ClearFn)dlsym(h, "ofxChoc_clearChocon");
-                if (clearFn) clearFn();
+            // Keep only opt-in JSON data from the last successful sketch.
+            if (_statePath != path) {
+                _statePath = path;
+                _hotState = "{}";
+            } else if (_scriptReady) {
+                try {
+                    _hotState = _context.evaluateExpression("JSON.stringify(globalThis.__ofSketchState)").getString();
+                } catch (const std::exception& e) {
+                    ofLogWarning("ofJsRuntime") << "Cannot serialize useState values: " << e.what();
+                }
             }
+            _scriptReady = false;
+            // A new global scope also removes lexical declarations and obsolete callbacks.
+            if (_evaluatedFile) {
+                _context = createContext();
+                _registry.clear();
+                registerBuiltins();
+                for (auto& chocon : _chocons) {
+                    if (chocon.clear) chocon.clear();
+                    registerChocon(chocon);
+                }
+            }
+            // Even a failed evaluation can leave declarations behind.
+            _evaluatedFile = true;
 
-            // Expose the script's directory as __dirname (absolute path, no trailing slash)
-            std::string dir = path.parent_path().string();
-            // Escape backslashes for Windows paths just in case
-            for (auto& c : dir) if (c == '\\') c = '/';
-            try { _context.evaluateExpression("var __dirname = '" + dir + "';"); }
-            catch (...) {}
-
-            ofBuffer buffer = file.readToBuffer();
-            std::string fileContent = buffer.getText();
+            Registry::Scope scope(_registry);
+            _files.clear();
+            _files.main = ofxChocModules::Files::nameOf(path);
+            const auto source = _files.read(_files.main);
             try{
-                _context.evaluateExpression(fileContent);
-            }catch(choc::javascript::Error& e){
+                _context.evaluateExpression("var __dirname = " + ofJson(path.parent_path().generic_string()).dump() + ";");
+                _context.evaluateExpression("var __ofSketchState = JSON.parse(" + ofJson(_hotState).dump() + ");");
+                _context.run(R"js(
+                    (() => {
+                        globalThis.hotState = __ofSketchState.named ??= {};
+                        const slots = __ofSketchState.hooks ??= [];
+                        let next = 0;
+                        globalThis.useState = initial => {
+                            if (next < 0) throw Error("Call useState at the top level of the sketch");
+                            const index = next++;
+                            if (!(index in slots))
+                                slots[index] = typeof initial === "function" ? initial() : initial;
+                            const read = () => slots[index];
+                            const write = update => {
+                                slots[index] = typeof update === "function" ? update(read()) : update;
+                            };
+                            return [read, write];
+                        };
+                        globalThis.__ofFinishHooks = () => {
+                            slots.length = next;
+                            next = -1;
+                        };
+                    })();
+                )js");
+                _engine->evaluateFile(_files.main, source.value_or(""), exposeCallbacks());
+                _context.run("__ofFinishHooks(); delete globalThis.__ofFinishHooks;");
+            }catch(const std::exception& e){
                 ofLogError("ofJsRuntime") << "JS error in " << path << ": " << e.what();
                 _gameLoopActive = false;
                 return false;
@@ -164,14 +315,22 @@ namespace ofxChoc
                     return false;
                 }
             }
+            _scriptReady = true;
             _gameLoopActive = gameLoopActive;
             return true;
         }
+
+        /// Whether the sketch or a file that it imports was saved since evaluateFile(). Call this in each frame.
+        bool filesChanged() { return _files.changed(); }
+
+        /// Downloads modules from the web again instead of using those from earlier. Call this before evaluateFile().
+        void reloadWebModules() { _files.web.reload = true; }
 
         void update()
         {
             if (_newInput) {
                 _newInput = false; // Reset the flag
+                Registry::Scope scope(_registry);
                 std::cout << "Evaluating input: " << _currentInput << std::endl;
                 try
                 {
@@ -264,6 +423,11 @@ namespace ofxChoc
             if(_gameLoopActive && exists("mouseReleased"))
                 invoke("mouseReleased("+ofToString(x)+","+ofToString(y)+","+ofToString(button)+")");
         }
+        void onMouseScrolled(int x, int y, float scrollX, float scrollY)
+        {
+            if(_gameLoopActive && exists("mouseScrolled"))
+                invoke("mouseScrolled("+ofToString(x)+","+ofToString(y)+","+ofToString(scrollX)+","+ofToString(scrollY)+")");
+        }
         void onMouseEntered(int x, int y)
         {
             if(_gameLoopActive && exists("mouseEntered"))
@@ -280,16 +444,22 @@ namespace ofxChoc
                 invoke("windowResized("+ofToString(w)+","+ofToString(h)+")");
         }
         void onDragEvent(ofDragInfo dragInfo){
-            if(_gameLoopActive && exists("dragEvent"))
-                invoke("dragEvent("+ofToString(dragInfo.position.x)+","+ofToString(dragInfo.position.y)+")");
+            if(_gameLoopActive && exists("dragEvent")){
+                ofJson files = ofJson::array();
+                for(const auto& file : dragInfo.files)
+                    files.push_back(ofPathToString(file));
+                invoke("dragEvent("+ofToString(dragInfo.position.x)+","+ofToString(dragInfo.position.y)+","+files.dump(-1, ' ', false, ofJson::error_handler_t::replace)+")");
+            }
         }
         void onMessage(ofMessage message){
-            if(_gameLoopActive){
-                if(exists("gotMessage")){
-                    // std::string expression = "gotMessage("+ofToString(message.message)+", "+ofToString(message.arg1)+", "+ofToString(message.arg2)+", "+ofToString(message.arg3)+")";
-                    // _context.run(expression);
-                }
-            }
+            // Escape the text, because it becomes part of an expression.
+            if(_gameLoopActive && exists("gotMessage"))
+                invoke("gotMessage("+ofJson(message.message).dump(-1, ' ', false, ofJson::error_handler_t::replace)+")");
+        }
+        void onExit()
+        {
+            if(_gameLoopActive && exists("exit"))
+                invoke("exit()");
         }
 
 
@@ -302,6 +472,5 @@ namespace ofxChoc
         std::string _currentInput; // Stores the input from user until evaluation
         std::atomic<bool> _newInput; // Flag to indicate new input
         std::thread _inputThread; // Thread for reading console input
-        std::vector<void*> _addonHandles;
     };
 }

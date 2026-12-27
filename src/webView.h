@@ -2,7 +2,7 @@
 #include "ofMain.h"
 #include "../libs/choc/gui/choc_WebView.h"
 #include "../libs/choc/gui/choc_DesktopWindow.h"
-#include "./ofBindings/0-12-1/bindings_webview.h"
+#include "./ofBindings/0-12-2/bindings_webview.h"
 
 namespace ofxChoc
 {
@@ -20,7 +20,7 @@ namespace ofxChoc
             std::string eventName;
             ofJson value;
         };
-        WebView() : _window({100, 100, 800, 600})
+        WebView()
         {
             choc::ui::WebView::Options opts;
             opts.enableDebugMode = true;
@@ -35,34 +35,63 @@ namespace ofxChoc
         }
     }; 
     window.ofxChoc = {
-        listeners: {},
+        listeners: Object.create(null),
         addListener: function (event, callback) {
             if(!this.listeners[event]){
                 this.listeners[event] = []
             }
-            this.listeners[event].push(callback);
+            const callbacks = this.listeners[event];
+            callbacks.push(callback);
+            return () => {
+                const index = callbacks.indexOf(callback);
+                if (index >= 0) callbacks.splice(index, 1);
+                if (!callbacks.length) delete this.listeners[event];
+            };
+        },
+        bindTexture: function (name, image) {
+            return this.addListener("texture:" + name, ({data}) => {
+                image.src = "data:image/png;base64," + data;
+            });
         },
         notifyEvent: function (event, value) {
             ___js2ofxChoc(event, value);
         }
     };
 )xxx");
-            _window.setContent(_webview->getViewHandle());
         };
         ~WebView()
         {
+            if (embedded) detachEmbedded();
         }
         void setup(std::string title = "ofxChoc::WebView", bool registerOfFunctionBindings = false)
         {
             choc::ui::setWindowsDPIAwareness();
-            _window.setWindowTitle(title);
-            _window.setResizable(true);
-            _window.setMinimumSize(300, 300);
-            _window.setMaximumSize(1500, 1200);
-            // _window.windowClosed = []{ choc::messageloop::stop(); };
+            if (embedded) detachEmbedded();
+            if (!_window)
+                _window.reset(new choc::ui::DesktopWindow({100, 100, 800, 600}));
+            _window->setContent(_webview->getViewHandle());
+            _window->setWindowTitle(title);
+            _window->setResizable(true);
+            _window->setMinimumSize(300, 300);
+            _window->setMaximumSize(1500, 1200);
+            _window->toFront();
+            bindEvents(registerOfFunctionBindings);
+        }
 
-            _window.toFront();
-
+        // Coordinates use the same top-left origin and units as openFrameworks.
+        bool setupEmbedded(float x, float y, float width, float height, bool registerOfFunctionBindings = false);
+        void setEmbeddedBounds(float x, float y, float width, float height);
+private:
+        bool embedded = false;
+        bool attachEmbedded();
+#ifdef TARGET_LINUX
+        ofEventListener gtkUpdate;
+        void *gtkHost = nullptr;
+#endif
+        void detachEmbedded();
+private:
+        void bindEvents(bool registerOfFunctionBindings)
+        {
             // Bind the JavaScript function to the C++ callback
             _webview->bind("___js2ofxChoc", [this](const choc::value::ValueView &args) -> choc::value::Value
                            {
@@ -91,6 +120,7 @@ namespace ofxChoc
             }
         }
 
+public:
         void update()
         {
         }
@@ -102,10 +132,13 @@ namespace ofxChoc
         {
             _webview->setHTML(html);
         }
+        // Call on the GL thread after drawing. Returns false on readback or encoding failure.
+        bool sendTexture(const std::string &name, const ofTexture &texture);
+
         void notifyEvent(std::string event, ofJson value)
         {
             std::string js = "window.___ofxChoc2Js(";
-            js += "\"" + event + "\"";
+            js += ofJson(event).dump();
             js += ", ";
             js += value.dump();
             js += ")";
@@ -201,7 +234,7 @@ namespace ofxChoc
             _webview->evaluateJavascript(js);
         }
 
-        choc::ui::DesktopWindow _window;
+        std::unique_ptr<choc::ui::DesktopWindow> _window;
         std::unique_ptr<choc::ui::WebView> _webview;
         ofEvent<Event> _event;
         ofEvent<DomEvent> _domEvent;

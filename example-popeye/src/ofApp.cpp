@@ -1,3 +1,4 @@
+#include "../../exampleShared/debugOverlay.h"
 #include "ofApp.h"
 
 void ofApp::setup()
@@ -20,6 +21,7 @@ void ofApp::update()
 
 void ofApp::draw()
 {
+  ofxChocExamples::drawDebugOverlay();
 }
 
 void ofApp::keyPressed(int key)

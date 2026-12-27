@@ -3,29 +3,19 @@
 #include "ofMain.h"
 #include "ofxChoc.h"
 
+// Change bin/data/speed.txt, or add and edit files in bin/data/texts, while the app runs.
 class ofApp : public ofBaseApp
 {
-
 public:
-    ofApp();
-    void setup();
-    void update();
-    void draw();
+    void setup() override;
+    void draw() override;
 
-    void keyPressed(int key);
-    void keyReleased(int key);
-    void mouseMoved(int x, int y);
-    void mouseDragged(int x, int y, int button);
-    void mousePressed(int x, int y, int button);
-    void mouseReleased(int x, int y, int button);
-    void mouseEntered(int x, int y);
-    void mouseExited(int x, int y);
-    void windowResized(int w, int h);
-    void dragEvent(ofDragInfo dragInfo);
-    void gotMessage(ofMessage msg);
+private:
+    void loadSpeed();
+    void loadTexts();
+    void fileChanged(ofxChoc::FileChange &change);
 
-    void onFileWatcherEvent(choc::file::Watcher::Event &event);
-    ofxChoc::FileWatcher _fileWatcher;
-
-    float _speed;
+    ofxChoc::FileWatcher _watcher;
+    float _speed = 0;
+    std::string _texts;
 };

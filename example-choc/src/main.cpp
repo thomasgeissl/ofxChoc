@@ -33,6 +33,26 @@ int main(int argc, const char **argv)
           <p><button onclick="sendEvent()">Click to invoke an event callback</button></p>
           <p><input type="file" /></p>
           <p id="eventResultDisplay"></p>
+          <output id="stats" aria-live="off" style="position:fixed;bottom:10px;left:8px;
+            padding:4px;background:rgba(12,18,26,.86);color:#80f5cc;
+            font:12px monospace;pointer-events:none">Measuring FPS…</output>
+          <script>
+            // This example runs only the webview, so measure browser frames.
+            const stats = document.getElementById("stats");
+            let start = performance.now(), frames = 0;
+            function measure(now) {
+              frames++;
+              const elapsed = now - start;
+              if (elapsed >= 500) {
+                stats.textContent = (frames * 1000 / elapsed).toFixed(1) + " FPS | "
+                  + (elapsed / frames).toFixed(1) + " ms | " + innerWidth + " x " + innerHeight;
+                frames = 0;
+                start = now;
+              }
+              requestAnimationFrame(measure);
+            }
+            requestAnimationFrame(measure);
+          </script>
         </body>
       </html>
     )xxx");

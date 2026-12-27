@@ -69,11 +69,12 @@ function mousePressed(x, y, button) {
     }
 }
 
-// Scroll wheel adjusts speed
+// + and - adjust speed, [ and ] adjust complexity
 function keyPressed(key) {
-    if (key === 43 || key === 61) speed      = Math.min(speed + 0.1, 4.0);   // +/=
-    if (key === 45)               speed      = Math.max(speed - 0.1, 0.05);  // -
-    if (key === 91)               complexity = Math.max(complexity - 1, 1);  // [
-    if (key === 93)               complexity = Math.min(complexity + 1, 30); // ]
+    const char = String.fromCharCode(key);
+    if (char === "+" || char === "=") speed      = Math.min(speed + 0.1, 4.0);
+    if (char === "-")                 speed      = Math.max(speed - 0.1, 0.05);
+    if (char === "[")                 complexity = Math.max(complexity - 1, 1);
+    if (char === "]")                 complexity = Math.min(complexity + 1, 30);
 }
 

@@ -176,10 +176,9 @@ function mousePressed(x, y, button)  { bNoise = true;  }
 function mouseReleased(x, y, button) { bNoise = false; }
 
 function keyPressed(key) {
-    if (key === 45 || key === 95) { volume = Math.max(0,    volume - 0.05); }  // - _
-    if (key === 43 || key === 61) { volume = Math.min(1,    volume + 0.05); }  // + =
-    if (key === 115) soundStream.start();  // s
-    if (key === 101) soundStream.stop();   // e
+    const char = String.fromCharCode(key);
+    if (char === "-" || char === "_") { volume = Math.max(0,    volume - 0.05); }
+    if (char === "+" || char === "=") { volume = Math.min(1,    volume + 0.05); }
+    if (char === "s") soundStream.start();
+    if (char === "e") soundStream.stop();
 }
-
-setup();

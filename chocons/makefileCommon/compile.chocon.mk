@@ -14,11 +14,20 @@ include $(OF_SHARED_MAKEFILES_PATH)/config.shared.mk
 
 # choc headers (resolved after OF_ROOT is known)
 OFXCHOC_ROOT ?= $(OF_ROOT)/addons/ofxChoc
-PROJECT_CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc
+PROJECT_CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc -I$(OFXCHOC_ROOT)/src
 
 ifeq ($(PLATFORM_OS),Darwin)
 	CHOCON_EXT = dylib
-	PROJECT_LDFLAGS += -dynamiclib -undefined dynamic_lookup
+	# Not -dynamiclib: Homebrew fails to rewrite the names of such libraries.
+	PROJECT_LDFLAGS += -bundle -undefined dynamic_lookup
+else ifeq ($(PLATFORM_LIB_SUBPATH),msys2)
+	CHOCON_EXT = dll
+	# Written by the build of ofJsRuntime. Chocons only load into an app with the same file name.
+	OFXCHOC_HOST_LIBRARY ?= $(OFXCHOC_ROOT)/ofJsRuntime/bin/libofJsRuntime.a
+	PROJECT_LDFLAGS += -shared $(OFXCHOC_HOST_LIBRARY) -lws2_32 -lwinmm
+	# openFrameworks sets names for apps here
+	PLATFORM_PROJECT_RELEASE_TARGET = $(APPNAME).$(CHOCON_EXT)
+	PLATFORM_PROJECT_DEBUG_TARGET = $(APPNAME)_debug.$(CHOCON_EXT)
 else
 	CHOCON_EXT = so
 	PROJECT_CFLAGS += -fPIC
@@ -88,8 +97,13 @@ ifeq ($(findstring ABI,$(MAKECMDGOALS)),ABI)
 	OF_CORE_LIBS :=
 	TARGET_LIBS :=
 	OF_PROJECT_LIBS :=
-	LDFLAGS := $(strip $(PROJECT_LDFLAGS))
-	CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc
+	# but the libraries that the addons need
+	LDFLAGS := $(PROJECT_LDFLAGS) $(PROJECT_ADDONS_LIBS) $(PROJECT_ADDONS_LDFLAGS) $(addprefix -framework ,$(PROJECT_ADDONS_FRAMEWORKS))
+	ifneq ($(strip $(PROJECT_ADDONS_PKG_CONFIG_LIBRARIES)),)
+		LDFLAGS += $(shell $(PLATFORM_PKG_CONFIG) $(PROJECT_ADDONS_PKG_CONFIG_LIBRARIES) --libs)
+	endif
+	LDFLAGS := $(strip $(LDFLAGS))
+	CFLAGS += -I$(OFXCHOC_ROOT)/libs/choc/javascript -I$(OFXCHOC_ROOT)/libs/choc -I$(OFXCHOC_ROOT)/src
 	-include $(OF_PROJECT_DEPENDENCY_FILES)
 endif
 

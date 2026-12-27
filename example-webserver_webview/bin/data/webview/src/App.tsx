@@ -1,71 +1,34 @@
 // @ts-nocheck
-import { useEffect, useRef, useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
+import { useEffect, useState } from "react";
+import { ChocTexture } from "./ChocTexture";
 import { Box, Button, Card, Typography } from "@mui/material";
 
 function App() {
   const [count, setCount] = useState(0);
   const [payload, setPayload] = useState<any>(null);
-  const canvasRef = useRef(null);
 
-  useEffect(() => {
-    const handleTextureEvent = (event) => {
-      const { data, width, height } = event;
-
-      const byteCharacters = atob(data);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-
-      const blob = new Blob([byteArray], { type: "image/png" });
-
-      createImageBitmap(blob)
-        .then((imageBitmap) => {
-          renderToCanvas(imageBitmap);
-        })
-        .catch((error) => {
-          console.error("Error creating ImageBitmap:", error);
-        });
-    };
-
-    window?.ofxChoc?.addListener("texture", handleTextureEvent);
-    window?.ofxChoc?.addListener("testevent", (event) => {
-      setPayload(event);
-    });
-
-    return () => {
-      // window?.ofxChoc?.removeListener("texture", handleTextureEvent);
-    };
-  }, []);
-
-  function renderToCanvas(imageBitmap) {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-
-    if (!ctx) {
-      console.error("2D context not supported");
-      return;
-    }
-
-    // Clear the canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Draw the image onto the canvas
-    ctx.drawImage(imageBitmap, 0, 0, canvas.width, canvas.height);
-  }
+  useEffect(() => window.ofxChoc?.addListener("testevent", setPayload), []);
 
   return (
     <Box
-      width={"100vw"}
-      height={"100vh"}
+      width="100%"
+      height="calc(100vh - 16px)"
       display={"flex"}
       flexDirection={"column"}
-      gap={3}
+      gap={1.5}
     >
-      <Typography variant="h1">Vite + React + ofxChoc</Typography>
+      <Typography variant="h5" component="h1">How ofxChoc shares a texture</Typography>
+      <Typography variant="body2" sx={{ maxWidth: "78ch" }}>
+        openFrameworks draws the circle into an offscreen buffer. Each frame,{" "}
+        <code>sendTexture("preview", _fbo.getTexture())</code> copies the pixels
+        from the GPU and compresses them into a lossless PNG at level 1 for speed.
+      </Typography>
+      <Typography variant="body2" sx={{ maxWidth: "78ch" }}>
+        The local server loads this page. The frames arrive through the ofxChoc
+        JavaScript bridge as Base64 text. React’s{" "}
+        <code>{'<ChocTexture name="preview" />'}</code> listens for the matching
+        name, and the browser decodes each PNG into the image below.
+      </Typography>
       <Box>
         <Button
           variant="outlined"
@@ -74,18 +37,14 @@ function App() {
             window.ofxChoc?.notifyEvent("randombg");
           }}
         >
-          randombg
+          Randomize native background
         </Button>
       </Box>
-      <Card>
+      {payload !== null && <Card>
         <pre>{JSON.stringify(payload, null, 4)}</pre>
-      </Card>
-      <Box flex={1} display={"flex"}>
-        <canvas
-          ref={canvasRef}
-          id="canvas"
-          style={{ margin: "auto" }}
-        ></canvas>
+      </Card>}
+      <Box flex={1} minHeight={160} position="relative">
+        <ChocTexture name="preview" style={{ position: "absolute", inset: 0 }} />
       </Box>
     </Box>
   );

@@ -1,86 +1,44 @@
+#include "../../exampleShared/debugOverlay.h"
 #include "ofApp.h"
 
-ofApp::ofApp() : _fileWatcher(ofFilePath::getAbsolutePath("speed.txt", true), 500)
-{
-}
 void ofApp::setup()
 {
-  _speed = 0.5;
+    loadSpeed();
+    loadTexts();
 
-  ofAddListener(
-      _fileWatcher._event,
-      this, &ofApp::onFileWatcherEvent);
-}
+    // A callback for one file or folder. It runs before update(), so it can also load textures.
+    _watcher.watch("speed.txt", [this](const ofxChoc::FileChange &) { loadSpeed(); });
+    _watcher.watch("texts", [this](const ofxChoc::FileChange &) { loadTexts(); });
 
-void ofApp::update()
-{
+    // An event for everything that the watcher watches.
+    ofAddListener(_watcher.changed, this, &ofApp::fileChanged);
 }
 
 void ofApp::draw()
 {
-  ofDrawCircle(
-      ofMap(std::sin(ofGetElapsedTimef() * _speed * 8), -1, 1, 0, ofGetWidth()),
-      ofGetHeight() / 2,
-      54);
+    ofDrawCircle(ofMap(std::sin(ofGetElapsedTimef() * _speed * 8), -1, 1, 0, ofGetWidth()), ofGetHeight() / 2, 54);
+    ofDrawBitmapString(_texts, 20, 30);
+    ofxChocExamples::drawDebugOverlay();
 }
 
-void ofApp::keyPressed(int key)
+void ofApp::loadSpeed()
 {
+    _speed = ofToFloat(ofBufferFromFile("speed.txt").getText());
 }
 
-void ofApp::keyReleased(int key)
+void ofApp::loadTexts()
 {
+    ofDirectory folder("texts");
+    folder.allowExt("txt");
+    folder.listDir();
+    folder.sort();
+    _texts.clear();
+    for (const auto &file : folder.getFiles())
+        _texts += file.getFileName() + ": " + ofBufferFromFile(file.path()).getText() + "\n";
 }
 
-void ofApp::mouseMoved(int x, int y)
+void ofApp::fileChanged(ofxChoc::FileChange &change)
 {
-}
-
-void ofApp::mouseDragged(int x, int y, int button)
-{
-}
-
-void ofApp::mousePressed(int x, int y, int button)
-{
-}
-
-void ofApp::mouseReleased(int x, int y, int button)
-{
-}
-
-void ofApp::mouseEntered(int x, int y)
-{
-}
-
-void ofApp::mouseExited(int x, int y)
-{
-}
-
-void ofApp::windowResized(int w, int h)
-{
-}
-
-void ofApp::dragEvent(ofDragInfo dragInfo)
-{
-}
-
-void ofApp::gotMessage(ofMessage msg)
-{
-}
-
-void ofApp::onFileWatcherEvent(choc::file::Watcher::Event &event)
-{
-  ofLogNotice() << "file changed";
-  ofFile file(event.file);
-  if (file.exists())
-  {
-    ofBuffer buffer = file.readToBuffer();
-    std::string fileContent = buffer.getText();
-    ofLog() << "File Content: " << fileContent;
-    _speed = ofToFloat(fileContent);
-  }
-  else
-  {
-    ofLog() << "File not found: " << event.file;
-  }
+    const char *types[] = {"created", "modified", "removed"};
+    ofLogNotice() << types[change.type] << " " << change.path.filename();
 }

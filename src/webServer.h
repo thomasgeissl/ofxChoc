@@ -1,43 +1,45 @@
 #pragma once
 #include "ofMain.h"
-#include "../libs/httplib/httplib.h"
-// https://github.com/yhirose/cpp-httplib
-using namespace httplib;
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+
 namespace ofxChoc
 {
+  /// Serves the files of a folder on localhost.
+  ///
+  /// The library behind it is only included in webServer.cpp, because its names clash with
+  /// the macros of X11, which the webview includes on Linux.
   class WebServer : public ofThread
   {
   public:
-    void setup(int port, std::string rootPath)
+    struct Request
     {
-      _port = port;
-      _server.Get("/hi", [](const Request &req, Response &res)
-                  { res.set_content("Hello World!", "text/plain"); });
-
-      auto ret = _server.set_mount_point("/", rootPath);
-      if (!ret)
-      {
-        // The specified base directory doesn't exist...
-      }
-
-      startThread(true); // blocking
-    }
-
-    void threadedFunction()
+      std::string path;
+      std::map<std::string, std::string> parameters; // from the address, such as ?name=value
+    };
+    struct Response
     {
+      std::string body;
+      std::string contentType = "text/plain";
+      int status = 200;
+    };
 
-      // start
-      // while(isThreadRunning()) {
-      _server.listen("localhost", _port);
-      // }
-      // done
-    }
-    void stop()
-    {
-      _server.stop();
-    }
+    WebServer();
+    ~WebServer() override;
 
-    httplib::Server _server;
-    int _port;
+    /// Answers GET requests for a path. Call this before setup(). The callback runs in threads of the server.
+    void get(const std::string &path, std::function<Response(const Request &)> callback);
+
+    /// Returns false if the port cannot be used.
+    bool setup(int port, std::string rootPath);
+    void stop();
+
+  private:
+    void threadedFunction() override;
+
+    struct Implementation;
+    std::unique_ptr<Implementation> _implementation;
   };
 }
