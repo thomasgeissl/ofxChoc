@@ -119,10 +119,10 @@ def folders():
     version = next(line for line in library.read_bytes().split(b"\0") if b" for openFrameworks " in line).decode()
     base = root / "folders"
 
-    def add(name, folder, value):
+    def add(name, folder, value, variable=None):
         (folder / "chocons").mkdir(parents=True, exist_ok=True)
         shutil.copy(plugin(name, f'extern "C" const char* ofxChoc_choconVersion() {{ return "{version}"; }}\n' + entry
-                           + f' {{ c.evaluateExpression("globalThis.{name} = \'{value}\'"); }}'), folder / "chocons")
+                           + f' {{ c.evaluateExpression("globalThis.{variable or name} = \'{value}\'"); }}'), folder / "chocons")
 
     path = base / "sketches" / "deep" / "sketch.js"
     path.parent.mkdir(parents=True)
@@ -131,6 +131,14 @@ def folders():
     add("near", path.parent, "own")
     add("far", base, "top")
     check("found own,top" in run(path), "own and upper folders")
+    # The nearest one also wins if the files have different names.
+    add("a_same", base, "wrong", "near")
+    add("z_same", base, "wrong", "near")
+    check("found own,top" in run(path), "same variable in files with different names")
+    (path.parent / "chocons" / f"near{library.suffix}").write_text("garbage")
+    check("found above,top" in run(path), "broken own file")
+    for name in ("a_same", "z_same"):
+        (base / "chocons" / f"{name}{library.suffix}").unlink()
     shutil.rmtree(path.parent / "chocons")
     check("found above,top" in run(path), "only upper folders")
     check("found above,top" in run(path.parent / ".." / "deep" / "sketch.js"), "path with ..")

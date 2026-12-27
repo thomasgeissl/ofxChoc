@@ -5,7 +5,7 @@
 #include <thread>
 #include <atomic>
 #include <string>
-#include <set>
+#include <map>
 #include <algorithm>
 #include "chocon.h"
 #include "sharedLibrary.h"
@@ -158,7 +158,8 @@ namespace ofxChoc
         }
 
         /// Loads plugins from the folder of the sketch, the folders above, and those that come with the app.
-        /// The nearest one of the same name wins. Broken ones are skipped.
+        /// The nearest one always wins: of files with the same name only that one is loaded, and nearer folders
+        /// are loaded later, so that they replace functions and classes of the others. Broken ones are skipped.
         void loadChocons(const std::filesystem::path& scriptDir)
         {
             namespace fs = std::filesystem;
@@ -168,16 +169,25 @@ namespace ofxChoc
             // Releases contain them in the app bundle.
             folders.push_back(fs::path(ofFilePath::getCurrentExeDir()) / "../Resources/data/chocons");
 #endif
-            std::set<std::string> loaded;
+            std::map<std::string, std::vector<fs::path>> candidates; // of each name, the nearest first
+            std::vector<std::vector<std::string>> names;             // that are new in each folder
             for (const auto& folder : folders) {
                 std::error_code error;
                 std::vector<fs::path> files;
                 for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
                     if (it->path().extension() == SharedLibrary::extension()) files.push_back(it->path());
                 std::sort(files.begin(), files.end());
-                for (const auto& file : files)
-                    if (!loaded.count(file.stem().string()) && loadChocon(file)) loaded.insert(file.stem().string());
+                auto& added = names.emplace_back();
+                for (const auto& file : files) {
+                    auto& sameName = candidates[file.stem().string()];
+                    if (sameName.empty()) added.push_back(file.stem().string());
+                    sameName.push_back(file);
+                }
             }
+            for (auto added = names.rbegin(); added != names.rend(); ++added)
+                for (const auto& name : *added)
+                    for (const auto& file : candidates[name])
+                        if (loadChocon(file)) break;
         }
 
         void startRepl(){

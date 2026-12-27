@@ -255,7 +255,7 @@ When you run `-f path/to/script.js`, the runtime searches in order:
 3. **`data/chocons/`** — next to the app
 4. **`Contents/Resources/data/chocons/`** — inside the app, only on macOS. Releases contain the chocons there.
 
-Only `.dylib` / `.so` files are loaded. If the same library name appears in several folders, the first one that loads wins.
+Only `.dylib` / `.so` files are loaded. If the same library name appears in several folders, only the first one that loads is used. If libraries with different names define the same thing, for example `ofx.osc`, the one from the higher folder in this list wins.
 
 For the OSC examples in `examples-js/chocons/`, the built library belongs at:
 

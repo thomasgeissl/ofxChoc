@@ -114,9 +114,11 @@ Chocons are shared libraries (`.dylib` / `.so` / `.dll`) that extend the JS runt
 
 When you run a script with `-f path/to/script.js`, the runtime loads every chocon from:
 
-1. `<scriptDir>/chocons/` (next to your script — overrides all others)
+1. `<scriptDir>/chocons/` (next to your script)
 2. `chocons/` in each folder above the script, so that several projects can share them
 3. `data/chocons/` (on macOS also inside the app bundle, as in releases)
+
+The nearest one always wins, also if its file has another name than the one it replaces.
 
 Chocons only load into the version of the runtime that they were built for. Source and build scaffolding live in `chocons/`. These are included:
 
