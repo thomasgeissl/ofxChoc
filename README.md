@@ -78,6 +78,18 @@ Scripts use `await of.dialogs.openFile()`, see `examples-js/dialogs.js`. Limits 
 
 The JS runtime embeds [QuickJS](https://bellard.org/quickjs/) via choc and exposes openFrameworks as a `of.*` API to JavaScript. Scripts are hot-reloadable and can drive the full oF render loop.
 
+### Releases
+Pushing a tag builds `ofJsRuntime` with its chocons for macOS (Apple silicon), Linux and Windows, tests the packages and uploads them to a release on GitHub:
+
+```bash
+git tag 0.1.0
+git push origin 0.1.0
+```
+
+* macOS: the app has no developer certificate. After the first try to open it, allow it in System Settings, Privacy & Security.
+* Linux: needs the libraries of Ubuntu 24.04 that openFrameworks uses, and `libwebkit2gtk-4.1-0`.
+* Windows: unpack the whole folder, it contains the libraries.
+
 ### Built-in `of.*` bindings
 A subset of the oF API is available out of the box, e.g. `of.getWidth()`, `of.background()`, `of.drawCircle()`, `new of.Fbo()`, `new of.Shader()`, `new of.Vec2()`. See `src/ofBindings/` for the full list.
 
